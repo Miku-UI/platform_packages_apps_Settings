@@ -30,7 +30,6 @@ import com.android.settings.applications.applicationInfoComparator
 import com.android.settings.applications.getApplicationInfo
 import com.android.settings.applications.packageName
 import com.android.settings.core.PreferenceScreenMixin
-import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.CatalystFlagProviderFactory
 import com.android.settingslib.metadata.KEY_PACKAGE_NAME
 import com.android.settingslib.metadata.KeyParametersSchema
@@ -44,7 +43,7 @@ import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.packageName
 import com.android.settingslib.metadata.preferenceHierarchy
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.spaprivileged.model.app.AppListRepositoryImpl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -61,11 +60,13 @@ private constructor(
     final override val arguments: Bundle?,
     final override val keyParameters: ValidatedKeyParameters?,
 ) : PreferenceScreenMixin, PreferenceTitleProvider, PreferenceAvailabilityProvider {
-    override fun tags(context: Context) = arrayOf(
-        APP_FUNCTION_UNCATEGORIZED,
-        // exclude this screen from api result since we have the data in api_installed_app_detail_settings_screen
-        UI_ONLY_PREFERENCE,
-    )
+    override fun tags(context: Context) =
+        arrayOf(
+            APP_FUNCTION_UNCATEGORIZED,
+            // exclude this screen from api result since we have the data in
+            // api_installed_app_detail_settings_screen
+            UI_ONLY_PREFERENCE,
+        )
 
     private val packageName: String? =
         if (CatalystFlagProviderFactory.catalystUseKeyParameters()) {
@@ -109,11 +110,9 @@ private constructor(
     override val highlightMenuKey: Int
         get() = R.string.menu_key_apps
 
-    override fun isFlagEnabled(context: Context) = Flags.deeplinkApps25q4()
-
     override val availabilityDescription = "The app must be installed."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) = appInfo != null
 
@@ -136,7 +135,7 @@ private constructor(
                 KEY_PACKAGE_NAME,
                 "The package name of the app",
                 required = true,
-                type = InstalledPackageName
+                type = InstalledPackageName,
             )
         }
 

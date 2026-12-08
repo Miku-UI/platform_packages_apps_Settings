@@ -17,18 +17,23 @@
 package com.android.settings.accessibility.screenmagnification.ui
 
 import android.content.Context
+import android.hardware.input.InputManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
-import com.android.server.accessibility.Flags
 import com.android.settings.R
+import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.extensions.isInSetupWizard
 import com.android.settings.inputmethod.InputPeripheralsSettingsUtils
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.PreferenceLifecycleContext
+import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.SwitchPreference
+import com.android.settingslib.metadata.preferencesapi.Stability
 
 class FollowKeyboardSwitchPreference :
     SwitchPreference(
@@ -37,7 +42,33 @@ class FollowKeyboardSwitchPreference :
         R.string.accessibility_screen_magnification_follow_keyboard_title,
         R.string.accessibility_screen_magnification_follow_keyboard_summary,
     ),
-    PreferenceAvailabilityProvider {
+    PreferenceAvailabilityProvider,
+    PreferenceLifecycleProvider {
+    private var mInputDeviceListener: InputDeviceListener? = null
+
+    override fun onStart(context: PreferenceLifecycleContext) {
+        super.onStart(context)
+        if (Flags.enableMagnificationPreferenceDynamicUpdateViaInputListener()) {
+            val inputDeviceListener = InputDeviceListener(context, KEY)
+            mInputDeviceListener = inputDeviceListener
+            context
+                .getSystemService(InputManager::class.java)
+                ?.registerInputDeviceListener(inputDeviceListener, Handler(Looper.getMainLooper()))
+        }
+    }
+
+    override fun onStop(context: PreferenceLifecycleContext) {
+        super.onStop(context)
+        if (Flags.enableMagnificationPreferenceDynamicUpdateViaInputListener()) {
+            mInputDeviceListener?.let {
+                context
+                    .getSystemService(InputManager::class.java)
+                    ?.unregisterInputDeviceListener(it)
+                it.cancelPendingUpdates()
+                mInputDeviceListener = null
+            }
+        }
+    }
 
     override fun storage(context: Context): KeyValueStore = context.dataStore
 
@@ -60,7 +91,7 @@ class FollowKeyboardSwitchPreference :
     override val availabilityDescription =
         "The device must not be during setup and must have a keyboard connected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean {
         return !context.isInSetupWizard() && InputPeripheralsSettingsUtils.isHardKeyboard()
@@ -72,11 +103,6 @@ class FollowKeyboardSwitchPreference :
     companion object {
         const val KEY = Settings.Secure.ACCESSIBILITY_MAGNIFICATION_FOLLOW_KEYBOARD_ENABLED
         private val Context.dataStore: KeyValueStore
-            get() =
-                SettingsSecureStore.get(this).apply {
-                    // Default to true if magnification viewport prioritization is enabled to
-                    // prevent viewport jitter. False otherwise.
-                    setDefaultValue(KEY, Flags.enableMagnificationViewportPrioritization())
-                }
+            get() = SettingsSecureStore.get(this).apply { setDefaultValue(KEY, true) }
     }
 }

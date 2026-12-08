@@ -20,7 +20,6 @@ import android.app.UiModeManager
 import android.content.Context
 import android.location.LocationManager
 import android.provider.Settings
-import android.view.accessibility.Flags
 import androidx.preference.Preference
 import com.android.settings.R
 import com.android.settings.widget.FooterPreferenceBinding
@@ -29,14 +28,13 @@ import com.android.settingslib.datastore.HandlerExecutor
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.FooterPreference
 
-// LINT.IfChange
 class DarkModePendingLocationFooterPreference :
     FooterPreferenceMetadata,
     FooterPreferenceBinding,
@@ -58,7 +56,7 @@ class DarkModePendingLocationFooterPreference :
 
     override val availabilityDescription = UI_ONLY_PREFERENCE
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean {
         val uiModeManager = context.getSystemService(UiModeManager::class.java) ?: return false
@@ -75,10 +73,7 @@ class DarkModePendingLocationFooterPreference :
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
         super.bind(preference, metadata)
         val footerPreference = preference as FooterPreference
-        if (Flags.forceInvertColor()) {
-            footerPreference.order =
-                DarkModePreferenceOrderUtil.Order.LOCATION_CONNECTION_FOOTER.value
-        }
+        footerPreference.order = DarkModePreferenceOrderUtil.Order.LOCATION_CONNECTION_FOOTER.value
     }
 
     override fun onStart(context: PreferenceLifecycleContext) {
@@ -100,4 +95,3 @@ class DarkModePendingLocationFooterPreference :
         const val NIGHT_MODE_SETTING_KEY = Settings.Secure.UI_NIGHT_MODE
     }
 }
-// LINT.ThenChange(DarkModePendingLocationPreferenceController.java)

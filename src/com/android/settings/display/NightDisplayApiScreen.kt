@@ -22,18 +22,18 @@ import android.hardware.display.ColorDisplayManager
 import android.location.LocationManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
 import com.android.settingslib.metadata.preferencesapi.preconditions.InvalidPreference
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 import com.android.settingslib.metadata.preferencesapi.types.CustomEnum
-import com.android.settingslib.metadata.preferencesapi.types.EType
 import com.android.settingslib.metadata.preferencesapi.types.EnumApiWithRes
 import com.android.settingslib.metadata.preferencesapi.types.PercentageInt
 import com.android.settingslib.metadata.preferencesapi.types.TimeOfDay
@@ -50,12 +50,9 @@ class NightDisplayApiScreen :
         alreadyPartiallyMigrated = NightDisplayScreen::class,
     ) {
     init {
-        flag {
-            Flags.catalystMigration26q2() &&
-                com.android.server.display.feature.flags.Flags.displaySettingsApiScreenSupport()
-        }
+        flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.night_display_preconditions) {
+        precondition(R.string.night_display_preconditions) {
             if (context.isNightDisplaySettingsAvailable) {
                 Allowed
             } else {
@@ -67,6 +64,7 @@ class NightDisplayApiScreen :
             key = NIGHT_DISPLAY_ACTIVATED_KEY,
             purpose = R.string.night_display_activated_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get { execute { context.colorDisplayManager.isNightDisplayActivated } }
@@ -83,8 +81,10 @@ class NightDisplayApiScreen :
             key = NIGHT_DISPLAY_TEMPERATURE_KEY,
             purpose = R.string.night_display_temperature_purpose,
             type = PercentageInt,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.night_display_temperature_preconditions) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            precondition(R.string.night_display_temperature_preconditions) {
                 if (context.colorDisplayManager.isNightDisplayActivated) {
                     Allowed
                 } else {
@@ -112,7 +112,9 @@ class NightDisplayApiScreen :
                     enumClass = NightDisplayAutoMode::class,
                     description = R.string.night_display_auto_mode_description_purpose,
                 ),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 permissions(CONTROL_DISPLAY_COLOR_TRANSFORMS)
                 execute { context.getNightDisplayAutoMode() }
@@ -120,14 +122,14 @@ class NightDisplayApiScreen :
 
             set {
                 permissions(CONTROL_DISPLAY_COLOR_TRANSFORMS)
-                valuePreconditions(R.string.night_display_auto_mode_preconditions) { value ->
+                valuePrecondition(R.string.night_display_auto_mode_preconditions) { value ->
                     if (
                         value == ColorDisplayManager.AUTO_MODE_TWILIGHT &&
                             !context.isLocationEnabled
                     ) {
                         Custom(
                             R.string.night_display_auto_mode_twilight_location_disabled,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else {
                         Allowed
@@ -143,8 +145,10 @@ class NightDisplayApiScreen :
             key = NIGHT_DISPLAY_CUSTOM_START_TIME_KEY,
             purpose = R.string.night_display_custom_start_time_purpose,
             type = TimeOfDay,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.night_display_custom_start_end_times_preconditions) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            precondition(R.string.night_display_custom_start_end_times_preconditions) {
                 if (context.getNightDisplayAutoMode() == NightDisplayAutoMode.CUSTOM_TIME) {
                     Allowed
                 } else {
@@ -170,8 +174,10 @@ class NightDisplayApiScreen :
             key = NIGHT_DISPLAY_CUSTOM_END_TIME_KEY,
             purpose = R.string.night_display_custom_end_time_purpose,
             type = TimeOfDay,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.night_display_custom_start_end_times_preconditions) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            precondition(R.string.night_display_custom_start_end_times_preconditions) {
                 if (context.getNightDisplayAutoMode() == NightDisplayAutoMode.CUSTOM_TIME) {
                     Allowed
                 } else {
@@ -223,11 +229,11 @@ class NightDisplayApiScreen :
 
     companion object {
         const val KEY = "api_night_display"
-        const val NIGHT_DISPLAY_ACTIVATED_KEY = "night_display_activated"
-        const val NIGHT_DISPLAY_TEMPERATURE_KEY = "night_display_temperature"
-        const val NIGHT_DISPLAY_AUTO_MODE_KEY = "night_display_auto_mode"
-        const val NIGHT_DISPLAY_CUSTOM_START_TIME_KEY = "night_display_start_time"
-        const val NIGHT_DISPLAY_CUSTOM_END_TIME_KEY = "night_display_end_time"
+        const val NIGHT_DISPLAY_ACTIVATED_KEY = "prf_night_display_enabled"
+        const val NIGHT_DISPLAY_TEMPERATURE_KEY = "prf_night_display_temperature"
+        const val NIGHT_DISPLAY_AUTO_MODE_KEY = "prf_night_display_auto_mode"
+        const val NIGHT_DISPLAY_CUSTOM_START_TIME_KEY = "prf_night_display_start_time"
+        const val NIGHT_DISPLAY_CUSTOM_END_TIME_KEY = "prf_night_display_end_time"
     }
 }
 

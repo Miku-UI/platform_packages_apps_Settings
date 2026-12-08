@@ -17,18 +17,15 @@
 package com.android.settings.development.bluetooth
 
 import android.app.Application
-import android.content.Context
-import android.os.PowerManager
+import android.os.SystemProperties
 import androidx.fragment.app.testing.FragmentScenario
+import androidx.preference.TwoStatePreference
 import androidx.test.core.app.ApplicationProvider
 import com.android.settingslib.development.DevelopmentSettingsEnabler
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows
 
 @RunWith(RobolectricTestRunner::class)
 class BluetoothDevelopmentSettingsFragmentTest {
@@ -69,16 +66,40 @@ class BluetoothDevelopmentSettingsFragmentTest {
     }
 
     @Test
-    fun onRebootDialogConfirmed_callsPowerManagerReboot() {
-        val powerManager = mock(PowerManager::class.java)
-        val shadowApplication = Shadows.shadowOf(context)
-        shadowApplication.setSystemService(Context.POWER_SERVICE, powerManager)
+    fun onRebootDialogConfirmed_leAudioHwOffloadChanged_recreated_updatesSystemProperty() {
+        val key = "persist.bluetooth.leaudio_offload.disabled"
+        val initialValue = SystemProperties.getBoolean(key, false)
 
-        FragmentScenario.launch(BluetoothDevelopmentSettingsFragment::class.java).onFragment {
-            attachedFragment ->
+        val scenario =
+            FragmentScenario.launch(
+                BluetoothDevelopmentSettingsFragment::class.java,
+                themeResId = com.android.settings.R.style.Theme_Settings,
+            )
+
+        scenario.onFragment { attachedFragment ->
+            val preference =
+                attachedFragment.preferenceScreen.findPreference<TwoStatePreference>(
+                    "bluetooth_disable_le_audio_hw_offload"
+                )
+            assertThat(preference).isNotNull()
+
+            // Trigger change
+            preference!!.onPreferenceChangeListener!!.onPreferenceChange(preference, !initialValue)
+        }
+
+        // Recreate fragment
+        scenario.recreate()
+
+        scenario.onFragment { attachedFragment ->
+            // Confirm reboot on the NEW fragment instance
             attachedFragment.onRebootDialogConfirmed()
 
-            verify(powerManager).reboot(null)
+            // Verify property toggled
+            val newValue = SystemProperties.getBoolean(key, false)
+            assertThat(newValue).isEqualTo(!initialValue)
+
+            // Reset property
+            SystemProperties.set(key, initialValue.toString())
         }
     }
 }

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="app_lock_pref_screen"
+    android:title="@string/app_lock_page_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="app_lock_intro"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.BannerMessagePreference
+        android:key="app_lock_banner"
+        android:visible="false"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="app_lock_apps_category"
+        android:visible="false"
+        settings:controller="com.android.settings.safetycenter.ui.applock.AppLockMainAppListPreferenceController"
+        settings:searchable="false">
+
+        <Preference
+            android:key="app_lock_see_all_apps_pref"
+            android:icon="@drawable/ic_chevron_right_24dp"
+            android:visible="false"
+            settings:searchable="false" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <com.android.settingslib.widget.ZeroStatePreference
+        android:key="app_lock_zero_state"
+        android:title="@string/app_lock_zero_state_title"
+        android:icon="@drawable/ic_apps"
+        android:visible="false"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="app_lock_main_footer"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="app_lock_private_space_footer"
+        android:title="@string/app_lock_private_space_footer"
+        android:visible="false"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.ButtonPreference
+        android:key="app_lock_private_space_button_pref"
+        android:title="@string/app_lock_private_space_promo_title"
+        android:icon="@drawable/ic_safety_center_shield"
+        settings:buttonPreferenceType="tonal"
+        android:visible="false"
+        settings:searchable="false" />
+
+</PreferenceScreen>

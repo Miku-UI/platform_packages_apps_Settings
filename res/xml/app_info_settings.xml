@@ -60,18 +60,6 @@
         settings:controller="com.android.settings.applications.appinfo.AppPermissionPreferenceController" />
 
     <Preference
-        android:key="manage_target_app_function_access_settings"
-        android:title="@string/manage_target_app_function_access_settings_title"
-        android:summary="@string/manage_target_app_function_access_settings_summary"
-        settings:controller="com.android.settings.applications.appinfo.ManageTargetAppFunctionAccessPreferenceController" />
-
-    <Preference
-        android:key="manage_agent_app_function_access_settings"
-        android:title="@string/manage_agent_app_function_access_settings_title"
-        android:summary="@string/manage_agent_app_function_access_settings_summary"
-        settings:controller="com.android.settings.applications.appinfo.ManageAgentAppFunctionAccessPreferenceController" />
-
-    <Preference
         android:key="storage_settings"
         android:title="@string/storage_settings_for_app"
         android:summary="@string/summary_placeholder"
@@ -166,6 +154,12 @@
         settings:controller="com.android.settings.applications.appinfo.AdvancedAppInfoPreferenceCategoryController">
 
         <Preference
+            android:key="manage_agent_app_interaction_access_settings"
+            android:title="@string/manage_agent_app_interaction_access_settings_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.applications.appinfo.ManageAgentAppInteractionAccessPreferenceController" />
+
+        <Preference
             android:key="system_alert_window"
             android:title="@string/draw_overlay"
             android:summary="@string/summary_placeholder"
@@ -185,7 +179,7 @@
 
         <Preference
             android:key="install_other_apps"
-            android:title="@string/install_other_apps"
+            android:title="@string/install_apps"
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.applications.appinfo.ExternalSourceDetailPreferenceController" />
 
@@ -222,6 +216,12 @@
             android:title="@string/app_install_details_title"
             settings:controller="com.android.settings.applications.appinfo.AppInstallerInfoPreferenceController" />
 
+        <Preference
+            android:key="ras_store_details"
+            android:title="@string/ras_store_details_title"
+            android:summary="@string/ras_store_details_summary"
+            settings:controller="com.android.settings.applications.appinfo.RegisteredAppStoreDetailsPreferenceController" />
+
     </PreferenceCategory>
 
     <Preference
@@ -239,4 +239,11 @@
         settings:controller="com.android.settings.applications.appinfo.AppPackageNamePreferenceController"
         settings:enableCopying="true"/>
 
+    <com.android.settingslib.widget.FooterPreference
+        android:key="ras_store_footer"
+        android:title="@string/ras_store_description_text"
+        android:order="10000"
+        settings:controller="com.android.settings.applications.appinfo.RegisteredAppStoreFooterPreferenceController" />
+
 </PreferenceScreen>
+

@@ -21,7 +21,9 @@ import android.content.pm.PackageManager
 import android.nfc.NfcAdapter
 import com.android.settings.R
 import com.android.settings.connecteddevice.NfcAndPaymentFragment
+import com.android.settings.connecteddevice.NfcAndPaymentScreen
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -37,6 +39,7 @@ class NfcAndPaymentApiScreen :
         topLevelSettingsCategory = Category.CONNECTED_DEVICES,
         fragment = NfcAndPaymentFragment::class,
         purpose = R.string.nfc_and_payment_screen_purpose,
+        alreadyPartiallyMigrated = NfcAndPaymentScreen::class,
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
@@ -44,9 +47,10 @@ class NfcAndPaymentApiScreen :
             key = PREFERENCE_KEY_USE_NFC,
             type = AnyBoolean,
             purpose = R.string.use_nfc_purpose,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
-            preconditions(R.string.use_nfc_preconditions) {
+            precondition(R.string.use_nfc_preconditions) {
                 if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_ANY)) {
                     Allowed
                 } else {
@@ -78,9 +82,10 @@ class NfcAndPaymentApiScreen :
             key = PREFERENCE_KEY_SECURE_NFC,
             type = AnyBoolean,
             purpose = R.string.require_device_unlock_for_nfc_purpose,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
-            preconditions(R.string.require_device_unlock_for_nfc_preconditions) {
+            precondition(R.string.require_device_unlock_for_nfc_preconditions) {
                 if (
                     !context.packageManager.hasSystemFeature(
                         PackageManager.FEATURE_NFC_HOST_CARD_EMULATION
@@ -88,14 +93,17 @@ class NfcAndPaymentApiScreen :
                 ) {
                     HardwareUnsupported(R.string.require_device_unlock_for_nfc_unavailable)
                 } else {
-                    val adapter = NfcAdapter.getDefaultAdapter(context)
-                    if (adapter == null) {
-                        HardwareUnsupported(R.string.use_nfc_unavailable)
-                    } else if (!adapter.isSecureNfcSupported) {
-                        HardwareUnsupported(R.string.require_device_unlock_for_nfc_unavailable)
-                    } else {
-                        Allowed
-                    }
+                    Allowed
+                }
+            }
+            precondition(R.string.nfc_adapter_secure_precondition) {
+                val adapter = NfcAdapter.getDefaultAdapter(context)
+                if (adapter == null) {
+                    HardwareUnsupported(R.string.use_nfc_unavailable)
+                } else if (!adapter.isSecureNfcSupported) {
+                    HardwareUnsupported(R.string.require_device_unlock_for_nfc_unavailable)
+                } else {
+                    Allowed
                 }
             }
             get {
@@ -115,9 +123,9 @@ class NfcAndPaymentApiScreen :
     }
 
     companion object {
-        const val KEY = "nfc_and_payment_screen"
-        const val PREFERENCE_KEY_USE_NFC = "use_nfc"
-        const val PREFERENCE_KEY_SECURE_NFC = "require_device_unlock_for_nfc"
+        const val KEY = "api_nfc_and_payment_screen"
+        const val PREFERENCE_KEY_USE_NFC = "prf_nfc_enabled"
+        const val PREFERENCE_KEY_SECURE_NFC = "prf_secure_nfc_enabled"
         private const val TAG = "NfcAndPaymentApiScreen"
     }
 }

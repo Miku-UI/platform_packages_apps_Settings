@@ -21,10 +21,10 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(ResolutionRefreshRateApiScreen.KEY, parameterized = true)
@@ -46,8 +46,8 @@ class ResolutionRefreshRateApiScreen :
                 type = DisplayId(allowInternal = false, allowExternal = true),
             )
 
-            prepareScreenExtras { params, extras ->
-                val paramIdString = params["display_id"]
+            prepareScreenExtras { extras ->
+                val paramIdString = parameters["display_id"]
                 val paramId =
                     requireNotNull(paramIdString?.toIntOrNull()) {
                         R.string.external_display_invalid_id
@@ -57,7 +57,7 @@ class ResolutionRefreshRateApiScreen :
             }
         }
 
-        preconditions(R.string.external_display_connected_preconditions) {
+        precondition(R.string.external_display_connected_preconditions) {
             val displayManager = context.getSystemService(DisplayManager::class.java)
             val displayInjector = ConnectedDisplayInjector(context)
 
@@ -76,7 +76,10 @@ class ResolutionRefreshRateApiScreen :
             if (isValidTarget) {
                 Allowed
             } else {
-                Custom(R.string.external_display_connected_unavailable, stability = PreconditionStability.UNSTABLE)
+                Custom(
+                    R.string.external_display_connected_unavailable,
+                    stability = Stability.UNSTABLE,
+                )
             }
         }
     }

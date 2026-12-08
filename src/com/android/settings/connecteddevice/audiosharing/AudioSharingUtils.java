@@ -29,6 +29,8 @@ import android.bluetooth.BluetoothCsipSetCoordinator;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothLeBroadcastMetadata;
 import android.content.Context;
+import android.media.AudioManager;
+import android.telecom.TelecomManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.util.Pair;
@@ -46,7 +48,6 @@ import com.android.settingslib.bluetooth.LocalBluetoothLeBroadcastAssistant;
 import com.android.settingslib.bluetooth.LocalBluetoothManager;
 import com.android.settingslib.bluetooth.LocalBluetoothProfileManager;
 import com.android.settingslib.bluetooth.VolumeControlProfile;
-import com.android.settingslib.flags.Flags;
 
 import com.google.common.collect.ImmutableList;
 
@@ -360,11 +361,9 @@ public class AudioSharingUtils {
         if (assistant == null || !assistant.isProfileReady()) {
             return false;
         }
-        if (Flags.adoptPrimaryGroupManagementApiV2()) {
-            LeAudioProfile leAudio = profileManager.getLeAudioProfile();
-            if (leAudio == null || !leAudio.isProfileReady()) {
-                return false;
-            }
+        LeAudioProfile leAudio = profileManager.getLeAudioProfile();
+        if (leAudio == null || !leAudio.isProfileReady()) {
+            return false;
         }
         VolumeControlProfile vc = profileManager.getVolumeControlProfile();
         return vc != null && vc.isProfileReady();
@@ -452,4 +451,21 @@ public class AudioSharingUtils {
                         ? d1.getBondTimestamp().compareTo(d2.getBondTimestamp())
                         : d1.getName().compareTo(d2.getName());
             };
+
+    /** Check if the device is in a call. */
+    public static boolean isInCall(@NonNull Context context) {
+        TelecomManager telecomManager = context.getSystemService(TelecomManager.class);
+        if (telecomManager != null && telecomManager.isInCall()) {
+            return true;
+        }
+        AudioManager audioManager = context.getSystemService(AudioManager.class);
+        if (audioManager != null) {
+            int mode = audioManager.getMode();
+            if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
+

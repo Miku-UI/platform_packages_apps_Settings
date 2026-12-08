@@ -22,7 +22,9 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.preference.PreferenceFragmentCompat;
+import androidx.annotation.VisibleForTesting;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceScreen;
 
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.display.BrightnessLevelPreferenceController;
@@ -48,6 +50,11 @@ import java.util.List;
 public class DisplaySettings extends DashboardFragment {
     private static final String TAG = "DisplaySettings";
 
+    @VisibleForTesting
+    static final String KEY_CATEGORY_OTHER = "category_other";
+    @VisibleForTesting
+    static final String KEY_CATEGORY_BRIGHTNESS = "category_brightness";
+
     @Override
     public int getMetricsCategory() {
         return SettingsEnums.DISPLAY;
@@ -66,6 +73,26 @@ public class DisplaySettings extends DashboardFragment {
     @Override
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
+        renameBrightnessCategory(getPreferenceScreen());
+    }
+
+    @VisibleForTesting
+    void renameBrightnessCategory(PreferenceScreen screen) {
+        if (screen != null) {
+            final PreferenceCategory brightnessCategory =
+                    screen.findPreference(KEY_CATEGORY_BRIGHTNESS);
+            if (brightnessCategory != null && android.os.SystemProperties.getBoolean(
+                    "persist.sys.settings.enable_desktop_ui", false)) {
+                brightnessCategory.setTitle(R.string.category_name_brightness_desktop);
+            }
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updatePreferenceCategoryVisibility(KEY_CATEGORY_BRIGHTNESS);
+        updatePreferenceCategoryVisibility(KEY_CATEGORY_OTHER);
     }
 
     @Override
@@ -86,6 +113,30 @@ public class DisplaySettings extends DashboardFragment {
         return R.string.help_uri_display;
     }
 
+    @VisibleForTesting
+    void updatePreferenceCategoryVisibility(String categoryKey) {
+        final PreferenceScreen preferenceScreen = getPreferenceScreen();
+        if (preferenceScreen == null) {
+            return;
+        }
+
+        final PreferenceCategory category = preferenceScreen.findPreference(categoryKey);
+        if (category == null) {
+            return;
+        }
+
+        // Check if at least one child preference is visible
+        boolean visible = false;
+        final int preferenceCount = category.getPreferenceCount();
+        for (int i = 0; i < preferenceCount; i++) {
+            if (category.getPreference(i).isVisible()) {
+                visible = true;
+                break;
+            }
+        }
+        category.setVisible(visible);
+    }
+
     private static List<AbstractPreferenceController> buildPreferenceControllers(
             Context context, Lifecycle lifecycle) {
         final List<AbstractPreferenceController> controllers = new ArrayList<>();
@@ -97,7 +148,7 @@ public class DisplaySettings extends DashboardFragment {
         controllers.add(new ThemePreferenceController(context));
         controllers.add(new BrightnessLevelPreferenceController(context, lifecycle));
 
-        if (DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(context)) {
+        if (DesktopSettingsUtils.shouldShowExternalDisplaySettings(context)) {
             controllers.add(new ExternalDisplayPreferenceController(context, lifecycle));
         }
         return controllers;
@@ -118,5 +169,4 @@ public class DisplaySettings extends DashboardFragment {
         return DisplayScreen.KEY;
     }
 }
-// LINT.ThenChange(com.android.settings.display.DisplayScreen.kt,
-// com.android.settings.display.DisplayApiScreen.kt)
+// LINT.ThenChange(display/DisplayScreen.kt, display/DisplayApiScreen.kt)

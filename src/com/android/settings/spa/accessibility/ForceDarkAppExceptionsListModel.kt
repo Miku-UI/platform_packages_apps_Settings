@@ -34,7 +34,9 @@ import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.compose.rememberContext
 import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.lifecycle.collectAsCallbackWithLifecycle
+import com.android.settingslib.spa.search.SearchablePage
 import com.android.settingslib.spa.widget.ui.SettingsIntro
+import com.android.settingslib.spaprivileged.framework.common.asUser
 import com.android.settingslib.spaprivileged.model.app.AppEntry
 import com.android.settingslib.spaprivileged.model.app.AppListModel
 import com.android.settingslib.spaprivileged.model.app.AppRecord
@@ -42,15 +44,13 @@ import com.android.settingslib.spaprivileged.template.app.AppListItemModel
 import com.android.settingslib.spaprivileged.template.app.AppListPage
 import com.android.settingslib.spaprivileged.template.app.AppListSwitchItem
 import java.util.concurrent.TimeUnit
-import kotlin.text.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
-object ForceDarkAppExceptionsPageProvider : SettingsPageProvider {
+object ForceDarkAppExceptionsPageProvider : SettingsPageProvider, SearchablePage {
     override val name = "ForceDarkAppExceptions"
 
     @Composable
@@ -68,6 +68,24 @@ object ForceDarkAppExceptionsPageProvider : SettingsPageProvider {
                 }
             },
             noMoreOptions = true,
+        )
+    }
+
+    override fun getPageTitleForSearch(context: Context): String =
+        context.getString(R.string.accessibility_expanded_dark_theme_exceptions_title)
+
+    override fun getSearchItems(context: Context): List<SearchablePage.SearchItem> {
+        return listOf(
+            SearchablePage.SearchItem(
+                // We don't want to highlight anything in the page.
+                // Therefore, keeping the empty string here.
+                highlightItemKey = String(),
+                itemTitle =
+                    context.getString(
+                        R.string.accessibility_expanded_dark_theme_exceptions_title_in_search
+                    ),
+                keywords = context.getString(R.string.keywords_expanded_dark_theme_exceptions),
+            )
         )
     }
 }
@@ -118,7 +136,7 @@ class ForceDarkAppExceptionsListModel(private val context: Context) :
 
     // Helper to get UsageStatsManager for a specific userId
     private fun getUserUsageStatsManager(userId: Int): UsageStatsManager {
-        val userContext = context.createContextAsUser(UserHandle.of(userId), 0)
+        val userContext = context.asUser(UserHandle.of(userId))
         return userContext.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
     }
 

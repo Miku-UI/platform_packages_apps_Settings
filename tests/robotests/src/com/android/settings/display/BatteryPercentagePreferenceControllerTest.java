@@ -22,18 +22,41 @@ import static com.android.settings.core.BasePreferenceController.CONDITIONALLY_U
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyInt;
+
+import android.app.Flags;
+import android.app.admin.DevicePolicyIdentifiers;
+import android.app.admin.DevicePolicyManager;
+import android.app.admin.EnforcingAdmin;
+import android.app.admin.PolicyEnforcementInfo;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
+import android.platform.test.flag.junit.SetFlagsRule;
 import android.provider.Settings;
 
 import com.android.settings.testutils.shadow.ShadowUtils;
+import com.android.settingslib.RestrictedSwitchPreference;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+
+import java.util.List;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(shadows = ShadowUtils.class)
@@ -42,12 +65,45 @@ public class BatteryPercentagePreferenceControllerTest {
 
     private static final String PREF_KEY = "status_bar_show_battery_percent";
 
+    @Rule
+    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
+
     private Context mContext;
+    private DevicePolicyManager mDpm;
     private BatteryPercentagePreferenceController mController;
 
     @Before
     public void setup() {
-        mContext = RuntimeEnvironment.application;
+        Context baseContext = RuntimeEnvironment.application;
+        mDpm = mock(DevicePolicyManager.class);
+
+        mContext = new ContextWrapper(baseContext) {
+            @Override
+            public Context createContextAsUser(UserHandle user, int flags) {
+                return new ContextWrapper(getBaseContext()) {
+                    @Override
+                    public int getUserId() {
+                        return user.getIdentifier();
+                    }
+                    @Override
+                    public Object getSystemService(String name) {
+                        if (Context.DEVICE_POLICY_SERVICE.equals(name)) {
+                            return mDpm;
+                        }
+                        return super.getSystemService(name);
+                    }
+                };
+            }
+
+            @Override
+            public Object getSystemService(String name) {
+                if (Context.DEVICE_POLICY_SERVICE.equals(name)) {
+                    return mDpm;
+                }
+                return super.getSystemService(name);
+            }
+        };
+
         mController = new BatteryPercentagePreferenceController(mContext, PREF_KEY);
     }
 
@@ -79,6 +135,72 @@ public class BatteryPercentagePreferenceControllerTest {
         ShadowUtils.setIsBatteryPresent(false);
 
         assertThat(mController.getAvailabilityStatus()).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_STATUS_BAR_SETTINGS)
+    public void updateState_restricted_disablesPreference() {
+        RestrictedSwitchPreference pref = mock(RestrictedSwitchPreference.class);
+        when(mDpm.getLockTaskFeatures(null)).thenReturn(0); // Disable all features
+
+        ComponentName adminComponent = new ComponentName("com.android.settings", "FakeAdmin");
+        EnforcingAdmin enforcingAdmin = new EnforcingAdmin(
+                adminComponent.getPackageName(),
+                android.app.admin.DpcAuthority.DPC_AUTHORITY,
+                UserHandle.of(UserHandle.myUserId()),
+                adminComponent
+        );
+        PolicyEnforcementInfo info = new PolicyEnforcementInfo(List.of(enforcingAdmin));
+        when(mDpm.getEnforcingAdminsForPolicy(
+                eq(DevicePolicyIdentifiers.LOCK_TASK_POLICY), anyInt())).thenReturn(info);
+
+        mController.updateState(pref);
+
+        verify(pref).setDisabledByAdmin(any(EnforcingAdmin.class));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_STATUS_BAR_SETTINGS)
+    public void updateState_notRestricted_enablesPreference() {
+        RestrictedSwitchPreference pref = mock(RestrictedSwitchPreference.class);
+        ComponentName adminComponent = new ComponentName("com.android.settings", "FakeAdmin");
+        EnforcingAdmin enforcingAdmin = new EnforcingAdmin(
+                adminComponent.getPackageName(),
+                android.app.admin.DpcAuthority.DPC_AUTHORITY,
+                UserHandle.of(UserHandle.myUserId()),
+                adminComponent
+        );
+        PolicyEnforcementInfo info = new PolicyEnforcementInfo(List.of(enforcingAdmin));
+        when(mDpm.getEnforcingAdminsForPolicy(
+                eq(DevicePolicyIdentifiers.LOCK_TASK_POLICY), anyInt())).thenReturn(info);
+        when(mDpm.getLockTaskFeatures(null))
+                .thenReturn(DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO);
+
+        mController.updateState(pref);
+
+        verify(pref).setDisabledByAdmin((EnforcingAdmin) null);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_STATUS_BAR_SETTINGS)
+    public void updateState_restricted_flagOff_keepsPreferenceEnabled() {
+        RestrictedSwitchPreference pref = mock(RestrictedSwitchPreference.class);
+        when(mDpm.getLockTaskFeatures(null)).thenReturn(0); // Disable all features
+
+        ComponentName adminComponent = new ComponentName("com.android.settings", "FakeAdmin");
+        EnforcingAdmin enforcingAdmin = new EnforcingAdmin(
+                adminComponent.getPackageName(),
+                android.app.admin.DpcAuthority.DPC_AUTHORITY,
+                UserHandle.of(UserHandle.myUserId()),
+                adminComponent
+        );
+        PolicyEnforcementInfo info = new PolicyEnforcementInfo(List.of(enforcingAdmin));
+        when(mDpm.getEnforcingAdminsForPolicy(
+                eq(DevicePolicyIdentifiers.LOCK_TASK_POLICY), anyInt())).thenReturn(info);
+
+        mController.updateState(pref);
+
+        verify(pref, never()).setDisabledByAdmin(any(EnforcingAdmin.class));
     }
 }
 // LINT.ThenChange(BatteryPercentageSwitchPreferenceTest.kt)

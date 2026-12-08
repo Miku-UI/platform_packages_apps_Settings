@@ -20,6 +20,7 @@ import static android.os.storage.DiskInfo.EXTRA_DISK_ID;
 
 import static com.android.settings.deviceinfo.StorageWizardBase.EXTRA_FORMAT_FORGET_UUID;
 import static com.android.settings.deviceinfo.StorageWizardBase.EXTRA_FORMAT_PRIVATE;
+import static com.android.settings.flags.Flags.enableUpdatedFormatConfirm;
 
 import android.app.Dialog;
 import android.app.settings.SettingsEnums;
@@ -30,11 +31,12 @@ import android.os.storage.DiskInfo;
 import android.os.storage.StorageManager;
 import android.text.TextUtils;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
 
 import com.android.settings.R;
 import com.android.settings.core.instrumentation.InstrumentedDialogFragment;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class StorageWizardFormatConfirm extends InstrumentedDialogFragment {
     private static final String TAG_FORMAT_WARNING = "format_warning";
@@ -80,7 +82,7 @@ public class StorageWizardFormatConfirm extends InstrumentedDialogFragment {
         final DiskInfo disk = context.getSystemService(StorageManager.class)
                 .findDiskById(diskId);
 
-        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context);
         builder.setTitle(TextUtils.expandTemplate(
                 getText(R.string.storage_wizard_format_confirm_v2_title),
                 disk.getShortDescription()));
@@ -91,11 +93,17 @@ public class StorageWizardFormatConfirm extends InstrumentedDialogFragment {
                     disk.getShortDescription(),
                     disk.getShortDescription()));
         } else {
-            builder.setMessage(TextUtils.expandTemplate(
-                getText(R.string.storage_wizard_format_confirm_v2_body_external),
-                disk.getDescription(),
-                disk.getShortDescription(),
-                disk.getShortDescription()));
+            if (enableUpdatedFormatConfirm()) {
+                builder.setMessage(TextUtils.expandTemplate(
+                    getText(R.string.storage_wizard_format_confirm_v3_body_external),
+                    disk.getDescription()));
+            } else {
+                builder.setMessage(TextUtils.expandTemplate(
+                    getText(R.string.storage_wizard_format_confirm_v2_body_external),
+                    disk.getDescription(),
+                    disk.getShortDescription(),
+                    disk.getShortDescription()));
+            }
         }
 
         builder.setNegativeButton(android.R.string.cancel, null);

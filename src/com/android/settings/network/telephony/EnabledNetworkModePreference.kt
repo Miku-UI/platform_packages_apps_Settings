@@ -32,7 +32,6 @@ import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.Permissions
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceChangeReason
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
@@ -40,6 +39,7 @@ import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -72,7 +72,6 @@ class EnabledNetworkModePreference(
         }
 
     private var isEnabled: Boolean = true
-
     private lateinit var lifecycleOwner: LifecycleOwner
 
     override val key: String
@@ -84,10 +83,9 @@ class EnabledNetworkModePreference(
     override val title: Int
         get() = R.string.preferred_network_mode_title
 
-    override val availabilityDescription =
-        "The sim must be configurable for network mode."
+    override val availabilityDescription = "The sim must be configurable for network mode."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean =
         data.enabledNetworkModeFlow.value.isAvailable
@@ -113,11 +111,16 @@ class EnabledNetworkModePreference(
                 context.notifyPreferenceChange(KEY)
             }
         }
+
+        data.coroutineScope?.launch {
+            context.allowedNetworkTypesFlow(data.subId).collect { onResume(context) }
+        }
     }
 
     override fun onResume(context: PreferenceLifecycleContext) {
         val listPreference = context.findPreference<ListPreference>(KEY) ?: return
         val builder = data.enabledNetworkModeEntriesBuilder
+        builder.updateConfig()
         builder.updateListPreference(listPreference)
     }
 
@@ -130,9 +133,7 @@ class EnabledNetworkModePreference(
         listPreference.summary = builder.summary
         Log.d(TAG, "onPreferenceChange(), listPreference=$listPreference")
 
-        data.context
-            .telephonyManager(data.subId)
-            .setAllowedNetworkTypes(lifecycleOwner, newPreferredNetworkMode)
+        data.setEnabledNetworkModeData(lifecycleOwner, newPreferredNetworkMode)
         return true
     }
 

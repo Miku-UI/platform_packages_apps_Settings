@@ -22,6 +22,7 @@ import android.provider.Settings;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 
@@ -78,12 +79,16 @@ public class OpenNetworkNotifierHelper {
      */
     public void loadValue(WifiManager wifiManager, Executor bgExecutor, Executor ui,
             Runnable onDone) {
-        bgExecutor.execute(() -> wifiManager.isOpenNetworkNotifierEnabled(ui, (enabledValue) -> {
-            mEnabled = Objects.requireNonNullElse(enabledValue, false);
-            if (onDone != null) {
-                onDone.run();
-            }
-        }));
+        bgExecutor.execute(() -> {
+            final WeakReference<Runnable> weakOnDone = new WeakReference<>(onDone);
+            wifiManager.isOpenNetworkNotifierEnabled(ui, (enabledValue) -> {
+                mEnabled = Objects.requireNonNullElse(enabledValue, false);
+                Runnable callback = weakOnDone.get();
+                if (callback != null) {
+                    callback.run();
+                }
+            });
+        });
     }
 
     /**
@@ -98,7 +103,10 @@ public class OpenNetworkNotifierHelper {
      */
     public void setEnabled(WifiManager wifiManager, Executor bgExecutor, boolean enabled) {
         if (WifiUtils.isWifiMultiuserEnabled()) {
-            bgExecutor.execute(() -> wifiManager.setOpenNetworkNotifierEnabled(enabled));
+            bgExecutor.execute(() -> {
+                wifiManager.setOpenNetworkNotifierEnabled(enabled);
+                mEnabled = enabled;
+            });
         } else {
             Settings.Global.putInt(mContext.getContentResolver(),
                     Settings.Global.WIFI_NETWORKS_AVAILABLE_NOTIFICATION_ON, enabled ? 1 : 0);

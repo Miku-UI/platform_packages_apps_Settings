@@ -52,7 +52,8 @@ class DataUsageListScreenTest {
     @Before
     fun setUp() {
         originalProvider = CatalystFlagProviderFactory.getInstance()
-        preferenceScreenCreator = createScreen(Bundle(1).also { it.putSubId(android.provider.Settings.EXTRA_SUB_ID, 1) })
+        preferenceScreenCreator =
+            createScreen(Bundle(1).also { it.putSubId(android.provider.Settings.EXTRA_SUB_ID, 1) })
     }
 
     @After
@@ -61,9 +62,11 @@ class DataUsageListScreenTest {
     }
 
     private fun setCatalystUseKeyParameters(value: Boolean) {
-        CatalystFlagProviderFactory.setProvider(object : CatalystFlagProvider {
-            override fun catalystUseKeyParameters() = value
-        })
+        CatalystFlagProviderFactory.setProvider(
+            object : CatalystFlagProvider {
+                override fun catalystUseKeyParameters() = value
+            }
+        )
     }
 
     @Test
@@ -110,9 +113,7 @@ class DataUsageListScreenTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_CATALYST_USE_STRING_BUNDLE
-    )
+    @DisableFlags(Flags.FLAG_CATALYST_USE_STRING_BUNDLE)
     fun subId_flagFalse_validInt_parsedCorrectly() {
         setCatalystUseKeyParameters(false)
         val args = Bundle().apply { putInt(android.provider.Settings.EXTRA_SUB_ID, testSubId) }
@@ -122,9 +123,7 @@ class DataUsageListScreenTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_CATALYST_USE_STRING_BUNDLE
-    )
+    @DisableFlags(Flags.FLAG_CATALYST_USE_STRING_BUNDLE)
     fun subId_flagFalse_subIdIsString_returnsTheSubIdFromString() {
         setCatalystUseKeyParameters(false)
         val args =
@@ -137,9 +136,7 @@ class DataUsageListScreenTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_CATALYST_USE_STRING_BUNDLE
-    )
+    @DisableFlags(Flags.FLAG_CATALYST_USE_STRING_BUNDLE)
     fun subId_flagFalse_missingKey_returnsDefault() {
         setCatalystUseKeyParameters(false)
         val args = Bundle()

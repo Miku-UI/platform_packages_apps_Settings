@@ -1,7 +1,21 @@
 {
   "presubmit": [
     {
+      "name": "SettingsScreenshotRNGTests"
+    },
+    {
       "name": "SettingsSpaUnitTests"
+    },
+    {
+      "name": "SettingsRoboTests",
+      "options": [
+        {
+          "include-filter": "com.android.settings.validation.SettingsApiGeneratorTest"
+        },
+        {
+          "include-filter": "com.android.settings.appfunctions.executors.CatalystStateProviderConfigTest"
+        }
+      ]
     },
     {
       "name": "SettingsUnitTests",
@@ -40,6 +54,10 @@
     },
     {
       "name": "SettingsPerfTests"
+    },
+    {
+      "name": "GtsAppFunctionPreferencesTestCases",
+      "keywords": ["internal"]
     }
   ]
 }

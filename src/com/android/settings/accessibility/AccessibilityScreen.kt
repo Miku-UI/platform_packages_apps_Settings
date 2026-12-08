@@ -23,18 +23,17 @@ import com.android.settings.R
 import com.android.settings.Settings.AccessibilitySettingsActivity
 import com.android.settings.accessibility.textreading.ui.TextReadingScreenOnAccessibility
 import com.android.settings.core.PreferenceScreenMixin
-import com.android.settings.flags.Flags
 import com.android.settings.utils.makeLaunchIntent
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceCategory
 import com.android.settingslib.metadata.PreferenceIconProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.SettingsThemeHelper.isExpressiveTheme
 import kotlinx.coroutines.CoroutineScope
-import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
 
 // LINT.IfChange
 @ProvidePreferenceScreen(AccessibilityScreen.KEY)
@@ -66,7 +65,7 @@ open class AccessibilityScreen :
 
     override val availabilityDescription = "The device must support the accessibility screen."
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context) =
         context.resources.getBoolean(R.bool.config_show_top_level_accessibility)
@@ -75,8 +74,6 @@ open class AccessibilityScreen :
         get() = R.string.menu_key_accessibility
 
     override fun getMetricsCategory() = SettingsEnums.ACCESSIBILITY
-
-    override fun isFlagEnabled(context: Context): Boolean = Flags.catalystAccessibilityScreen()
 
     override fun hasCompleteHierarchy() = false
 

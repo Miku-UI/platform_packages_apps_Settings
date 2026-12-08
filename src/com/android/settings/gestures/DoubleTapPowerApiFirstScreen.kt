@@ -22,16 +22,16 @@ import android.service.quickaccesswallet.Flags.launchWalletOptionOnPowerDoubleTa
 import android.service.quickaccesswallet.QuickAccessWalletClient
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.CustomEnum
-import com.android.settingslib.metadata.preferencesapi.types.EType
 import com.android.settingslib.metadata.preferencesapi.types.EnumApiWithRes
 
 // LINT.IfChange
@@ -46,19 +46,23 @@ class DoubleTapPowerApiFirstScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.api_double_tap_power_screen_preconditions) {
-            if (!launchWalletOptionOnPowerDoubleTap()) {
-                HardwareUnsupported(R.string.api_double_tap_power_screen_wallet_feature_unsupported)
+        precondition(R.string.wallet_feature_precondition) {
+            if (launchWalletOptionOnPowerDoubleTap()) {
+                Allowed
             } else {
-                if (
-                    DoubleTapPowerSettingsUtils.isMultiTargetDoubleTapPowerButtonGestureAvailable(
-                        context
-                    )
-                ) {
-                    Allowed
-                } else {
-                    HardwareUnsupported(R.string.api_double_tap_power_screen_gesture_unsupported)
-                }
+                HardwareUnsupported(R.string.api_double_tap_power_screen_wallet_feature_unsupported)
+            }
+        }
+
+        precondition(R.string.double_press_power_gesture_precondition) {
+            if (
+                DoubleTapPowerSettingsUtils.isMultiTargetDoubleTapPowerButtonGestureAvailable(
+                    context
+                )
+            ) {
+                Allowed
+            } else {
+                HardwareUnsupported(R.string.api_double_tap_power_screen_gesture_unsupported)
             }
         }
         preference(
@@ -69,6 +73,7 @@ class DoubleTapPowerApiFirstScreen :
                     PowerButtonLaunchApp::class,
                     R.string.gesture_double_power_tap_app_custom_enum_description,
                 ),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
@@ -91,26 +96,27 @@ class DoubleTapPowerApiFirstScreen :
             }
             set {
                 permissions(WRITE_SECURE_SETTINGS)
-                preconditions(R.string.gesture_double_power_tap_app_set_preconditions) {
-                    val isDoubleTapPowerButtonGestureEnabled =
-                        DoubleTapPowerSettingsUtils.isDoubleTapPowerButtonGestureEnabled(context)
-                    val isWalletServiceAvailable =
-                        QuickAccessWalletClient.create(context).isWalletServiceAvailable
-                    if (isDoubleTapPowerButtonGestureEnabled && isWalletServiceAvailable) {
+                precondition(R.string.double_press_power_action_enabled_precondition) {
+                    if (DoubleTapPowerSettingsUtils.isDoubleTapPowerButtonGestureEnabled(context)) {
                         Allowed
                     } else {
-                        if (!isDoubleTapPowerButtonGestureEnabled) {
-                            Custom(
-                                R.string.gesture_double_power_tap_app_set_gesture_disabled,
-                                stability = PreconditionStability.UNSTABLE,
-                            )
-                        } else {
-                            Custom(
-                                R.string
-                                    .gesture_double_power_tap_app_set_wallet_service_not_available,
-                                stability = PreconditionStability.UNSTABLE,
-                            )
-                        }
+                        Custom(
+                            R.string.gesture_double_power_tap_app_set_gesture_disabled,
+                            stability = Stability.UNSTABLE,
+                        )
+                    }
+                }
+                valuePrecondition(R.string.wallet_service_available_precondition) { value ->
+                    if (
+                        value != PowerButtonLaunchApp.WALLET.asApiValue ||
+                            QuickAccessWalletClient.create(context).isWalletServiceAvailable
+                    ) {
+                        Allowed
+                    } else {
+                        Custom(
+                            R.string.gesture_double_power_tap_app_set_wallet_service_not_available,
+                            stability = Stability.UNSTABLE,
+                        )
                     }
                 }
                 execute { value ->
@@ -132,7 +138,7 @@ class DoubleTapPowerApiFirstScreen :
 
     companion object {
         const val KEY = "api_double_tap_power_screen"
-        internal const val RADIO_PREFERENCE_KEY = "gesture_double_power_tap_app"
+        internal const val RADIO_PREFERENCE_KEY = "prf_double_power_tap_app"
 
         internal const val CAMERA_LAUNCH_VALUE = 0
         internal const val WALLET_LAUNCH_VALUE = 1

@@ -18,7 +18,9 @@ package com.android.settings.supervision
 
 import android.app.role.OnRoleHoldersChangedListener
 import android.app.role.RoleManager
+import android.app.supervision.flags.Flags
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -36,7 +38,9 @@ import com.android.settings.supervision.shared.getSupervisionAppInstallActivityI
 import com.android.settings.supervision.shared.getSupervisionAppInstallIntent
 import com.android.settings.supervision.shared.hasNecessarySupervisionComponent
 import com.android.settingslib.collapsingtoolbar.R.drawable.settingslib_expressive_icon_back as EXPRESSIVE_BACK_ICON
+import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin
 import com.android.settingslib.drawer.CategoryKey.CATEGORY_SUPERVISION
+import com.android.settingslib.drawer.TileUtils
 import com.android.settingslib.supervision.SupervisionLog.TAG
 import com.android.settingslib.widget.SettingsThemeHelper
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +76,7 @@ class SupervisionDashboardLoadingActivity : FragmentActivity(), CategoryMixin.Ca
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(HideNonSystemOverlayMixin(this))
 
         // Get the supervision package name from the system config
         supervisionPackage =
@@ -220,10 +225,7 @@ class SupervisionDashboardLoadingActivity : FragmentActivity(), CategoryMixin.Ca
     ): Boolean {
         val promoKey = SupervisionPromoFooterPreference.KEY
         val aocKey = SupervisionAocFooterPreference.KEY
-        if (
-            client.getCachedPreferenceData(listOf(promoKey))[promoKey] != null ||
-                client.getCachedPreferenceData(listOf(aocKey))[aocKey] != null
-        ) {
+        if (isPreferenceDataCached(client)) {
             return true
         }
 
@@ -233,9 +235,20 @@ class SupervisionDashboardLoadingActivity : FragmentActivity(), CategoryMixin.Ca
                 // Attempt to fetch the data. This is the part that throws the exception.
                 val result =
                     withContext(Dispatchers.IO) {
-                        val promoData = async { client.getPreferenceData(listOf(promoKey)) }
-                        val aocData = async { client.getPreferenceData(listOf(aocKey)) }
-                        promoData.await()[promoKey] != null && aocData.await()[aocKey] != null
+                        if (
+                            Flags.enableSupervisionPackageUsageApis() &&
+                                client.getIsSupervisorAccount()
+                        ) {
+                            val parentAppKey = SupervisionParentAppPreference.KEY
+                            val parentAppData = async {
+                                client.getPreferenceData(listOf(parentAppKey))
+                            }
+                            parentAppData.await()[parentAppKey] != null
+                        } else {
+                            val promoData = async { client.getPreferenceData(listOf(promoKey)) }
+                            val aocData = async { client.getPreferenceData(listOf(aocKey)) }
+                            promoData.await()[promoKey] != null && aocData.await()[aocKey] != null
+                        }
                     }
                 if (result) {
                     // Only return if data was fetched successfully. Otherwise, retry.
@@ -268,6 +281,13 @@ class SupervisionDashboardLoadingActivity : FragmentActivity(), CategoryMixin.Ca
             val applicationInfo = packageInfo.applicationInfo
             if (applicationInfo == null) return
 
+            if (
+                Flags.enableSupervisionPackageUsageApis() &&
+                    Flags.enableSupervisionSettingsSessionUpdates()
+            ) {
+                disableInjectedAppLimitsComponent()
+            }
+
             if (!applicationInfo.enabled) {
                 packageManager.setApplicationEnabledSetting(
                     supervisionPackage,
@@ -278,6 +298,54 @@ class SupervisionDashboardLoadingActivity : FragmentActivity(), CategoryMixin.Ca
         } catch (e: PackageManager.NameNotFoundException) {
             // Supervision package is not installed, do nothing
             return
+        }
+    }
+
+    private fun isPreferenceDataCached(client: SupervisionMessengerClient): Boolean {
+        val promoKey = SupervisionPromoFooterPreference.KEY
+        val aocKey = SupervisionAocFooterPreference.KEY
+        val parentAppKey = SupervisionParentAppPreference.KEY
+
+        return if (Flags.enableSupervisionPackageUsageApis()) {
+            client.getCachedIsSupervisorAccount() != null ||
+                client.getCachedPreferenceData(listOf(parentAppKey))[parentAppKey] != null
+        } else {
+            client.getCachedPreferenceData(listOf(promoKey))[promoKey] != null ||
+                client.getCachedPreferenceData(listOf(aocKey))[aocKey] != null
+        }
+    }
+
+    private fun disableInjectedAppLimitsComponent() {
+        try {
+            val intent =
+                Intent(TileUtils.IA_SETTINGS_ACTION).apply { setPackage(supervisionPackage) }
+            // Add MATCH_DISABLED_COMPONENTS to also include components when the supervision package
+            // is disabled. Without this flag, queryIntentActivities cannot find components in a
+            // disabled package.
+            val resolveInfos =
+                packageManager.queryIntentActivities(
+                    intent,
+                    PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.GET_META_DATA,
+                )
+            for (resolveInfo in resolveInfos) {
+                val activityInfo = resolveInfo.activityInfo
+                val metaData = activityInfo.metaData
+                if (
+                    metaData != null &&
+                        metaData.getString(TileUtils.META_DATA_PREFERENCE_KEYHINT) ==
+                            "supervision.features.app_limits"
+                ) {
+                    val componentName = ComponentName(activityInfo.packageName, activityInfo.name)
+                    packageManager.setComponentEnabledSetting(
+                        componentName,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP,
+                    )
+                    break
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to disable injected App Limits component", e)
         }
     }
 }

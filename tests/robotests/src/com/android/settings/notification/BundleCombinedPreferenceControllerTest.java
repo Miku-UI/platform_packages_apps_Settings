@@ -29,6 +29,7 @@ import static com.android.settings.notification.BundleCombinedPreferenceControll
 import static com.android.settings.notification.BundleCombinedPreferenceController.AUTO_EXPAND_KEY;
 import static com.android.settings.notification.BundleCombinedPreferenceController.AUTO_EXPAND_VALUE;
 import static com.android.settings.notification.BundleCombinedPreferenceController.EXCLUDED_APPS_CATEGORY_KEY;
+import static com.android.settings.notification.BundleCombinedPreferenceController.EXPAND_CATEGORY_KEY;
 import static com.android.settings.notification.BundleCombinedPreferenceController.GLOBAL_KEY;
 import static com.android.settings.notification.BundleCombinedPreferenceController.NEVER_EXPAND_KEY;
 import static com.android.settings.notification.BundleCombinedPreferenceController.NEVER_EXPAND_VALUE;
@@ -54,7 +55,6 @@ import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.provider.Settings;
-import android.service.notification.DynamicBundle;
 
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
@@ -93,6 +93,7 @@ public class BundleCombinedPreferenceControllerTest {
     private PreferenceScreen mPreferenceScreen;
     private PreferenceCategory mPrefCategory;
     private PreferenceCategory mTypesPrefCategory;
+    private PreferenceCategory mExpandCategoryPref;
     private MainSwitchPreference mGlobalSwitch;
     private SwitchPreferenceCompat mWorkSwitch;
     private SelectorWithWidgetPreference mExpandAlwaysPref;
@@ -123,6 +124,7 @@ public class BundleCombinedPreferenceControllerTest {
         mExpandNeverPref = mPreferenceScreen.findPreference(NEVER_EXPAND_KEY);
         mTypesPrefCategory = mPreferenceScreen.findPreference(TYPE_CATEGORY_KEY);
         mExcludedAppsPrefCategory = mPreferenceScreen.findPreference(EXCLUDED_APPS_CATEGORY_KEY);
+        mExpandCategoryPref = mPreferenceScreen.findPreference(EXPAND_CATEGORY_KEY);
 
         mController.updateState(mPrefCategory);
     }
@@ -245,6 +247,7 @@ public class BundleCombinedPreferenceControllerTest {
         assertThat(mExpandAlwaysPref.isVisible()).isFalse();
         assertThat(mExpandAutoPref.isVisible()).isFalse();
         assertThat(mExpandNeverPref.isVisible()).isFalse();
+        assertThat(mExpandAlwaysPref.isVisible()).isFalse();
     }
 
     @Test
@@ -422,51 +425,5 @@ public class BundleCombinedPreferenceControllerTest {
         assertThat(mExpandAutoPref.isChecked()).isTrue();
         assertThat(mExpandAlwaysPref.isChecked()).isFalse();
         assertThat(mExpandNeverPref.isChecked()).isFalse();
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_NM_CONTEXTUAL_DISPLAY)
-    public void displayDynamicBundles() throws RemoteException {
-        when(mNotificationManager.getAllowedAssistantAdjustmentsForUser(anyInt()))
-                .thenReturn(List.of(KEY_TYPE));
-        when(mNotificationManager.getAllowedClassificationTypes()).thenReturn(
-                new int[] {TYPE_SOCIAL_MEDIA, TYPE_CONTENT_RECOMMENDATION, 100});
-        when(mNotificationManager.getDynamicBundles(null, mContext.getUser())).thenReturn(
-                List.of(new DynamicBundle(100, "work notifications"),
-                        new DynamicBundle(101, "group chats")));
-
-        mController.updateState(mPrefCategory);
-
-        assertThat(getTypePreference(TYPE_CONTENT_RECOMMENDATION).isVisible()).isTrue();
-        assertThat(getTypePreference(TYPE_CONTENT_RECOMMENDATION).isChecked()).isTrue();
-        assertThat(getTypePreference(TYPE_SOCIAL_MEDIA).isVisible()).isTrue();
-        assertThat(getTypePreference(TYPE_SOCIAL_MEDIA).isChecked()).isTrue();
-        assertThat(getTypePreference(100).isVisible()).isTrue();
-        assertThat(getTypePreference(100).isChecked()).isTrue();
-        assertThat(getTypePreference(101).isVisible()).isTrue();
-        assertThat(getTypePreference(101).isChecked()).isFalse();
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_NM_CONTEXTUAL_DISPLAY)
-    public void toggleDynamicBundles() throws RemoteException {
-        when(mNotificationManager.getAllowedAssistantAdjustmentsForUser(anyInt()))
-                .thenReturn(List.of(KEY_TYPE));
-        when(mNotificationManager.getAllowedClassificationTypes()).thenReturn(
-                new int[] {TYPE_SOCIAL_MEDIA, TYPE_CONTENT_RECOMMENDATION, 100});
-        when(mNotificationManager.getDynamicBundles(null, mContext.getUser())).thenReturn(
-                List.of(new DynamicBundle(100, "work notifications"),
-                        new DynamicBundle(101, "group chats")));
-
-        mController.updateState(mPrefCategory);
-
-
-        getTypePreference(100).performClick();
-        assertThat(getTypePreference(100).isChecked()).isFalse();
-        verify(mNotificationManager).setAssistantClassificationTypeState(100, false);
-
-        getTypePreference(101).performClick();
-        assertThat(getTypePreference(101).isChecked()).isTrue();
-        verify(mNotificationManager).setAssistantClassificationTypeState(101, true);
     }
 }

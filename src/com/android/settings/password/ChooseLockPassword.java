@@ -28,6 +28,8 @@ import static android.app.admin.DevicePolicyResources.UNDEFINED;
 import static android.os.UserManager.USER_TYPE_PROFILE_SUPERVISING;
 import static android.view.View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE;
 import static android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE;
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 
 import static com.android.internal.widget.LockPatternUtils.CREDENTIAL_TYPE_NONE;
 import static com.android.internal.widget.PasswordValidationError.CONTAINS_INVALID_CHARACTERS;
@@ -59,6 +61,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.os.SystemClock;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.text.Editable;
@@ -75,13 +78,16 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ImeAwareEditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.TextView.OnEditorActionListener;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.view.insets.ProtectionLayout;
@@ -101,9 +107,13 @@ import com.android.settings.Utils;
 import com.android.settings.core.InstrumentedFragment;
 import com.android.settings.flags.Flags;
 import com.android.settings.notification.RedactionInterstitial;
+import com.android.settings.password.LockSettingsOnboardingProto.OnboardingAction;
+import com.android.settings.password.LockSettingsOnboardingProto.OnboardingScreen;
+import com.android.settings.password.metrics.LockSettingsOnboardingHelper;
 import com.android.settings.widget.ImeAwareTextInputEditText;
 import com.android.settingslib.utils.StringUtil;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.setupcompat.template.FooterBarMixin;
 import com.google.android.setupcompat.template.FooterButton;
@@ -299,6 +309,9 @@ public class ChooseLockPassword extends SettingsActivity {
         private boolean mIsErrorTooShort = true;
         private boolean mIsExpressiveStyle = false;
 
+        @Nullable
+        protected LockSettingsOnboardingHelper mOnboardingHelper;
+
         /** Used to store the profile type for which pin/password is being set */
         protected enum ProfileType {
             None,
@@ -331,6 +344,8 @@ public class ChooseLockPassword extends SettingsActivity {
                     R.string.private_space_choose_your_pin_header, // private space pin
                     R.string.supervision_choose_your_pin_header, // supervision pin
                     R.string.supervision_choose_your_new_pin_header, // supervision reset
+                    0, // alphaMessage
+                    0, // numericMessage
                     R.string.lock_settings_picker_biometrics_added_security_message,
                     R.string.lock_settings_picker_biometrics_added_security_message,
                     0,
@@ -353,6 +368,8 @@ public class ChooseLockPassword extends SettingsActivity {
                     R.string.lockpassword_reenter_your_pin_header,
                     R.string.supervision_confirm_your_pin_header,
                     R.string.supervision_confirm_your_pin_header,
+                    R.string.lockpassword_enter_password_to_continue, // alphaMessage
+                    R.string.lockpassword_enter_pin_to_continue, // numericMessage
                     0,
                     0,
                     R.string.lockpassword_reenter_your_pin_header,
@@ -375,6 +392,8 @@ public class ChooseLockPassword extends SettingsActivity {
                     R.string.lockpassword_confirm_pins_dont_match,
                     R.string.lockpassword_confirm_pins_dont_match,
                     R.string.lockpassword_confirm_pins_dont_match,
+                    0, // alphaMessage
+                    0, // numericMessage
                     0,
                     0,
                     0,
@@ -396,6 +415,8 @@ public class ChooseLockPassword extends SettingsActivity {
                     int hintInNumericForPrivateProfile,
                     int hintInNumericForSupervisingProfile,
                     int hintInNumericForSupervisingProfileReset,
+                    int messageInAlpha,
+                    int messageInNumeric,
                     int messageInAlphaForBiometrics,
                     int messageInNumericForBiometrics,
                     int messageInNumericForSupervisingProfile,
@@ -419,6 +440,9 @@ public class ChooseLockPassword extends SettingsActivity {
                 this.numericHintForSupervisingProfile = hintInNumericForSupervisingProfile;
                 this.numericHintForSupervisingProfileReset =
                         hintInNumericForSupervisingProfileReset;
+
+                this.alphaMessage = messageInAlpha;
+                this.numericMessage = messageInNumeric;
 
                 this.alphaMessageForBiometrics = messageInAlphaForBiometrics;
                 this.numericMessageForBiometrics = messageInNumericForBiometrics;
@@ -454,9 +478,11 @@ public class ChooseLockPassword extends SettingsActivity {
             public final int numericHintForBiometrics;
 
             // Password description
+            public final int alphaMessage;
             public final int alphaMessageForBiometrics;
 
             // PIN description
+            public final int numericMessage;
             public final int numericMessageForBiometrics;
             public final int numericMessageForSupervisingProfile;
 
@@ -483,8 +509,7 @@ public class ChooseLockPassword extends SettingsActivity {
                     if (profile.equals(ProfileType.Private)) {
                         return context.getString(numericHintForPrivateProfile);
                     } else if (profile.equals(ProfileType.Supervising)) {
-                        if (android.app.supervision.flags.Flags.enableSupervisionSettingsUiUpdates()
-                                && type == TYPE_SUPERVISION_RESET) {
+                        if (type == TYPE_SUPERVISION_RESET) {
                             return context.getString(numericHintForSupervisingProfileReset);
                         }
                         return context.getString(numericHintForSupervisingProfile);
@@ -518,7 +543,7 @@ public class ChooseLockPassword extends SettingsActivity {
                         // fall through
 
                     default:
-                        return 0;
+                        return isAlpha ? alphaMessage : numericMessage;
                 }
             }
         }
@@ -544,14 +569,12 @@ public class ChooseLockPassword extends SettingsActivity {
             mForFace = intent.getBooleanExtra(ChooseLockSettingsHelper.EXTRA_KEY_FOR_FACE, false);
             mForBiometrics = intent.getBooleanExtra(
                     ChooseLockSettingsHelper.EXTRA_KEY_FOR_BIOMETRICS, false);
-            if (android.app.supervision.flags.Flags.enableSupervisionSettingsUiUpdates()) {
-                mForSupervisionReset = intent.getBooleanExtra(
-                        EXTRA_KEY_FOR_SUPERVISION_RESET, false);
-                if (savedInstanceState != null
-                        && savedInstanceState.containsKey(EXTRA_KEY_FOR_SUPERVISION_RESET)) {
-                    mForSupervisionReset =
-                            savedInstanceState.getBoolean(EXTRA_KEY_FOR_SUPERVISION_RESET);
-                }
+            mForSupervisionReset = intent.getBooleanExtra(
+                    EXTRA_KEY_FOR_SUPERVISION_RESET, false);
+            if (savedInstanceState != null
+                    && savedInstanceState.containsKey(EXTRA_KEY_FOR_SUPERVISION_RESET)) {
+                mForSupervisionReset =
+                        savedInstanceState.getBoolean(EXTRA_KEY_FOR_SUPERVISION_RESET);
             }
             mIsExpressiveStyle = intent.getBooleanExtra(
                     ChooseLockSettingsHelper.EXTRA_KEY_USE_EXPRESSIVE_STYLE, false);
@@ -566,6 +589,31 @@ public class ChooseLockPassword extends SettingsActivity {
             if (mMinMetrics == null) mMinMetrics = new PasswordMetrics(CREDENTIAL_TYPE_NONE);
 
             mTextChangedHandler = new TextChangedHandler();
+
+            if (savedInstanceState != null) {
+                mOnboardingHelper = LockSettingsOnboardingHelper.fromBundle(savedInstanceState);
+            }
+
+            if (mOnboardingHelper == null) {
+                mOnboardingHelper = LockSettingsOnboardingHelper.fromIntent(intent);
+            }
+
+            if (mOnboardingHelper != null) {
+                mOnboardingHelper.setScreenStartTime(SystemClock.elapsedRealtime());
+            }
+
+            requireActivity().getOnBackPressedDispatcher().addCallback(this,
+                    new OnBackPressedCallback(true) {
+                        @Override
+                        public void handleOnBackPressed() {
+                            addOnboardingAction(OnboardingAction.ACTION_CANCEL_VALUE);
+                            if (mOnboardingHelper != null) {
+                                requireActivity().setResult(RESULT_CANCELED,
+                                        mOnboardingHelper.intentWithOnBoardingEvent());
+                            }
+                            requireActivity().finish();
+                        }
+                    });
         }
 
         @Override
@@ -595,6 +643,9 @@ public class ChooseLockPassword extends SettingsActivity {
             // with the sides of the parent visually.
             ViewGroup container = view.findViewById(R.id.password_container);
             container.setOpticalInsets(Insets.NONE);
+            if (Flags.chooseLockPasswordKeyboardNavigation()) {
+                container.setFocusable(false);
+            }
 
             final FooterBarMixin mixin = mLayout.getMixin(FooterBarMixin.class);
             mixin.setSecondaryButton(
@@ -621,9 +672,30 @@ public class ChooseLockPassword extends SettingsActivity {
 
             mLayout.setIcon(getIcon());
 
+            if (android.app.supervision.flags.Flags.enableStaticIconForSupervisingProfile()
+                    && isSupervisingProfile()) {
+                // TODO: b/525036543 - Update to replace animated icon with static icon.
+                // Disable animated icon for supervising profile.
+                LottieAnimationView lottieView =
+                        mLayout.findManagedViewById(
+                                com.google.android.setupdesign.R.id.sud_layout_animation_icon);
+                lottieView.setVisibility(GONE);
+                // Only display the static icon for supervising profile.
+                ImageView iconView =
+                        mLayout.findManagedViewById(
+                                com.google.android.setupdesign.R.id.sud_layout_icon);
+                iconView.setVisibility(VISIBLE);
+            }
+
             mIsAlphaMode = DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC == mPasswordType
                     || DevicePolicyManager.PASSWORD_QUALITY_ALPHANUMERIC == mPasswordType
                     || DevicePolicyManager.PASSWORD_QUALITY_COMPLEX == mPasswordType;
+
+            if (mOnboardingHelper != null) {
+                mOnboardingHelper.setScreenId(mIsAlphaMode
+                        ? OnboardingScreen.SCREEN_CHOOSE_LOCK_PASSWORD_VALUE
+                        : OnboardingScreen.SCREEN_CHOOSE_LOCK_PIN_VALUE);
+            }
 
             final LinearLayout headerLayout = view.findViewById(
                     com.google.android.setupdesign.R.id.sud_layout_header);
@@ -631,6 +703,9 @@ public class ChooseLockPassword extends SettingsActivity {
 
             mPasswordRestrictionView.setLayoutManager(new LinearLayoutManager(getActivity()));
             mPasswordRestrictionView.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+            if (Flags.chooseLockPasswordKeyboardNavigation()) {
+                mPasswordRestrictionView.setFocusable(false);
+            }
             final TextInputLayout passwordEntryLayout = view.findViewById(
                     R.id.password_entry_layout);
             if (mIsExpressiveStyle && passwordEntryLayout != null) {
@@ -738,8 +813,7 @@ public class ChooseLockPassword extends SettingsActivity {
         }
 
         protected int getStageType() {
-            if (android.app.supervision.flags.Flags.enableSupervisionSettingsUiUpdates()
-                    && mForSupervisionReset) {
+            if (mForSupervisionReset) {
                 return Stage.TYPE_SUPERVISION_RESET;
             } else if (mForFingerprint) {
                 return Stage.TYPE_FINGERPRINT;
@@ -831,6 +905,10 @@ public class ChooseLockPassword extends SettingsActivity {
             outState.putBoolean(KEY_IS_AUTO_CONFIRM_CHECK_MANUALLY_CHANGED,
                     mIsAutoPinConfirmOptionSetManually);
             outState.putBoolean(EXTRA_KEY_FOR_SUPERVISION_RESET, mForSupervisionReset);
+
+            if (mOnboardingHelper != null) {
+                mOnboardingHelper.saveInstanceState(outState);
+            }
         }
 
         @Override
@@ -840,7 +918,8 @@ public class ChooseLockPassword extends SettingsActivity {
             switch (requestCode) {
                 case CONFIRM_EXISTING_REQUEST:
                     if (resultCode != Activity.RESULT_OK) {
-                        getActivity().setResult(RESULT_FINISHED);
+                        getActivity().setResult(RESULT_FINISHED,  mOnboardingHelper != null
+                                ? mOnboardingHelper.intentWithOnBoardingEvent() : null);
                         getActivity().finish();
                     } else {
                         mCurrentCredential = data.getParcelableExtra(
@@ -915,20 +994,24 @@ public class ChooseLockPassword extends SettingsActivity {
                     : LockscreenCredential.createPin(passwordText);
             if (mUiStage == Stage.Introduction) {
                 if (validatePassword(mChosenPassword)) {
+                    addOnboardingAction(OnboardingAction.ACTION_FIRST_CHOICE_VALID_VALUE);
                     mFirstPassword = mChosenPassword;
                     mPasswordEntry.setText("");
                     updateStage(Stage.NeedToConfirm);
                 } else {
+                    addOnboardingAction(OnboardingAction.ACTION_FIRST_CHOICE_INVALID_VALUE);
                     mChosenPassword.zeroize();
                 }
             } else if (mUiStage == Stage.NeedToConfirm) {
                 if (mChosenPassword.equals(mFirstPassword)) {
+                    addOnboardingAction(OnboardingAction.ACTION_CHOICE_CONFIRMED_VALUE);
                     startSaveAndFinish();
                 } else {
                     CharSequence tmp = mPasswordEntry.getText();
                     if (tmp != null) {
                         Selection.setSelection((Spannable) tmp, 0, tmp.length());
                     }
+                    addOnboardingAction(OnboardingAction.ACTION_CHOICE_CONFIRM_WRONG_VALUE);
                     updateStage(Stage.ConfirmWrong);
                     mChosenPassword.zeroize();
                 }
@@ -944,6 +1027,7 @@ public class ChooseLockPassword extends SettingsActivity {
         }
 
         protected void onSkipOrClearButtonClick(View view) {
+            addOnboardingAction(OnboardingAction.ACTION_CLEAR_VALUE);
             mPasswordEntry.setText("");
         }
 
@@ -1099,15 +1183,44 @@ public class ChooseLockPassword extends SettingsActivity {
 
             int message = mUiStage.getMessage(mIsAlphaMode, getStageType(), mProfileType);
             if (message != 0) {
-                mMessage.setVisibility(View.VISIBLE);
-                mMessage.setText(message);
+                mLayout.setDescriptionText(message);
+                mMessage.setVisibility(View.GONE);
             } else {
-                mMessage.setVisibility(View.INVISIBLE);
+                TextView layoutDescription = mLayout.getDescriptionTextView();
+                if (layoutDescription != null) {
+                    layoutDescription.setVisibility(View.GONE);
+                }
+                mMessage.setVisibility(View.GONE);
             }
 
             setNextText(mUiStage.buttonText);
             mPasswordEntryInputDisabler.setInputEnabled(canInput);
             password.zeroize();
+
+            if (Flags.chooseLockPasswordKeyboardNavigation()) {
+                // Update focus chain for keyboard navigation
+                final FooterBarMixin mixin = mLayout.getMixin(FooterBarMixin.class);
+                if (mixin != null) {
+                    final Button secondaryButtonView = mixin.getSecondaryButtonView();
+                    final Button primaryButtonView = mixin.getPrimaryButtonView();
+                    if (secondaryButtonView != null
+                            && secondaryButtonView.getVisibility() == View.VISIBLE) {
+                        mPasswordEntry.setNextFocusForwardId(secondaryButtonView.getId());
+                    } else if (primaryButtonView != null
+                            && primaryButtonView.getVisibility() == View.VISIBLE
+                            && primaryButtonView.isEnabled()) {
+                        mPasswordEntry.setNextFocusForwardId(primaryButtonView.getId());
+                    } else {
+                        mPasswordEntry.setNextFocusForwardId(View.NO_ID);
+                    }
+                }
+
+                final View backButton = mLayout.findViewById(
+                        com.google.android.setupdesign.R.id.sud_floating_back_button);
+                if (backButton != null) {
+                    backButton.setNextFocusForwardId(mPasswordEntry.getId());
+                }
+            }
         }
 
         protected int toVisibility(boolean visibleOrGone) {
@@ -1153,6 +1266,9 @@ public class ChooseLockPassword extends SettingsActivity {
                 return;
             }
             mLayout.setHeaderText(text);
+            if (getActivity() != null) {
+                getActivity().setTitle(text);
+            }
         }
 
         private Drawable getIcon() {
@@ -1224,8 +1340,6 @@ public class ChooseLockPassword extends SettingsActivity {
 
         @Override
         public void onChosenLockSaveFinished(boolean wasSecureBefore, Intent resultData) {
-            getActivity().setResult(RESULT_FINISHED, resultData);
-
             if (mChosenPassword != null) {
                 mChosenPassword.zeroize();
             }
@@ -1258,6 +1372,8 @@ public class ChooseLockPassword extends SettingsActivity {
                 }
             }
 
+            getActivity().setResult(RESULT_FINISHED, mOnboardingHelper != null
+                    ? mOnboardingHelper.intentWithOnBoardingEvent(resultData) : null);
             getActivity().finish();
         }
 
@@ -1282,6 +1398,12 @@ public class ChooseLockPassword extends SettingsActivity {
                 if (msg.what == ON_TEXT_CHANGED) {
                     updateUi();
                 }
+            }
+        }
+
+        protected void addOnboardingAction(int action) {
+            if (mOnboardingHelper != null) {
+                mOnboardingHelper.addAction(action);
             }
         }
 

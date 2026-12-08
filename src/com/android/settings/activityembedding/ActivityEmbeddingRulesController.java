@@ -16,19 +16,25 @@
 
 package com.android.settings.activityembedding;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.settings.SettingsEnums;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.util.FeatureFlagUtils;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.window.WindowSdkExtensions;
 import androidx.window.embedding.ActivityFilter;
 import androidx.window.embedding.ActivityRule;
 import androidx.window.embedding.EmbeddingAspectRatio;
 import androidx.window.embedding.RuleController;
 import androidx.window.embedding.SplitAttributes;
+import androidx.window.embedding.SplitController;
 import androidx.window.embedding.SplitPairFilter;
 import androidx.window.embedding.SplitPairRule;
 import androidx.window.embedding.SplitPlaceholderRule;
@@ -40,6 +46,7 @@ import com.android.settings.SettingsActivity;
 import com.android.settings.SubSettings;
 import com.android.settings.biometrics.face.FaceEnrollActivityClassProvider;
 import com.android.settings.biometrics.face.FaceEnrollIntroductionInternal;
+import com.android.settings.biometrics.fingerprint.FingerprintEnroll;
 import com.android.settings.biometrics.fingerprint.FingerprintEnrollActivityClassProvider;
 import com.android.settings.biometrics.fingerprint.FingerprintEnrollEnrolling;
 import com.android.settings.core.FeatureFlags;
@@ -52,7 +59,6 @@ import com.android.settings.privatespace.PrivateSpaceSetupActivity;
 import com.android.settings.privatespace.delete.PrivateSpaceDeleteActivity;
 import com.android.settings.remoteauth.RemoteAuthActivity;
 import com.android.settings.remoteauth.RemoteAuthActivityInternal;
-import com.android.settingslib.users.CreateUserActivity;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -87,13 +93,17 @@ public class ActivityEmbeddingRulesController {
         registerHomepagePlaceholderRule();
 
         registerAlwaysExpandRule();
+
+        if (ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(mContext)) {
+            registerSplitAttributesCalculator();
+        }
     }
 
     /** Register a SplitPairRule for 2-pane. */
     public static void registerTwoPanePairRule(Context context,
             ComponentName primaryComponent,
             ComponentName secondaryComponent,
-            String secondaryIntentAction,
+            @Nullable String secondaryIntentAction,
             SplitRule.FinishBehavior finishPrimaryWithSecondary,
             SplitRule.FinishBehavior finishSecondaryWithPrimary,
             boolean clearTop) {
@@ -128,7 +138,7 @@ public class ActivityEmbeddingRulesController {
      */
     public static void registerTwoPanePairRuleForSettingsHome(Context context,
             ComponentName secondaryComponent,
-            String secondaryIntentAction,
+            @Nullable String secondaryIntentAction,
             boolean finishPrimaryWithSecondary,
             boolean finishSecondaryWithPrimary,
             boolean clearTop) {
@@ -188,7 +198,7 @@ public class ActivityEmbeddingRulesController {
      */
     public static void registerTwoPanePairRuleForSettingsHome(Context context,
             ComponentName secondaryComponent,
-            String secondaryIntentAction,
+            @Nullable String secondaryIntentAction,
             boolean clearTop) {
         if (!ActivityEmbeddingUtils.isEmbeddingActivityEnabled(context)) {
             return;
@@ -228,8 +238,22 @@ public class ActivityEmbeddingRulesController {
         addActivityFilter(activityFilters, SettingsHomepageActivity.class);
         addActivityFilter(activityFilters, Settings.class);
 
+        if (ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(mContext)) {
+            // Build the search intent with SETTINGS_HOMEPAGE pageId to match the exact intent
+            // fired by the homepage search bar. This ensures the placeholder rule applies when
+            // search is opened from the homepage.
+            final Intent searchIntent = FeatureFactory.getFeatureFactory()
+                    .getSearchFeatureProvider()
+                    .buildSearchIntent(mContext, SettingsEnums.SETTINGS_HOMEPAGE);
+            addActivityFilter(activityFilters, searchIntent);
+        }
+
         final Intent intent = new Intent(mContext, Settings.NetworkDashboardActivity.class);
         intent.putExtra(SettingsActivity.EXTRA_IS_SECOND_LAYER_PAGE, true);
+        intent.putExtra(
+                android.provider.Settings
+                        .EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY,
+                mContext.getString(R.string.menu_key_network));
         SplitAttributes attributes = new SplitAttributes.Builder()
                 .setSplitType(SplitAttributes.SplitType.ratio(
                         ActivityEmbeddingUtils.getSplitRatio(mContext)))
@@ -251,7 +275,9 @@ public class ActivityEmbeddingRulesController {
 
     private void registerAlwaysExpandRule() {
         final Set<ActivityFilter> activityFilters = new HashSet<>();
-        if (FeatureFlagUtils.isEnabled(mContext, FeatureFlags.SETTINGS_SEARCH_ALWAYS_EXPAND)) {
+        if (!ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(mContext)
+                && FeatureFlagUtils.isEnabled(
+                        mContext, FeatureFlags.SETTINGS_SEARCH_ALWAYS_EXPAND)) {
             final Intent searchIntent = FeatureFactory.getFeatureFactory()
                     .getSearchFeatureProvider()
                     .buildSearchIntent(mContext, SettingsEnums.SETTINGS_HOMEPAGE);
@@ -269,6 +295,7 @@ public class ActivityEmbeddingRulesController {
         addActivityFilter(activityFilters, fpClassProvider.getDefault());
         addActivityFilter(activityFilters, fpClassProvider.getInternal());
         addActivityFilter(activityFilters, fpClassProvider.getAddAnother());
+        addActivityFilter(activityFilters, FingerprintEnroll.AddAdditionalFingerprint.class);
         addActivityFilter(activityFilters, FingerprintEnrollEnrolling.class);
         addActivityFilter(activityFilters, FaceEnrollIntroductionInternal.class);
         addActivityFilter(activityFilters, RemoteAuthActivity.class);
@@ -278,12 +305,74 @@ public class ActivityEmbeddingRulesController {
         addActivityFilter(activityFilters, PrivateSpaceDeleteActivity.class);
         String action = mContext.getString(R.string.config_avatar_picker_action);
         addActivityFilter(activityFilters, new Intent(action));
-        addActivityFilter(activityFilters, CreateUserActivity.class);
 
 
         ActivityRule activityRule = new ActivityRule.Builder(activityFilters).setAlwaysExpand(true)
                 .build();
         mRuleController.addRule(activityRule);
+    }
+
+    @SuppressLint("RequiresWindowSdk")
+    private void registerSplitAttributesCalculator() {
+        // SplitController requires a window SDK extension level of 2 or higher.
+        if (WindowSdkExtensions.getInstance().getExtensionVersion() < 2) {
+            return;
+        }
+
+        // If the max primary pane width is not set with value of 0, then we don't need to set a
+        // split attributes calculator.
+        int maxPrimaryPaneWidthDp = ActivityEmbeddingUtils.getPrimaryPaneMaxWidthDp(mContext);
+        if (maxPrimaryPaneWidthDp == 0) {
+            return;
+        }
+
+        SplitController.getInstance(mContext).setSplitAttributesCalculator(params -> {
+            Rect bounds = params.getParentWindowMetrics().getBounds();
+            float density = mContext.getResources().getDisplayMetrics().density;
+            float windowWidthDp = bounds.width() / density;
+            float defaultRatio = ActivityEmbeddingUtils.getSplitRatio(mContext);
+
+            return calculateSplitAttributes(
+                    params.getDefaultSplitAttributes(),
+                    params.areDefaultConstraintsSatisfied(),
+                    windowWidthDp,
+                    defaultRatio,
+                    maxPrimaryPaneWidthDp);
+        });
+    }
+
+    @VisibleForTesting
+    SplitAttributes calculateSplitAttributes(
+            SplitAttributes defaultAttributes,
+            boolean areDefaultConstraintsSatisfied,
+            float windowWidthDp,
+            float defaultRatio,
+            int maxPrimaryPaneWidthDp) {
+
+        if (!areDefaultConstraintsSatisfied) {
+            return new SplitAttributes.Builder(defaultAttributes)
+                    .setSplitType(SplitAttributes.SplitType.SPLIT_TYPE_EXPAND)
+                    .build();
+        }
+
+        float expectedRatio = defaultRatio;
+        float primaryPaneWidthDp = windowWidthDp * defaultRatio;
+        if (primaryPaneWidthDp > maxPrimaryPaneWidthDp) {
+            expectedRatio = maxPrimaryPaneWidthDp / windowWidthDp;
+        }
+
+        // SplitAttributes requires the ratio to be strictly in the range (0.0, 1.0).
+        // If the ratio is outside this range (e.g., due to rounding errors or extreme bounds),
+        // fall back to expand containers.
+        if (expectedRatio <= 0.0f || expectedRatio >= 1.0f) {
+            return new SplitAttributes.Builder(defaultAttributes)
+                    .setSplitType(SplitAttributes.SplitType.SPLIT_TYPE_EXPAND)
+                    .build();
+        }
+
+        return new SplitAttributes.Builder(defaultAttributes)
+                .setSplitType(SplitAttributes.SplitType.ratio(expectedRatio))
+                .build();
     }
 
     private static void addActivityFilter(Set<ActivityFilter> activityFilters, Intent intent) {

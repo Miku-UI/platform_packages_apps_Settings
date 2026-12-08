@@ -20,16 +20,17 @@ import android.content.Context
 import android.hardware.display.ColorDisplayManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
-import com.android.settingslib.metadata.preferencesapi.types.EType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 
 // LINT.IfChange
@@ -47,16 +48,13 @@ class ColorModeApiScreen :
     private lateinit var colorModesToSummaries: Map<Int, CharSequence>
 
     init {
-        flag {
-            Flags.catalystMigration26q2() &&
-                com.android.server.display.feature.flags.Flags.displaySettingsApiScreenSupport()
-        }
+        flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.color_mode_preconditions) {
+        precondition(R.string.color_mode_preconditions) {
             if (!context.colorDisplayManager.isDeviceColorManaged) {
                 HardwareUnsupported("The device does not have a wide color gamut display")
             } else if (ColorDisplayManager.areAccessibilityTransformsEnabled(context)) {
-                Custom(R.string.color_mode_unsupported, stability = PreconditionStability.UNSTABLE)
+                Custom(R.string.color_mode_unsupported, stability = Stability.UNSTABLE)
             } else {
                 Allowed
             }
@@ -79,7 +77,9 @@ class ColorModeApiScreen :
                         .toSet()
                 },
             purpose = R.string.color_mode_purpose,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get { execute { ColorModeUtils.getColorMode(context) } }
             set { execute { value -> context.colorDisplayManager.let { it.setColorMode(value) } } }
         }
@@ -87,7 +87,7 @@ class ColorModeApiScreen :
 
     companion object {
         const val KEY = "api_color_mode_settings"
-        const val COLOR_MODE_KEY = "color_mode"
+        const val COLOR_MODE_KEY = "prf_color_mode"
 
         private val Context.colorDisplayManager: ColorDisplayManager
             get() = getSystemService(ColorDisplayManager::class.java)!!

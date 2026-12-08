@@ -122,13 +122,6 @@
             android:summary="@string/carrier_wifi_offload_summary"
             settings:controller="com.android.settings.network.CarrierWifiTogglePreferenceController"/>
 
-        <Preference
-            android:key="carrier_wifi_network"
-            android:order="130"
-            android:title="@string/carrier_wifi_network_title"
-            android:selectable="false"
-            settings:searchable="false"/>
-
         <!-- Settings search is handled by MmsMessageSearchItem. -->
         <SwitchPreferenceCompat
             android:key="mms_message"
@@ -234,7 +227,7 @@
             settings:controller="com.android.settings.network.telephony.satellite.SatelliteSettingsPreferenceCategoryController">
 
             <!-- Settings search is handled by SatelliteConnectivitySearchItem. -->
-            <com.android.settingslib.RestrictedPreference
+            <com.android.settings.network.telephony.satellite.SatellitePreference
                 android:key="telephony_satellite_setting_key"
                 android:persistent="false"
                 android:title="@string/title_satellite_setting_connectivity"
@@ -332,11 +325,13 @@
               settings:controller="com.android.settings.network.telephony.CarrierPreferenceController">
           </Preference>
 
+            <!-- Settings search is handled by Enable2gSearchItem. -->
           <com.android.settingslib.RestrictedSwitchPreference
               android:key="enable_2g"
               android:title="@string/enable_2g_title"
               android:summary="@string/enable_2g_summary"
-              settings:controller="com.android.settings.network.telephony.Enable2gPreferenceController"/>
+              settings:controller="com.android.settings.network.telephony.Enable2gPreferenceController"
+              settings:searchable="false"/>
 
           <SwitchPreferenceCompat
               android:key="require_cellular_encryption"
@@ -352,6 +347,22 @@
               settings:controller="com.android.settings.network.telephony.NrAdvancedCallingPreferenceController"/>
         </com.android.settingslib.widget.UntitledPreferenceCategory>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <PreferenceCategory
+        android:key="sim_security_category"
+        android:order="310"
+        android:title="@string/sim_security_category_title"
+        settings:controller="com.android.settings.widget.PreferenceCategoryController">
+
+        <Preference
+            android:key="automatic_sim_lock_protection"
+            android:title="@string/sim_protection_title"
+            android:summary="@string/sim_protection_preference_summary"
+            settings:searchable="false"
+            settings:controller="com.android.settings.security.simprotection.MobileNetworkProtectSimPreferenceController"
+            android:fragment="com.android.settings.security.simprotection.ProtectSimPrimaryScreenFragment"/>
+
+    </PreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="20">

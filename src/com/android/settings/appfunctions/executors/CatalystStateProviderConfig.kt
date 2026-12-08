@@ -16,7 +16,6 @@
 
 package com.android.settings.appfunctions
 
-import com.android.server.connectivity.Flags as ConnectivityFlags
 import com.android.settings.IccLockApiScreen
 import com.android.settings.TrustedCredentialsScreenApi
 import com.android.settings.UserCredentialsScreenApi
@@ -27,6 +26,7 @@ import com.android.settings.accessibility.VibrationScreen
 import com.android.settings.accessibility.VibrationScreenApi
 import com.android.settings.accessibility.a11yactivity.ui.A11yActivityScreen
 import com.android.settings.accessibility.a11yservice.ui.A11yServiceScreen
+import com.android.settings.accessibility.actiontimeout.ui.ActionTimeoutApiScreen
 import com.android.settings.accessibility.actiontimeout.ui.ActionTimeoutSettingsScreen
 import com.android.settings.accessibility.audioadjustment.ui.AudioAdjustmentScreen
 import com.android.settings.accessibility.autoclick.ui.AutoclickScreen
@@ -37,9 +37,11 @@ import com.android.settings.accessibility.captionpreferences.ui.CaptioningProper
 import com.android.settings.accessibility.colorandmotion.ui.ColorAndMotionScreen
 import com.android.settings.accessibility.colorcorrection.ui.ColorCorrectionApiFirstScreen
 import com.android.settings.accessibility.colorcorrection.ui.ColorCorrectionScreen
+import com.android.settings.accessibility.colorfilter.ui.ColorFilterApiScreen
 import com.android.settings.accessibility.colorinversion.ui.ColorInversionScreen
 import com.android.settings.accessibility.extradim.ui.ExtraDimScreen
 import com.android.settings.accessibility.flashnotifications.ui.FlashNotificationsScreen
+import com.android.settings.accessibility.hearingdevices.ui.HearingDeviceControlApiScreen
 import com.android.settings.accessibility.hearingdevices.ui.HearingDevicesScreen
 import com.android.settings.accessibility.hearingdevices.ui.PairHearingDeviceScreen
 import com.android.settings.accessibility.screenmagnification.ui.MagnificationScreen
@@ -50,15 +52,17 @@ import com.android.settings.accessibility.textreading.ui.TextReadingScreen
 import com.android.settings.accessibility.timingcontrols.ui.TimingControlsScreen
 import com.android.settings.accounts.AccountDetailApiScreen
 import com.android.settings.accounts.AccountScreen
+import com.android.settings.accounts.ManageAccountsApiScreen
 import com.android.settings.accounts.ManageAccountsScreen
 import com.android.settings.accounts.ManagedProfileApiScreen
 import com.android.settings.applications.AppDashboardScreen
 import com.android.settings.applications.AppStorageSettingsScreenApi
+import com.android.settings.applications.RecentAppsApiScreen
 import com.android.settings.applications.contacts.ContactsStorageApiScreen
 import com.android.settings.applications.intentpicker.AppLaunchApiScreen
 import com.android.settings.applications.managedomainurls.OpeningLinksApiScreen
-import com.android.settings.applications.specialaccess.AlarmsAndRemindersAppDetailScreen
-import com.android.settings.applications.specialaccess.AlarmsAndRemindersAppListScreen
+import com.android.settings.applications.specialaccess.AlarmsAndRemindersAppDetailApiFirstScreen
+import com.android.settings.applications.specialaccess.AlarmsAndRemindersAppListApiFirstScreen
 import com.android.settings.applications.specialaccess.AllFilesAccessAppDetailScreen
 import com.android.settings.applications.specialaccess.AllFilesAccessAppListScreen
 import com.android.settings.applications.specialaccess.DisplayOverOtherAppsAppDetailScreen
@@ -67,13 +71,15 @@ import com.android.settings.applications.specialaccess.FullScreenNotificationsAp
 import com.android.settings.applications.specialaccess.FullScreenNotificationsAppListScreen
 import com.android.settings.applications.specialaccess.InstallUnknownAppsAppDetailScreen
 import com.android.settings.applications.specialaccess.InstallUnknownAppsAppListScreen
+import com.android.settings.applications.specialaccess.InstallUnknownAppsDetailApiScreen
+import com.android.settings.applications.specialaccess.InstallUnknownAppsListApiFirstScreen
 import com.android.settings.applications.specialaccess.InteractAcrossProfilesAppDetailScreen
 import com.android.settings.applications.specialaccess.InteractAcrossProfilesAppListScreen
 import com.android.settings.applications.specialaccess.ManageWriteSettingsAppDetailScreen
 import com.android.settings.applications.specialaccess.ManageWriteSettingsAppListScreen
 import com.android.settings.applications.specialaccess.SpecialAccessSettingsScreen
-import com.android.settings.applications.specialaccess.WifiControlAppDetailScreen
-import com.android.settings.applications.specialaccess.WifiControlAppListScreen
+import com.android.settings.applications.specialaccess.WifiControlAppDetailApiFirstScreen
+import com.android.settings.applications.specialaccess.WifiControlAppListApiScreen
 import com.android.settings.applications.specialaccess.WriteSystemPreferencesAppDetailScreen
 import com.android.settings.applications.specialaccess.WriteSystemPreferencesAppListScreen
 import com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminApiScreen
@@ -83,6 +89,9 @@ import com.android.settings.applications.specialaccess.pictureinpicture.PictureI
 import com.android.settings.applications.specialaccess.pictureinpicture.PictureInPictureAppListScreen
 import com.android.settings.applications.specialaccess.zenaccess.ZenAccessDetailsApiScreen
 import com.android.settings.backup.AccountsAndBackupScreen
+import com.android.settings.binarytransparency.BinaryTransparencyFragmentApiScreen
+import com.android.settings.biometrics.face.FaceSettingsApiScreen
+import com.android.settings.biometrics.fingerprint.FingerprintSettingsApiScreen
 import com.android.settings.connecteddevice.AdvancedConnectedDeviceApiScreen
 import com.android.settings.connecteddevice.AdvancedConnectedDeviceScreen
 import com.android.settings.connecteddevice.BluetoothDashboardScreen
@@ -90,12 +99,16 @@ import com.android.settings.connecteddevice.BluetoothDashboardScreenApi
 import com.android.settings.connecteddevice.ConnectedDeviceDashboardScreen
 import com.android.settings.connecteddevice.NfcAndPaymentScreen
 import com.android.settings.connecteddevice.PreviouslyConnectedDeviceScreen
+import com.android.settings.connecteddevice.associateddevice.AssociatedDeviceDetailsApiFirstScreen
+import com.android.settings.connecteddevice.associateddevice.AssociatedDeviceListScreen
+import com.android.settings.connecteddevice.associateddevice.DeviceAccessSinceLastUnlockScreen
 import com.android.settings.connecteddevice.display.ResolutionRefreshRateApiScreen
 import com.android.settings.connecteddevice.display.TabbedDisplayApiScreen
 import com.android.settings.connecteddevice.stylus.StylusUsiDetailsApiScreen
 import com.android.settings.connecteddevice.usb.UsbDetailsApiScreen
 import com.android.settings.datausage.AppDataUsageScreenApi
 import com.android.settings.datausage.BillingCycleScreen
+import com.android.settings.datausage.BillingCycleScreenApi
 import com.android.settings.datausage.DataSaverScreen
 import com.android.settings.datausage.DataUsageAppDetailScreen
 import com.android.settings.datausage.DataUsageListScreen
@@ -110,6 +123,9 @@ import com.android.settings.deviceinfo.hardwareinfo.HardwareInfoApiScreen
 import com.android.settings.deviceinfo.hardwareinfo.HardwareInfoScreen
 import com.android.settings.deviceinfo.legal.LegalSettingsScreen
 import com.android.settings.deviceinfo.legal.ModuleLicensesScreen
+import com.android.settings.deviceinfo.simstatus.SimStatusApiScreen
+import com.android.settings.deviceinfo.storage.FilesStorageManagerScreen
+import com.android.settings.deviceinfo.storage.StorageManagerScreen
 import com.android.settings.deviceinfo.storage.StoragePreferenceScreen
 import com.android.settings.display.AmbientDisplayAlwaysOnPreferenceScreen
 import com.android.settings.display.AutoBrightnessApiScreen
@@ -124,10 +140,12 @@ import com.android.settings.display.HdrBrightnessApiScreen
 import com.android.settings.display.NightDisplayApiScreen
 import com.android.settings.display.NightDisplayScreen
 import com.android.settings.display.ScreenResolutionApiScreen
+import com.android.settings.display.ScreenTimeoutApiScreen
 import com.android.settings.display.ScreenTimeoutScreen
 import com.android.settings.display.SmartAutoRotateApiScreen
 import com.android.settings.display.darkmode.DarkModeApiFirstScreen
 import com.android.settings.display.darkmode.DarkModeScreen
+import com.android.settings.display.darkmode.DarkModeScreenOnAccessibility
 import com.android.settings.dream.DreamSettingsApiScreen
 import com.android.settings.dream.ScreensaverScreen
 import com.android.settings.emergency.EmergencyDashboardScreen
@@ -138,22 +156,34 @@ import com.android.settings.fuelgauge.batteryusage.PowerUsageAdvancedApiScreen
 import com.android.settings.fuelgauge.batteryusage.PowerUsageAdvancedScreen
 import com.android.settings.fuelgauge.batteryusage.PowerUsageSummaryApiScreen
 import com.android.settings.fuelgauge.batteryusage.PowerUsageSummaryScreen
+import com.android.settings.gestures.ButtonNavigationSettingsApiScreen
 import com.android.settings.gestures.ButtonNavigationSettingsScreen
 import com.android.settings.gestures.DoubleTapApiScreen
 import com.android.settings.gestures.DoubleTapPowerApiFirstScreen
 import com.android.settings.gestures.DoubleTapPowerScreen
+import com.android.settings.gestures.DoubleTapScreenToSleepApiScreen
 import com.android.settings.gestures.DoubleTwistGestureApiFirstScreen
+import com.android.settings.gestures.GestureNavigationDemoApiScreen
+import com.android.settings.gestures.GestureNavigationSettingsApiScreen
 import com.android.settings.gestures.GestureSettingsApiScreen
 import com.android.settings.gestures.OneHandedApiScreen
 import com.android.settings.gestures.PickupGestureApiScreen
 import com.android.settings.gestures.PowerMenuSettingsScreenApi
 import com.android.settings.gestures.SwipeToNotificationApiScreen
 import com.android.settings.gestures.SystemNavigationGestureScreen
+import com.android.settings.gestures.SystemNavigationGestureSettingsApiScreen
 import com.android.settings.gestures.TapScreenGestureApiScreen
+import com.android.settings.input.gamecontroller.GameControllerApiScreen
+import com.android.settings.input.gamecontroller.GameControllerListApiScreen
 import com.android.settings.inputmethod.AvailableVirtualKeyboardApiScreen
+import com.android.settings.inputmethod.KeyboardRepeatKeysApiScreen
+import com.android.settings.inputmethod.KeyboardSettingsApiScreen
+import com.android.settings.inputmethod.MouseKeysApi
+import com.android.settings.inputmethod.MouseKeysApiScreen
+import com.android.settings.inputmethod.NewKeyboardLayoutPickerApiScreen
+import com.android.settings.inputmethod.PhysicalKeyboardApiScreen
 import com.android.settings.inputmethod.SpellCheckerApiScreen
 import com.android.settings.inputmethod.UserDictionaryListApiScreen
-import com.android.settings.language.LanguageAndRegionApiFirstScreen
 import com.android.settings.language.LanguageAndRegionScreen
 import com.android.settings.localepicker.SystemLocalePickerApiFirstScreen
 import com.android.settings.localepicker.TermsOfAddressApiFirstScreen
@@ -163,14 +193,19 @@ import com.android.settings.location.LocationServicesScreen
 import com.android.settings.location.LocationServicesScreenApi
 import com.android.settings.location.LocationSettingsScreenApi
 import com.android.settings.location.RecentLocationAccessScreen
+import com.android.settings.location.RecentLocationAccessScreenApi
 import com.android.settings.location.WifiScanningApiScreen
 import com.android.settings.network.AdaptiveConnectivityApiScreen
 import com.android.settings.network.AdaptiveConnectivityScreen
 import com.android.settings.network.AirplaneModeSettingsScreen
 import com.android.settings.network.MobileNetworkListScreen
+import com.android.settings.network.MobileNetworkListScreenApi
 import com.android.settings.network.NetworkDashboardScreen
 import com.android.settings.network.NetworkProviderScreen
+import com.android.settings.network.apn.ApnEditScreenApi
 import com.android.settings.network.apn.ApnSettingsScreen
+import com.android.settings.network.ethernet.EthernetScreen
+import com.android.settings.network.isSyncAirplaneModeWithWatchesEnabled
 import com.android.settings.network.telephony.CellularSecurityScreenApi
 import com.android.settings.network.telephony.MobileNetworkScreen
 import com.android.settings.network.telephony.MobileNetworkScreenApi
@@ -178,16 +213,39 @@ import com.android.settings.network.tether.TetherApiScreen
 import com.android.settings.network.tether.TetherScreen
 import com.android.settings.nfc.NfcAndPaymentApiScreen
 import com.android.settings.notification.BubbleNotificationScreen
+import com.android.settings.notification.BubbleNotificationSettingsApiScreen
+import com.android.settings.notification.BundlePreferenceApiScreen
+import com.android.settings.notification.ConfigureNotificationSettingsApiScreen
+import com.android.settings.notification.IntelligenceBundlePreferenceApiScreen
+import com.android.settings.notification.LockScreenNotificationsApiScreen
 import com.android.settings.notification.PoliteNotificationsApiScreen
 import com.android.settings.notification.SoundApiScreen
 import com.android.settings.notification.SoundScreen
+import com.android.settings.notification.SoundWorkProfileSoundsApiScreen
 import com.android.settings.notification.SpatialAudioApiScreen
+import com.android.settings.notification.StatusBarSettingsNotificationApiScreen
+import com.android.settings.notification.StatusBarSettingsSystemApiScreen
+import com.android.settings.notification.app.AppBubbleNotificationSettingsApiScreen
 import com.android.settings.notification.app.AppNotificationSettingsApiScreen
+import com.android.settings.notification.app.ConversationListApiScreen
 import com.android.settings.notification.app.ConversationListScreen
+import com.android.settings.notification.history.NotificationHistoryApiScreen
 import com.android.settings.notification.modes.ZenModeApiScreen
+import com.android.settings.notification.modes.ZenModeAppsApiScreen
+import com.android.settings.notification.modes.ZenModeCallsApiScreen
+import com.android.settings.notification.modes.ZenModeDisplayApiScreen
+import com.android.settings.notification.modes.ZenModeMessagesApiScreen
+import com.android.settings.notification.modes.ZenModeNewCustomApiScreen
+import com.android.settings.notification.modes.ZenModeNotifVisApiScreen
+import com.android.settings.notification.modes.ZenModeOtherApiScreen
+import com.android.settings.notification.modes.ZenModesListApiScreen
 import com.android.settings.notification.modes.ZenModesListScreen
+import com.android.settings.personalcontext.PersonalContextSettingsApiScreen
+import com.android.settings.print.PrintJobScreenApi
 import com.android.settings.print.PrintServiceApiScreen
 import com.android.settings.print.PrintSettingsApiScreen
+import com.android.settings.privacy.pcc.PccDashboardScreen
+import com.android.settings.privatespace.PrivateSpaceAuthenticationApiScreen
 import com.android.settings.regionalpreferences.FirstDayOfWeekApiFirstScreen
 import com.android.settings.regionalpreferences.MeasurementSystemApiFirstScreen
 import com.android.settings.regionalpreferences.NumberingSystemLocaleListApiFirstScreen
@@ -195,39 +253,51 @@ import com.android.settings.regionalpreferences.RegionPickerApiFirstScreen
 import com.android.settings.regionalpreferences.TemperatureUnitApiFirstScreen
 import com.android.settings.safetycenter.ui.AccountSecuritySubpageScreenApi
 import com.android.settings.safetycenter.ui.AppSecurityScreenApi
+import com.android.settings.safetycenter.ui.DeviceFindersSubpageApiScreen
 import com.android.settings.safetycenter.ui.DeviceUnlockApiScreen
 import com.android.settings.safetycenter.ui.MoreSecurityPrivacyScreenApi
 import com.android.settings.safetycenter.ui.PrivacyControlsScreenApi
 import com.android.settings.safetycenter.ui.SafetyCenterApiScreen
 import com.android.settings.safetycenter.ui.SystemAndUpdatesScreenApi
+import com.android.settings.safetycenter.ui.applock.AppLockApiScreen
 import com.android.settings.security.ContentProtectionScreenApi
 import com.android.settings.security.CredentialManagementAppScreenApi
 import com.android.settings.security.EncryptionAndCredentialScreenApi
 import com.android.settings.security.InstallCertificateFromStorageScreenApi
 import com.android.settings.security.LockScreenPreferenceScreen
+import com.android.settings.security.ScreenPinningScreenApi
 import com.android.settings.security.trustagent.TrustAgentApiScreen
 import com.android.settings.sound.MediaControlsScreen
 import com.android.settings.spa.app.appcompat.UserAspectRatioAppApiScreen
 import com.android.settings.spa.app.appcompat.UserAspectRatioAppsApiScreen
 import com.android.settings.spa.app.battery.AppBatteryUsageListApiScreen
+import com.android.settings.spa.app.catalyst.AllAppListApiScreen
 import com.android.settings.spa.app.catalyst.AllAppsScreen
 import com.android.settings.spa.app.catalyst.AppInfoScreen
-import com.android.settings.spa.app.catalyst.AppInfoScreenApiFirst
 import com.android.settings.spa.app.catalyst.AppInfoStorageScreen
 import com.android.settings.spa.app.catalyst.AppStorageAppListScreen
 import com.android.settings.spa.app.specialaccess.LongBackgroundTasksAppsApiScreen
 import com.android.settings.spa.app.specialaccess.MediaManagementAppsApiScreen
+import com.android.settings.spa.app.specialaccess.MediaManagementAppsDetailApiScreen
 import com.android.settings.spa.app.specialaccess.MediaRoutingControlApiScreen
 import com.android.settings.spa.app.specialaccess.NfcTagAppsSettingsApiScreen
+import com.android.settings.spa.app.specialaccess.NfcTagAppsSettingsAppDetailApiScreen
 import com.android.settings.spa.app.specialaccess.TurnScreenOnAppsApiScreen
+import com.android.settings.spa.app.specialaccess.TurnScreenOnAppsDetailApiScreen
+import com.android.settings.spa.app.specialaccess.UsageDataAppDetailApiScreen
 import com.android.settings.spa.app.specialaccess.UsageDataAppListApiScreen
+import com.android.settings.spa.development.UsageStatsScreenApi
+import com.android.settings.spa.notification.AppListNotificationsApiScreen
 import com.android.settings.supervision.SupervisionDashboardScreen
+import com.android.settings.supervision.applimits.view.SupervisionAppLimitEditorScreen
+import com.android.settings.supervision.applimits.view.SupervisionManageAllAppsScreen
 import com.android.settings.supervision.appstorefilters.SupervisionAppStoreFiltersScreen
 import com.android.settings.supervision.credentialmanagement.SupervisionPinManagementScreen
 import com.android.settings.supervision.webcontentfilters.SupervisionWebContentFiltersBrowserSupportedAppsScreen
 import com.android.settings.supervision.webcontentfilters.SupervisionWebContentFiltersScreen
 import com.android.settings.supervision.webcontentfilters.SupervisionWebContentFiltersSearchSupportedAppsScreen
 import com.android.settings.system.ResetDashboardScreen
+import com.android.settings.system.SystemDashboardApiScreen
 import com.android.settings.system.SystemDashboardScreen
 import com.android.settings.tts.TextToSpeechApiScreen
 import com.android.settings.users.UserDetailsSettingsScreenApi
@@ -243,7 +313,7 @@ import com.android.settings.wifi.details.WifiDetailsScreenApi
 import com.android.settings.wifi.details.WifiNetworkDetailsScreen
 import com.android.settings.wifi.details2.WifiPrivacyScreenApi
 import com.android.settings.wifi.p2p.WifiDirectApiScreen
-import com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiScreen
+import com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiApiScreen
 import com.android.settings.wifi.tether.WifiHotspotScreen
 import com.android.settings.wifi.tether.WifiHotspotSecurityApiScreen
 import com.android.settings.wifi.tether.WifiHotspotSpeedApiScreen
@@ -275,16 +345,22 @@ fun getSettingsCatalystConfig() = CatalystConfig(screenConfigs = getCatalystScre
 
 private fun getCatalystScreenConfigs() =
     listOf(
-        PerScreenCatalystConfig(enabled = true, screenKey = NumberingSystemLocaleListApiFirstScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = NumberingSystemLocaleListApiFirstScreen.KEY,
+        ),
         PerScreenCatalystConfig(enabled = true, screenKey = WifiNetworkDetailsScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DarkModeScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DarkModeApiFirstScreen.KEY),
+        PerScreenCatalystConfig(enabled = false, screenKey = DarkModeScreenOnAccessibility.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ColorAndMotionScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ColorInversionScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ColorCorrectionApiFirstScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ColorCorrectionScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ExtraDimScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AdaptiveConnectivityScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = StatusBarSettingsSystemApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = SupervisionAppLimitEditorScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AdaptiveConnectivityApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AutoBrightnessScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AutoBrightnessApiScreen.KEY),
@@ -298,6 +374,9 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = BluetoothDashboardScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = LockScreenPreferenceScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ScreenPinningScreenApi.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = FaceSettingsApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = FingerprintSettingsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DisplayScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = FirmwareVersionScreen.KEY),
         PerScreenCatalystConfig(
@@ -306,7 +385,6 @@ private fun getCatalystScreenConfigs() =
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = LanguageAndRegionScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = LanguageAndRegionApiFirstScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = RegionPickerApiFirstScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ModuleLicensesScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = LegalSettingsScreen.KEY),
@@ -320,7 +398,17 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = MobileNetworkListScreenApi.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = ApnSettingsScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ApnEditScreenApi.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = ConfigureWifiApiScreen.KEY),
@@ -336,6 +424,11 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = MyDeviceInfoScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = SimStatusApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = BatteryInfoApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_BATTERY),
         ),
@@ -346,7 +439,7 @@ private fun getCatalystScreenConfigs() =
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
         PerScreenCatalystConfig(
-            enabled = ConnectivityFlags.syncAirplaneModeWithWatches(),
+            enabled = isSyncAirplaneModeWithWatchesEnabled(),
             screenKey = AirplaneModeSettingsScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
@@ -365,6 +458,12 @@ private fun getCatalystScreenConfigs() =
             screenKey = PowerUsageAdvancedScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_BATTERY),
         ),
+        PerScreenCatalystConfig(enabled = true, screenKey = MouseKeysApi.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AdvancedPowerUsageDetailScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_BATTERY),
+        ),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = PowerUsageAdvancedApiScreen.KEY,
@@ -380,12 +479,8 @@ private fun getCatalystScreenConfigs() =
             screenKey = PowerBackgroundUsageDetailScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_BATTERY),
         ),
-        PerScreenCatalystConfig(
-            enabled = true,
-            screenKey = AdvancedPowerUsageDetailScreen.KEY,
-            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_BATTERY),
-        ),
         PerScreenCatalystConfig(enabled = true, screenKey = ScreenTimeoutScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ScreenTimeoutApiScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = SoundScreen.KEY,
@@ -394,6 +489,11 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = SoundApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = SoundWorkProfileSoundsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
         PerScreenCatalystConfig(
@@ -415,7 +515,6 @@ private fun getCatalystScreenConfigs() =
             enabled = true,
             screenKey = WriteSystemPreferencesAppDetailScreen.KEY,
         ),
-        PerScreenCatalystConfig(enabled = true, screenKey = WifiControlAppDetailScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PictureInPictureAppDetailScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ManageWriteSettingsAppDetailScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = InstallUnknownAppsAppDetailScreen.KEY),
@@ -428,7 +527,6 @@ private fun getCatalystScreenConfigs() =
             screenKey = DisplayOverOtherAppsAppDetailScreen.KEY,
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = AllFilesAccessAppDetailScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = AlarmsAndRemindersAppDetailScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = TetherScreen.KEY,
@@ -447,7 +545,32 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = AllAppListApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = AllAppsScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        //        PerScreenCatalystConfig(
+        //            enabled = true,
+        //            screenKey = AppInfoScreenApiFirst.KEY,
+        //            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        //        ),
+        //        PerScreenCatalystConfig(
+        //            enabled = true,
+        //            screenKey = AppLocalePickerApiFirstScreen.KEY,
+        //            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        //        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = SupervisionManageAllAppsScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = RecentAppsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
         ),
         PerScreenCatalystConfig(
@@ -456,6 +579,7 @@ private fun getCatalystScreenConfigs() =
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_STORAGE),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = ScreensaverScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ConversationListScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DreamSettingsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = SystemNavigationGestureScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = A11yActivityScreen.KEY),
@@ -471,8 +595,18 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = WifiPrivacyScreenApi.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = AppDataUsageScreenApi.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = UsageStatsScreenApi.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = InstallUnknownAppsAppListScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = InstallUnknownAppsAppDetailScreen.KEY),
@@ -494,7 +628,12 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = AdvancedConnectedDeviceApiScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
-            screenKey = ConversationListScreen.KEY,
+            screenKey = ConversationListApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AppBubbleNotificationSettingsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = DateTimeSettingsScreen.KEY),
@@ -514,10 +653,12 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = DoubleTapPowerApiFirstScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DoubleTapPowerScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = HearingDevicesScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = HearingDeviceControlApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PairHearingDeviceScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AppInfoScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = MagnificationScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = ActionTimeoutSettingsScreen.KEY),
+        PerScreenCatalystConfig(enabled = false, screenKey = ActionTimeoutSettingsScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ActionTimeoutApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AudioAdjustmentScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AutoclickScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ButtonShortcutSettingScreen.KEY),
@@ -551,6 +692,11 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = BubbleNotificationSettingsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = PoliteNotificationsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
@@ -578,20 +724,51 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = PictureInPictureAppListScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PictureInPictureAppDetailScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = WifiControlAppListScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = WifiControlAppDetailScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = WifiControlAppListApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = WifiControlAppDetailApiFirstScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = WriteSystemPreferencesAppListScreen.KEY,
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = AllFilesAccessAppListScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AllFilesAccessAppDetailScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = AlarmsAndRemindersAppListScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = AlarmsAndRemindersAppDetailScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AlarmsAndRemindersAppListApiFirstScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AlarmsAndRemindersAppDetailApiFirstScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = InstallUnknownAppsListApiFirstScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
         PerScreenCatalystConfig(enabled = true, screenKey = SpecialAccessSettingsScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = MediaManagementAppsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = MediaManagementAppsDetailApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = InstallUnknownAppsDetailApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
         ),
         PerScreenCatalystConfig(
@@ -611,12 +788,27 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = NfcTagAppsSettingsAppDetailApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = TurnScreenOnAppsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = TurnScreenOnAppsDetailApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = UsageDataAppListApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = UsageDataAppDetailApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_APPS),
         ),
         PerScreenCatalystConfig(
@@ -635,7 +827,45 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = EmergencyDashboardScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = ConfigureNotificationSettingsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = NotificationHistoryApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        if (android.app.Flags.nmContextualDisplayLaunch()) {
+            PerScreenCatalystConfig(
+                enabled = true,
+                screenKey = IntelligenceBundlePreferenceApiScreen.KEY,
+                appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+            )
+        } else {
+            PerScreenCatalystConfig(
+                enabled = true,
+                screenKey = BundlePreferenceApiScreen.KEY,
+                appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+            )
+        },
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AppListNotificationsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = StatusBarSettingsNotificationApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = AppNotificationSettingsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = LockScreenNotificationsApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
         PerScreenCatalystConfig(
@@ -645,7 +875,47 @@ private fun getCatalystScreenConfigs() =
         ),
         PerScreenCatalystConfig(
             enabled = true,
+            screenKey = ZenModesListApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
             screenKey = ZenModeApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeAppsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeCallsApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeDisplayApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeMessagesApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeNotifVisApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeOtherApiScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = ZenModeNewCustomApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = SystemDashboardScreen.KEY),
@@ -672,6 +942,7 @@ private fun getCatalystScreenConfigs() =
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_NOTIFICATIONS),
         ),
         PerScreenCatalystConfig(enabled = true, screenKey = ManageAccountsScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ManageAccountsApiScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
             screenKey = AppInfoNotificationAccessScreen.KEY,
@@ -682,7 +953,7 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = ButtonNavigationSettingsScreen.KEY),
         PerScreenCatalystConfig(
             enabled = true,
-            screenKey = SavedAccessPointsWifiScreen.KEY,
+            screenKey = SavedAccessPointsWifiApiScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
         PerScreenCatalystConfig(
@@ -695,11 +966,17 @@ private fun getCatalystScreenConfigs() =
             screenKey = BillingCycleScreen.KEY,
             appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
         ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = BillingCycleScreenApi.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
         PerScreenCatalystConfig(enabled = true, screenKey = GestureSettingsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DoubleTwistGestureApiFirstScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = SwipeToNotificationApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PickupGestureApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = TapScreenGestureApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = DoubleTapScreenToSleepApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DoubleTapApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = WifiDirectApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = ContactsStorageApiScreen.KEY),
@@ -710,6 +987,7 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = UserDetailsSettingsScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PrintSettingsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = PrintServiceApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = PrintJobScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = UsbDetailsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = UnrestrictedDataAccessApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = SafetyCenterApiScreen.KEY),
@@ -733,10 +1011,15 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = DateTimeSettingsScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DeviceUnlockApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = AvailableVirtualKeyboardApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = KeyboardSettingsApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = WifiDataUsageScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = WifiAppDataUsageScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = OpeningLinksApiScreen.KEY),
-        PerScreenCatalystConfig(enabled = true, screenKey = WifiDetailsScreenApi.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = WifiDetailsScreenApi.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_MOBILE_DATA),
+        ),
         PerScreenCatalystConfig(enabled = true, screenKey = HardwareInfoApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = TabbedDisplayApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = DisplayApiScreen.KEY),
@@ -755,5 +1038,50 @@ private fun getCatalystScreenConfigs() =
         PerScreenCatalystConfig(enabled = true, screenKey = CellularSecurityScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = LocationSettingsScreenApi.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = LocationServicesScreenApi.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = RecentLocationAccessScreenApi.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = DeviceFindersSubpageApiScreen.KEY),
         PerScreenCatalystConfig(enabled = true, screenKey = TextToSpeechApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = EthernetScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = StorageManagerScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_STORAGE),
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = FilesStorageManagerScreen.KEY,
+            appFunctionTypes = setOf(DeviceStateAppFunctionType.GET_STORAGE),
+        ),
+        PerScreenCatalystConfig(enabled = true, screenKey = MouseKeysApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = GestureNavigationSettingsApiScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = SystemNavigationGestureSettingsApiScreen.KEY,
+        ),
+        PerScreenCatalystConfig(enabled = true, screenKey = KeyboardRepeatKeysApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = SystemDashboardApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = AppLockApiScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = PrivateSpaceAuthenticationApiScreen.KEY,
+        ),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = BinaryTransparencyFragmentApiScreen.KEY,
+        ),
+        PerScreenCatalystConfig(enabled = true, screenKey = ButtonNavigationSettingsApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = GameControllerApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = GameControllerListApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = PhysicalKeyboardApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = NewKeyboardLayoutPickerApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = GestureNavigationDemoApiScreen.KEY),
+        PerScreenCatalystConfig(
+            enabled = true,
+            screenKey = AssociatedDeviceDetailsApiFirstScreen.KEY,
+        ),
+        PerScreenCatalystConfig(enabled = true, screenKey = AssociatedDeviceListScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = PersonalContextSettingsApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = PccDashboardScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = ColorFilterApiScreen.KEY),
+        PerScreenCatalystConfig(enabled = true, screenKey = DeviceAccessSinceLastUnlockScreen.KEY),
     )

@@ -45,12 +45,12 @@ import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
-import android.os.UserManager;
 import android.provider.Telephony.CarrierId;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.text.TextUtils;
 import android.util.Log;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.VisibleForTesting;
@@ -64,6 +64,7 @@ import com.android.net.module.util.Inet4AddressUtils;
 import com.android.settings.R;
 import com.android.settings.Utils;
 import com.android.settings.core.PreferenceControllerMixin;
+import com.android.settings.flags.Flags;
 import com.android.settings.network.SubscriptionUtil;
 import com.android.settings.wifi.WifiDialog2;
 import com.android.settings.wifi.WifiDialog2.WifiDialog2Listener;
@@ -162,7 +163,6 @@ public class WifiDetailPreferenceController2 extends AbstractPreferenceControlle
     private String[] mSignalStr;
     private final WifiManager mWifiManager;
     private final MetricsFeatureProvider mMetricsFeatureProvider;
-    private final UserManager mUserManager;
 
     // UI elements - in order of appearance
     private ActionButtonsPreference mButtonsPref;
@@ -322,7 +322,6 @@ public class WifiDetailPreferenceController2 extends AbstractPreferenceControlle
         mMetricsFeatureProvider = metricsFeatureProvider;
         mIconInjector = injector;
         mClock = clock;
-        mUserManager = context.getSystemService(UserManager.class);
 
         lifecycle.addObserver(this);
     }
@@ -744,8 +743,8 @@ public class WifiDetailPreferenceController2 extends AbstractPreferenceControlle
     private void refreshButtons() {
         final boolean canForgetNetwork = canForgetNetwork();
         final boolean showCaptivePortalButton = updateCaptivePortalButton();
-        final boolean canConnectDisconnectNetwork = mWifiEntry.canConnect()
-                || mWifiEntry.canDisconnect();
+        final boolean canConnectDisconnectNetwork =
+                mWifiEntry.canConnect() || mWifiEntry.canDisconnect();
         final boolean canShareNetwork = canShareNetwork();
 
         mButtonsPref.setButton1Visible(canForgetNetwork);
@@ -911,7 +910,7 @@ public class WifiDetailPreferenceController2 extends AbstractPreferenceControlle
             return;
         } else if (WifiUtils.isWifiMultiuserEnabled()
                         && mWifiEntry.isSharedWithOtherUsers()
-                        && mUserManager.getUserCount() > 1) {
+                        && WifiUtils.hasMultipleNonProfileUsers(mContext)) {
             showConfirmForgetDialog(
                     R.string.wifi_forget_dialog_title,
                     mContext.getString(
@@ -947,6 +946,11 @@ public class WifiDetailPreferenceController2 extends AbstractPreferenceControlle
                 .setMessage(message)
                 .create();
         dialog.show();
+        // Ensure the dialog title is announced as a heading by TalkBack for accessibility.
+        final TextView titleView = dialog.findViewById(com.android.internal.R.id.alertTitle);
+        if (titleView != null) {
+            titleView.setAccessibilityHeading(true);
+        }
     }
 
     /**

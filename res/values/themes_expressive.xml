@@ -15,6 +15,7 @@
 -->
 
 <resources
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
 
     <style name="Transparent.Expressive">
@@ -31,6 +32,7 @@
         <item name="android:homeAsUpIndicator">@drawable/ic_arrow_back</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:datePickerDialogTheme">@style/PickerDialogTheme.Settings</item>
+        <item name="android:timePickerDialogTheme" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/TimePickerDialogTheme.Settings</item>
 
         <item name="fingerprint_layout_theme">@style/FingerprintLayoutTheme</item>
         <item name="face_layout_theme">@style/FaceLayoutTheme</item>
@@ -89,6 +91,12 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
+    <style name="Theme.SubSettings.Expressive.Transparent" parent="Theme.SubSettings.Expressive">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <style name="Theme.Settings.Home.Expressive" parent="Theme.Settings.Expressive.NoActionBar">
         <item name="android:colorBackground">@color/settingslib_materialColorSurfaceContainer</item>
     </style>
@@ -109,5 +117,12 @@
         <item name="android:buttonBarPositiveButtonStyle">@style/Widget.SettingsLib.DialogButton</item>
         <item name="android:buttonBarNegativeButtonStyle">@style/Widget.SettingsLib.DialogButton</item>
         <item name="android:buttonBarNeutralButtonStyle">@style/Widget.SettingsLib.DialogButton</item>
+
+        <item name="android:listChoiceBackgroundIndicator" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/settingslib_expressive_list_selector_background</item>
+        <item name="listChoiceBackgroundIndicator" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/settingslib_expressive_list_selector_background</item>
+        <item name="android:selectableItemBackground" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background</item>
+        <item name="selectableItemBackground" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background</item>
+        <item name="android:selectableItemBackgroundBorderless" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background_borderless</item>
+        <item name="selectableItemBackgroundBorderless" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background_borderless</item>
     </style>
 </resources>

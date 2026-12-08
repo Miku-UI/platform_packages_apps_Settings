@@ -22,8 +22,8 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.UserHandle
-import android.os.UserManager
 import android.util.FeatureFlagUtils
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +35,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.android.settings.R
 import com.android.settings.applications.AppInfoBase
+import com.android.settings.applications.AppStoreUtil
 import com.android.settings.applications.appinfo.AppInfoDashboardFragment
 import com.android.settings.flags.Flags
 import com.android.settings.personalcontext.PersonalContextAppPreference
@@ -46,6 +47,7 @@ import com.android.settings.spa.app.specialaccess.ComputerControlTargetAppPagePr
 import com.android.settings.spa.app.specialaccess.DisplayOverOtherAppsAppListProvider
 import com.android.settings.spa.app.specialaccess.InstallUnknownAppsListProvider
 import com.android.settings.spa.app.specialaccess.ModifySystemSettingsAppListProvider
+import com.android.settings.spa.app.specialaccess.PeripheralCustomizationAppListProvider
 import com.android.settings.spa.app.specialaccess.PictureInPictureListProvider
 import com.android.settings.spa.app.specialaccess.UsageDataAppListProvider
 import com.android.settings.spa.app.specialaccess.WriteSystemPreferencesAppListProvider
@@ -142,13 +144,19 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
 
         // In Headless System User Mode, non-admin users are restricted from controlling HSU apps
         // to prevent system-wide impact. Block access to the App Info page for these users.
-        if (android.multiuser.Flags.hsuAppManagement() && !HsuUtils.canControlHsuApp(context, app)) {
+        if (
+            android.multiuser.Flags.hsuAppManagement() && !HsuUtils.canControlHsuApp(context, app)
+        ) {
             val activity = context as? Activity
             activity?.finish()
             return@RegularScaffold
         }
 
         val appInfoProvider = remember(packageInfo) { AppInfoProvider(packageInfo) }
+        val isRegisteredAppStore =
+            remember(app.packageName) {
+                AppStoreUtil.isQualifiedRegisteredAppStore(context, app.packageName)
+            }
         val isHibernationSwitchEnabledStateFlow = MutableStateFlow(false)
         val isContinueAcrossDevicesSwitchEnabledStateFlow = MutableStateFlow(false)
 
@@ -161,8 +169,6 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
             AppAllServicesPreference(app)
             AppNotificationPreference(app)
             AppPermissionPreference(app)
-            ManageTargetAppFunctionAccessPreference(app)
-            ManageAgentAppFunctionAccessPreference(app)
             AppStoragePreference(app)
             InstantAppDomainsPreference(app)
             AppDataUsagePreference(app)
@@ -179,6 +185,18 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
             }
         }
 
+        Category(title = stringResource(R.string.ai_assist_category)) {
+            PersonalContextAppPreference(app)
+            if (
+                android.companion.virtualdevice.flags.Flags.computerControlAccess() &&
+                    !(android.companion.virtualdevice.flags.Flags
+                        .computerControlConsentMigration() &&
+                        android.permission.flags.Flags.appInteractionAccessControlEnabled())
+            ) {
+                ComputerControlTargetAppPageProvider.InfoPageEntryItem(app)
+            }
+        }
+
         Category(title = stringResource(R.string.unused_apps_category)) {
             HibernationSwitchPreference(app, isHibernationSwitchEnabledStateFlow)
         }
@@ -191,26 +209,27 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
                 )
             }
         }
-            
-        Category(title = stringResource(R.string.ai_assist_category)) {
-            PersonalContextAppPreference(app)
-            if (
-                android.companion.virtualdevice.flags.Flags.computerControlAccess() &&
-                    android.companion.virtualdevice.flags.Flags.computerControlPerAppConsent()
-            ) {
-                ComputerControlTargetAppPageProvider.InfoPageEntryItem(app)
-            }
-        }
 
         Category(title = stringResource(R.string.advanced_apps)) {
-            if (android.companion.virtualdevice.flags.Flags.computerControlAccess()) {
+            ManageAgentAppInteractionAccessPreference(app)
+            if (
+                android.companion.virtualdevice.flags.Flags.computerControlAccess() &&
+                    !(android.companion.virtualdevice.flags.Flags
+                        .computerControlConsentMigration() &&
+                        android.permission.flags.Flags.appInteractionAccessControlEnabled())
+            ) {
                 ComputerControlAutomationAppListProvider.InfoPageEntryItem(app)
+            }
+            if (com.android.hardware.input.Flags.enablePoemInputCustomization()) {
+                PeripheralCustomizationAppListProvider.InfoPageEntryItem(app)
             }
             UserAspectRatioAppPreference(app)
             DisplayOverOtherAppsAppListProvider.InfoPageEntryItem(app)
             ModifySystemSettingsAppListProvider.InfoPageEntryItem(app)
             PictureInPictureListProvider.InfoPageEntryItem(app)
-            InstallUnknownAppsListProvider.InfoPageEntryItem(app)
+            if (!isRegisteredAppStore) {
+                InstallUnknownAppsListProvider.InfoPageEntryItem(app)
+            }
             InteractAcrossProfilesDetailsPreference(app)
             AlarmsAndRemindersAppListProvider.InfoPageEntryItem(app)
             WriteSystemPreferencesAppListProvider.InfoPageEntryItem(app)
@@ -218,13 +237,27 @@ private fun AppInfoSettings(packageInfoPresenter: PackageInfoPresenter) {
             UsageDataAppListProvider.InfoPageEntryItem(app)
         }
 
-        Category(title = stringResource(R.string.app_install_details_group_title)) {
-            AppInstallerInfoPreference(app)
-        }
+        AppInstallerInfoCategory(app, isRegisteredAppStore)
 
         appInfoProvider.FooterAppVersion()
+
+        if (isRegisteredAppStore) {
+            RegisteredAppStoreFooter()
+        }
     }
 }
 
 fun isArchivingEnabled() =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM || Flags.appArchiving()
+
+@Composable
+@VisibleForTesting
+fun AppInstallerInfoCategory(app: ApplicationInfo, isRegisteredAppStore: Boolean) {
+    Category(title = stringResource(R.string.app_install_details_group_title)) {
+        if (isRegisteredAppStore) {
+            RegisteredAppStoreInfoPreference(app)
+        } else {
+            AppInstallerInfoPreference(app)
+        }
+    }
+}

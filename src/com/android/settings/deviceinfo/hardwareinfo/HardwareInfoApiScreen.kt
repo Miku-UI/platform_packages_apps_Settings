@@ -22,6 +22,7 @@ import android.os.Build
 import android.os.SystemProperties
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -49,6 +50,7 @@ class HardwareInfoApiScreen :
             key = SERIAL_NUMBER_KEY,
             purpose = R.string.hardware_info_serial_purpose,
             type = AnyString,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.DO_NOT_EXPOSE)
 
@@ -62,6 +64,7 @@ class HardwareInfoApiScreen :
             key = MANUFACTURED_YEAR_KEY,
             purpose = R.string.hardware_info_mfg_year_purpose,
             type = Year,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -82,8 +85,8 @@ class HardwareInfoApiScreen :
     companion object {
         private const val TAG = "HardwareInfoApiScreen"
         const val KEY = "api_device_model"
-        const val SERIAL_NUMBER_KEY = "serial_number"
-        const val MANUFACTURED_YEAR_KEY = "manufactured_year"
+        const val SERIAL_NUMBER_KEY = "prf_serial_number"
+        const val MANUFACTURED_YEAR_KEY = "prf_manufactured_year"
     }
 }
 // LINT.ThenChange(HardwareInfoFragment.java)

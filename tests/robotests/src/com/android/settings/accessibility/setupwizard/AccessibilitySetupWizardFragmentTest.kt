@@ -17,47 +17,68 @@
 package com.android.settings.accessibility.setupwizard
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
-import android.graphics.drawable.ColorDrawable
-import android.view.accessibility.AccessibilityManager
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.fragment.app.testing.FragmentScenario
 import androidx.fragment.app.testing.launchFragmentInContainer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import com.android.settings.R
-import com.android.settings.testutils.AccessibilityTestUtils
+import com.android.settings.accessibility.Flags
+import com.android.settings.accessibility.data.AccessibilityRepository
+import com.android.settings.accessibility.data.AccessibilityRepositoryProvider
+import com.android.settings.accessibility.setupwizard.data.ServiceData
+import com.android.settings.accessibility.setupwizard.data.ServiceDataBuilder
 import com.android.settings.testutils.SystemProperty
 import com.android.settings.testutils.shadow.SettingsShadowResources
-import com.android.settings.testutils.shadow.ShadowAccessibilityManager
+import com.android.settings.testutils.shadow.ShadowRestrictedLockUtilsInternal
 import com.google.android.setupdesign.GlifRecyclerLayout
 import com.google.android.setupdesign.items.Item
 import com.google.android.setupdesign.items.RecyclerItemAdapter
+import com.google.android.setupdesign.items.SwitchItem
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.AfterClass
 import org.junit.Before
 import org.junit.BeforeClass
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.spy
-import org.mockito.kotlin.whenever
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.stub
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadow.api.Shadow
 
 /** Tests for [AccessibilitySetupWizardFragment]. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(shadows = [SettingsShadowResources::class])
+@Config(shadows = [SettingsShadowResources::class, ShadowRestrictedLockUtilsInternal::class])
 class AccessibilitySetupWizardFragmentTest {
 
+    @get:Rule val setFlagsRule = SetFlagsRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     private val appContext: Context = ApplicationProvider.getApplicationContext()
-    private val a11yManager: ShadowAccessibilityManager =
-        Shadow.extract(appContext.getSystemService(AccessibilityManager::class.java))
+    private val mockRepository: AccessibilityRepository = mock()
+    private val mockBuilder: ServiceDataBuilder = mock()
 
     @Before
     fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        AccessibilityRepositoryProvider.resetInstanceForTesting()
         SettingsShadowResources.overrideResource(
             com.android.internal.R.string.config_defaultAccessibilityService,
             TEST_SCREEN_READER,
@@ -66,7 +87,16 @@ class AccessibilitySetupWizardFragmentTest {
             com.android.internal.R.string.config_defaultSelectToSpeakService,
             TEST_SELECT_TO_SPEAK,
         )
-        a11yManager.setInstalledAccessibilityServiceList(emptyList())
+        mockRepository.stub {
+            on { getAccessibilityServiceInfoFlow(any()) } doReturn MutableStateFlow(null)
+        }
+        mockBuilder.stub { onBlocking { build(null) } doReturn ServiceData(isVisible = false) }
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+        AccessibilityRepositoryProvider.resetInstanceForTesting()
     }
 
     @Test
@@ -90,28 +120,21 @@ class AccessibilitySetupWizardFragmentTest {
 
     @Test
     fun onViewCreated_servicesInstalled_showsItemsWithCorrectTitles() {
-        val talkBackInfo =
-            createA11yServiceInfo(
-                serviceComponent = ComponentName.unflattenFromString(TEST_SCREEN_READER)!!,
-                label = TEST_SCREEN_READER_LABEL,
-            )
-        val selectToSpeakInfo =
-            createA11yServiceInfo(
-                serviceComponent = ComponentName.unflattenFromString(TEST_SELECT_TO_SPEAK)!!,
-                label = TEST_SELECT_TO_SPEAK_LABEL,
-            )
-        a11yManager.setInstalledAccessibilityServiceList(listOf(talkBackInfo, selectToSpeakInfo))
+        val screenReaderComponent = ComponentName.unflattenFromString(TEST_SCREEN_READER)!!
+        val talkBackInfo = mock<AccessibilityServiceInfo>()
+        val expectedData = ServiceData(isVisible = true, title = TEST_SCREEN_READER_LABEL)
+        val serviceFlow = MutableStateFlow<AccessibilityServiceInfo?>(talkBackInfo)
+        mockRepository.stub {
+            on { getAccessibilityServiceInfoFlow(screenReaderComponent) } doReturn serviceFlow
+        }
+        mockBuilder.stub { onBlocking { build(talkBackInfo) } doReturn expectedData }
 
         launchFragment().use { scenario ->
             scenario.onFragment { fragment ->
                 val screenReaderItem = findItem(fragment, R.id.screen_reader_in_suw)
+                assertThat(screenReaderItem).isNotNull()
                 assertThat(screenReaderItem?.isVisible).isTrue()
                 assertThat(screenReaderItem?.title.toString()).isEqualTo(TEST_SCREEN_READER_LABEL)
-
-                val selectToSpeakItem = findItem(fragment, R.id.select_to_speak_in_suw)
-                assertThat(selectToSpeakItem?.isVisible).isTrue()
-                assertThat(selectToSpeakItem?.title.toString())
-                    .isEqualTo(TEST_SELECT_TO_SPEAK_LABEL)
             }
         }
     }
@@ -129,32 +152,77 @@ class AccessibilitySetupWizardFragmentTest {
         }
     }
 
-    private fun launchFragment(): FragmentScenario<AccessibilitySetupWizardFragment> =
-        launchFragmentInContainer<AccessibilitySetupWizardFragment>(themeResId = R.style.GlifTheme)
+    @Test
+    @EnableFlags(Flags.FLAG_ALLOW_REMOVE_ANIMATIONS_IN_SETUP_WIZARD)
+    fun onViewCreated_removeAnimationsConfigEnabled_showsRemoveAnimationsItem() {
+        SettingsShadowResources.overrideResource(
+            R.bool.config_allow_remove_animations_in_setup_wizard,
+            true,
+        )
 
-    private fun createA11yServiceInfo(
-        isAlwaysOnService: Boolean = false,
-        serviceComponent: ComponentName,
-        label: String,
-    ): AccessibilityServiceInfo {
-        val info =
-            AccessibilityTestUtils.createAccessibilityServiceInfo(
-                appContext,
-                serviceComponent,
-                isAlwaysOnService,
-            )
-        info.isAccessibilityTool = true
+        launchFragment().use { scenario ->
+            scenario.onFragment { fragment ->
+                val item = findItem(fragment, R.id.remove_animations_in_suw) as? SwitchItem
 
-        val originalResolveInfo = info.resolveInfo
-        if (originalResolveInfo != null) {
-            val spyResolveInfo = spy(originalResolveInfo)
-            doReturn(label).whenever(spyResolveInfo).loadLabel(any<PackageManager>())
-            doReturn(ColorDrawable(0)).whenever(spyResolveInfo).loadIcon(any<PackageManager>())
-            info.resolveInfo = spyResolveInfo
+                assertThat(item).isNotNull()
+                assertThat(item?.isVisible).isTrue()
+            }
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ALLOW_REMOVE_ANIMATIONS_IN_SETUP_WIZARD)
+    fun onViewCreated_removeAnimationsConfigDisabled_hidesRemoveAnimationsItem() {
+        SettingsShadowResources.overrideResource(
+            R.bool.config_allow_remove_animations_in_setup_wizard,
+            false,
+        )
+
+        launchFragment().use { scenario ->
+            scenario.onFragment { fragment ->
+                val item = findItem(fragment, R.id.remove_animations_in_suw) as? SwitchItem
+
+                assertThat(item).isNotNull()
+                assertThat(item?.isVisible).isFalse()
+            }
+        }
+    }
+
+    @Test
+    fun onViewCreated_itemAnimator_isNull() {
+        launchFragment().use { scenario ->
+            scenario.onFragment { fragment ->
+                val layout =
+                    fragment
+                        .requireView()
+                        .findViewById<GlifRecyclerLayout>(R.id.accessibility_suw_screen_layout)
+
+                assertThat(layout.recyclerView.itemAnimator).isNull()
+            }
+        }
+    }
+
+    private val viewModelFactory =
+        object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return AccessibilitySetupWizardViewModel(
+                    appContext as Application,
+                    mockRepository,
+                    mockBuilder,
+                )
+                    as T
+            }
         }
 
-        return info
-    }
+    private fun launchFragment(
+        factory: ViewModelProvider.Factory = viewModelFactory
+    ): FragmentScenario<AccessibilitySetupWizardFragment> =
+        launchFragmentInContainer<AccessibilitySetupWizardFragment>(
+            themeResId = R.style.GlifTheme
+        ) {
+            AccessibilitySetupWizardFragment().apply { this.testFactory = factory }
+        }
 
     private fun findItem(fragment: AccessibilitySetupWizardFragment, targetId: Int): Item? {
         val layout =

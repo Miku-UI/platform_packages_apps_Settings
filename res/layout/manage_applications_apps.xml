@@ -24,7 +24,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/apps_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:clipToPadding="false"
         android:scrollbars="none"
         android:visibility="invisible"
@@ -33,8 +33,6 @@
         settings:fastScrollHorizontalTrackDrawable="@drawable/line_drawable"
         settings:fastScrollVerticalThumbDrawable="@drawable/thumb_drawable"
         settings:fastScrollVerticalTrackDrawable="@drawable/line_drawable"
-        settings:layout_constrainedHeight="true"
-        settings:layout_constraintVertical_bias="0.0"
         settings:layout_constraintTop_toBottomOf="@id/pinned_header"
         settings:layout_constraintBottom_toBottomOf="parent"/>
 
@@ -53,17 +51,18 @@
     <!-- Zero State Preference as a BC25 empty view replacement -->
     <LinearLayout
         android:id="@+id/zero_state"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:paddingStart="?android:attr/listPreferredItemPaddingStart"
         android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
         android:paddingTop="@dimen/settingslib_expressive_space_small1"
         android:paddingBottom="@dimen/settingslib_expressive_space_small1"
-        android:layout_gravity="center"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         settings:layout_constraintTop_toBottomOf="@id/pinned_header"
-        settings:layout_constraintBottom_toBottomOf="parent">
+        settings:layout_constraintBottom_toBottomOf="parent"
+        settings:layout_constraintStart_toStartOf="parent"
+        settings:layout_constraintEnd_toEndOf="parent">
 
         <FrameLayout
             android:layout_width="wrap_content"
@@ -88,6 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:textAlignment="gravity"
             android:textAppearance="@style/TextAppearance.SettingsLib.TitleMedium.Emphasized"
             android:textColor="@color/settingslib_text_color_primary"
             android:text="@string/no_applications"

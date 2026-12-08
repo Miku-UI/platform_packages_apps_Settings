@@ -46,6 +46,7 @@ import com.android.settings.testutils.shadow.ShadowActivityManager
 import com.android.settings.testutils2.ApiTester
 import com.android.settings.testutils2.FailedPreconditionException
 import com.android.settings.testutils2.Parameters
+import com.android.settingslib.metadata.SensitivityLevel
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
 import kotlin.test.assertFailsWith
@@ -81,8 +82,8 @@ import org.robolectric.shadows.ShadowLocaleManager
 class AppLocalePickerApiFirstScreenTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     private lateinit var tester: ApiTester
-    private val resources =
-        mock<Resources> {
+    private val resources: Resources =
+        spy(ApplicationProvider.getApplicationContext<Context>().resources) {
             on { getStringArray(R.array.config_hideWhenDisabled_packageNames) } doReturn
                 emptyArray()
         }
@@ -159,12 +160,8 @@ class AppLocalePickerApiFirstScreenTest {
     fun getAppLanguage_returnsCurrentLocale() {
         setDisplayLocaleUi(true)
         packageManager.stub {
-            on {
-                getInstalledApplicationsAsUser(
-                    any<ApplicationInfoFlags>(),
-                    anyInt()
-                )
-            } doReturn listOf(CHROME_APP, CLOCK_APP)
+            on { getInstalledApplicationsAsUser(any<ApplicationInfoFlags>(), anyInt()) } doReturn
+                listOf(CHROME_APP, CLOCK_APP)
         }
 
         val currentLocaleInfo = mock<LocaleStore.LocaleInfo>()
@@ -187,12 +184,8 @@ class AppLocalePickerApiFirstScreenTest {
     fun setAppLanguage_setOtherLocale_isSet() {
         setDisplayLocaleUi(true)
         packageManager.stub {
-            on {
-                getInstalledApplicationsAsUser(
-                    any<ApplicationInfoFlags>(),
-                    anyInt()
-                )
-            } doReturn listOf(CHROME_APP, CLOCK_APP)
+            on { getInstalledApplicationsAsUser(any<ApplicationInfoFlags>(), anyInt()) } doReturn
+                listOf(CHROME_APP, CLOCK_APP)
         }
 
         val currentLocaleInfo = mock<LocaleStore.LocaleInfo>()
@@ -286,7 +279,7 @@ class AppLocalePickerApiFirstScreenTest {
     }
 
     companion object {
-        const val KEY_PREFERENCE: String = "app_language_picker_preference"
+        const val KEY_PREFERENCE: String = "prf_app_language_selector"
         const val PACKAGE_CHROME = "com.android.chrome"
         const val PACKAGE_CLOCK = "com.google.android.deskclock"
         const val MAIN_USER_ID = 0
@@ -320,5 +313,12 @@ class AppLocalePickerApiFirstScreenTest {
             ResolveInfo().apply {
                 activityInfo = ActivityInfo().apply { this.packageName = packageName }
             }
+    }
+
+    @Test
+    fun appLocalePreference_hasCorrectSensitivityLevel() {
+        val screen = AppLocalePickerApiFirstScreen()
+        val preference = screen.preferences.first { it.key == AppLocalePickerApiFirstScreen.KEY_PREFERENCE }
+        assertThat(preference.sensitivityLevel).isEqualTo(SensitivityLevel.REQUIRES_CONFIRMATION)
     }
 }

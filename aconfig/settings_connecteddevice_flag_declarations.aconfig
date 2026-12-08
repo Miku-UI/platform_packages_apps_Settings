@@ -12,8 +12,8 @@ flag {
 }
 
 flag {
-  name: "enable_resolution_refresh_rate_setting"
+  name: "connect_wireless_display"
   namespace: "lse_desktop_experience"
-  description: "Show refresh rate options together with resolution options."
-  bug: "454516501"
+  description: "Settings for connecting wireless displays."
+  bug: "481983562"
 }

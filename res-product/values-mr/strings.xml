@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"या डिव्हाइसचा मायक्रोफोन"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"आवाज तुमच्या श्रवणयंत्रावर किंवा फोन स्पीकरवर राउट करा"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"आवाज तुमच्या श्रवणयंत्रावर किंवा डिव्हाइस स्पीकरवर राउट करा"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"फोन किंवा हेडसेट यांना सपोर्ट करत नाही म्हणजे ती निकामी झाली आहे"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"डिव्हाइस किंवा हेडसेट यांना सपोर्ट करत नाही म्हणजे ती निकामी झाली आहे"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"फोन एंक्रिप्ट केला"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"डिव्हाइस एन्क्रिप्‍ट केले"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"डिव्हाइस एन्क्रिप्‍ट केले"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"एखाद्या व्यक्तीने तुमच्या लहान मुलाच्या बोटावर त्यांचा फोन धरल्यास, त्यांना तो अनलॉक करायचा नसतानादेखील तो अनलॉक होऊ शकतो."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"एखाद्या व्यक्तीने तुमच्या लहान मुलाच्या बोटावर त्यांचा टॅबलेट धरल्यास, त्यांना तो अनलॉक करायचा नसतानादेखील अनलॉक होऊ शकतो."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"एखाद्या व्यक्तीने तुमच्या लहान मुलाच्या बोटावर त्यांचे डिव्हाइस धरल्यास, त्यांना ते अनलॉक करायचे नसतानादेखील अनलॉक होऊ शकते."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"एखाद्या व्यक्तीने तुमच्या लहान मुलाच्या बोटावर त्यांचे डिव्हाइस धरल्यास, त्यांना ते अनलॉक करायचे नसतानादेखील अनलॉक होऊ शकते."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"एखाद्या व्यक्तीने तुमच्या लहान मुलाचे बोट त्यांच्या सेन्सरवर ठेवल्यास, त्यांना तो अनलॉक करायचा नसतानादेखील अनलॉक केले जाऊ शकतो.\n\nसर्वोत्कृष्ट परिणामांसाठी, फिंगरप्रिंट सेन्सर स्वच्छ आणि कचरामुक्त असल्याची खात्री करा."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"तुम्ही ॲप्समध्ये साइन इन करणे यासारख्या गोष्टी करता, तेव्हा तुमचा टॅबलेट अनलॉक करण्यासाठी अथवा हे तुम्हीच आहात याची पडताळणी करण्यासाठी तुमची फिंगरप्रिंट वापरा"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"तुम्ही अ‍ॅप्समध्ये साइन इन करणे यासारख्या गोष्टी करता, तेव्हा तुमचे डिव्हाइस अनलॉक करण्यासाठी किंवा हे तुम्हीच आहात याची पडताळणी करण्यासाठी तुमची फिंगरप्रिंट वापरा"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"तुम्ही ॲप्समध्ये साइन इन करणे यासारख्या गोष्टी करता, तेव्हा तुमचा फोन अनलॉक करण्यासाठी किंवा हे तुम्हीच आहात याची पडताळणी करण्यासाठी तुमची फिंगरप्रिंट वापरा"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"तुमचे डिव्हाइस अनलॉक करा"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"तुम्ही तुमचा फोन अनलॉक करण्याची एक पद्धत म्हणून तुम्ही तुमचे फिंगरप्रिंट वापरणे निवडले. आता तुम्ही वगळल्यास, तुम्हाला हे नंतर सेट करण्याची आवश्यकता असेल. सेटअपला केवळ एक मिनिट लागेल."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"तुम्ही तुमचे डिव्हाइस अनलॉक करण्याची एक पद्धत म्हणून तुम्ही तुमचे फिंगरप्रिंट वापरणे निवडले. आता तुम्ही वगळल्यास, तुम्हाला हे नंतर सेट करण्याची आवश्यकता असेल. सेटअपला केवळ एक मिनिट लागेल."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास, पॅटर्न त्याचे संरक्षण करते"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास, पॅटर्न त्याचे संरक्षण करते"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पॅटर्न त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पॅटर्न त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पॅटर्न तुमचा फोन सुरक्षित करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पॅटर्न तुमचे डिव्हाइस सुरक्षित करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पॅटर्न त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पॅटर्न त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास, पिन त्याचे संरक्षण करते"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास, पिन त्याचे संरक्षण करते"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"तुमचा डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पिन त्याचे संरक्षण करते.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास, पासवर्ड त्याचे संरक्षण करतो"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास, पासवर्ड त्याचे संरक्षण करतो"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पासवर्ड तुमचा फोन सुरक्षित करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पासवर्ड त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास, पासवर्ड त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास, पासवर्ड त्याचे संरक्षण करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"तुमचा फोन हरवल्यास किंवा चोरीला गेल्यास पासवर्ड तुमचा फोन सुरक्षित करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"तुमचे डिव्हाइस हरवल्यास किंवा चोरीला गेल्यास पासवर्ड तुमचा फोन सुरक्षित करतो.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितरीत्या हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"डिव्हाइस संरक्षण वैशिष्ट्ये सुरू होणार नाहीत. हा टॅब्लेट हरवल्यास, चोरी झाल्यास किंवा रीसेट केल्यास तुम्ही इतरांना तो वापरण्यापासून रोखू शकणार नाही."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"डिव्हाइस संरक्षण वैशिष्ट्ये सुरू होणार नाहीत. हे डिव्हाइस हरवल्यास, चोरी झाल्यास किंवा रीसेट केल्यास तुम्ही इतरांना तो वापरण्यापासून रोखू शकणार नाही."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"डिव्हाइस संरक्षण वैशिष्ट्ये सुरू होणार नाहीत. हा फोन हरवल्यास, चोरी झाल्यास किंवा रीसेट केल्यास तुम्ही इतरांना तो वापरण्यापासून रोखू शकणार नाही."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"टॅबलेटचे इंटरनेट कनेक्शन इथरनेटने शेअर करा"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"इथरनेट द्वारे डिव्हाइसचे इंटरनेट कनेक्शन शेअर करा"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"इथरनेट द्वारे डिव्हाइसचे इंटरनेट कनेक्शन शेअर करा"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"तुमच्या डेटा कनेक्शनने इतर डिव्हाइसना इंटरनेट देण्यासाठी हॉटस्पॉट आणि टेदरिंगचा वापर करा. जवळपासच्या डिव्हाइससोबत आशय शेअर करण्यासाठी अ‍ॅप्स हॉटस्‍पॉट देखील तयार करू शकतात."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"तुमच्या नेटवर्क कनेक्शनने इतर डिव्हाइसना इंटरनेट देण्यासाठी हॉटस्पॉट आणि टेदरिंगचा वापर करा. जवळपासच्या डिव्हाइससोबत आशय शेअर करण्यासाठी अ‍ॅप्स हॉटस्‍पॉट देखील तयार करू शकतात."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"तुमच्या मोबाइल डेटा कनेक्शन किंवा वाय-फाय द्वारे इतर डिव्हाइसना इंटरनेट पुरवण्यासाठी हॉटस्पॉट आणि टेदरिंगचा वापर करा. जवळपासच्या डिव्हाइससह आशय शेअर करण्यासाठी अ‍ॅप्स हॉटस्पॉटदेखील तयार करू शकतात."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"तुमच्या नेटवर्क कनेक्शनने इतर डिव्हाइसना इंटरनेट देण्यासाठी हॉटस्पॉट आणि टेदरिंगचा वापर करा. जवळपासच्या डिव्हाइससोबत आशय शेअर करण्यासाठी अ‍ॅप्स हॉटस्‍पॉट देखील तयार करू शकतात."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"टॅबलेट विषयी"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"फोन विषयी"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"डिव्हाइसविषयी"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"आपल्या टॅबलेटने तुम्ही सेट केलेली मर्यादा गाठताच तो मोबाइल डेटा बंद करेल.\n\nआपल्या टॅबलेटद्वारे डेटा वापर मोजला जात असल्याने आणि तुमचा वाहक वापराची गणना वेगळ्या प्रकारे करू शकत असल्याने, कमी मर्यादा सेट करणे विचारात घ्या."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"मोबाइल डेटावर घातलेली मर्यादा गाठल्यावर तुमचा फोन मोबाइल डेटा बंद करेल.\n\nतुमचा डेटा वापर तुमच्या फोनद्वारे मोजला जात असल्याने आणि वाहक वापराची गणना वेगळ्या प्रकारे होत असल्याने, कमी मर्यादा सेट करण्याची शिफारस केली जाते."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"तुमच्या डिव्हाइसने तुम्ही सेट केलेली मर्यादा गाठल्यावर ते मोबाइल डेटा बंद करेल.\n\nतुमचे डिव्हाइस डेटा वापर मोजत असल्याने आणि तुमचा वाहक वापराची गणना वेगळ्या प्रकारे करू शकत असल्याने, कमी मर्यादा सेट करणे विचारात घ्या."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"नवीन वापरकर्त्यांना जोडून तुमचे डिव्हाइस शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टीसाठी तुमच्या डिव्हाइसवर वैयक्तिक जागा आहे."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"नवीन वापरकर्ते जोडून तुमचा टॅबलेट शेअर करा. प्रत्येक वापरकर्त्याला तुमच्या टॅबलेटवर कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि आणखी बर्‍याच गोष्टींसाठी वैयक्तिक जागा आहे."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"नवीन वापरकर्त्यांना जोडून तुमचा फोन शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टींसाठी तुमच्या फोनवर वैयक्तिक जागा आहे."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"नवीन वापरकर्त्यांना जोडून तुमचे डिव्हाइस शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टीसाठी तुमच्या डिव्हाइसवर वैयक्तिक जागा आहे."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"नवीन वापरकर्त्यांना जोडून तुमचे डिव्हाइस शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टींसाठी तुमच्या डिव्हाइसवर वैयक्तिक जागा आहे."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"नवीन वापरकर्त्यांना जोडून तुमचा टॅबलेट शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टींसाठी तुमच्या टॅबलेटवर वैयक्तिक जागा आहे."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"नवीन वापरकर्त्यांना जोडून तुमचा फोन शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टींसाठी तुमच्या फोनवर वैयक्तिक जागा आहे."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"नवीन वापरकर्त्यांना जोडून तुमचे डिव्हाइस शेअर करा. प्रत्येक वापरकर्त्याला कस्टम होम स्क्रीन, खाती, अ‍ॅप्स, सेटिंग्ज आणि बर्‍याच गोष्टींसाठी तुमच्या डिव्हाइसवर वैयक्तिक जागा आहे."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"केवळ टॅब्लेटचा मालक वापरकर्त्यांना व्यवस्थापित करु शकतो."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"केवळ फोनचा मालक वापरकर्त्यांना व्यवस्थापित करु शकतो."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"केवळ डिव्हाइसचा मालक वापरकर्त्यांना व्यवस्थापित करू शकतो."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"केवळ डिव्हाइसचा मालक वापरकर्त्यांना व्यवस्थापित करू शकतो."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"तुम्ही या टॅब्लेटवरील तुमचे स्थान आणि डेटा गमवाल. तुम्ही ही क्रिया पूर्ववत करु शकत नाही."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"तुम्ही या फोनवरील तुमचे स्थान आणि डेटा गमवाल. तुम्ही ही क्रिया पूर्ववत करु शकत नाही."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"तुम्ही या डिव्हाइसवरील तुमची जागा आणि डेटा गमवाल. तुम्ही ही कृती पहिल्यासारखी करू शकत नाही."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"फेस अनलॉक"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"चेहरा वापरून अनलॉक करा"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"कार्य प्रोफाइलसाठी फेस अनलॉक"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"चेहऱ्यासह अनलॉक करणे सेट करा"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"अ‍ॅक्सेसिबिलिटी फेस अनलॉक बंद केले असल्यास, सेट करण्याच्या काही पायऱ्या कदाचित TalkBack सह योग्यरीत्या काम करणार नाहीत."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"चेहरा वापरून अ‍ॅक्सेसिबिलिटी अनलॉक करणे बंद केले असल्यास, सेटअपच्या काही पायऱ्या TalkBack सह योग्यरीत्या काम करणार नाहीत."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"फेस अनलॉक सेट करू शकत नाही"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"चेहरा वापरून अनलॉक करणे सेट करू शकत नाही"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"फेस अनलॉक सेट करू शकत नाही"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"चेहऱ्याच्या मदतीने अनलॉक करणे सेट करू शकत नाही"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"फेस अनलॉक च्या परफॉर्मन्समध्ये सुधारणा करा"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"चेहऱ्याच्या मदतीने अनलॉक करण्याच्या परफॉर्मन्समध्ये सुधारणा करा"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"फेस अनलॉक पुन्हा सेट करा"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"ओळख तपासणी तुमच्या अ‍ॅप्सचा नको असलेला अ‍ॅक्सेस प्रतिबंधित करते. आता फिंगरप्रिंट किंवा फेस अनलॉक वापरणाऱ्या कोणत्याही अ‍ॅपसह उपलब्ध आहे."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"ओळख तपासणी तुमच्या अ‍ॅप्सचा नको असलेला अ‍ॅक्सेस प्रतिबंधित करते. आता चेहरा आणि फिंगरप्रिंट अनलॉक वापरणाऱ्या कोणत्याही अ‍ॅपसह उपलब्ध आहे."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"फाइल स्थानांतरण"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"अनिर्बंध मोबाइल डेटा"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"मोबाइलचा अनिर्बंध डेटा आणि मर्यादित वाय-फाय डेटा"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"अनलॉक केल्यानंतर, थेट शेवटच्या वापरलेल्या स्क्रीनवर जा. लॉक स्‍क्रीनवर नोटिफिकेशन दिसणार नाहीत. ती पाहण्यासाठी, वरून खाली स्‍वाइप करा."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"अनलॉक केल्यानंतर, थेट शेवटच्या वापरलेल्या स्क्रीनवर जा. लॉक स्क्रीनवर नोटिफिकेशन दिसणार नाहीत."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"इन्स्ट्रुमेंटेश चाचणीसाठी या डिव्हाइसला नमुना मोडेम सेवा रन करण्याची अनुमती द्या. फोनच्या सामान्य वापरादरम्यान हे सुरू करू नका"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"इन्स्ट्रुमेंटेश चाचणीसाठी या डिव्हाइसला नमुना मोडेम सेवा रन करण्याची अनुमती द्या. डिव्हाइसच्या सामान्य वापरादरम्यान हे सुरू करू नका"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"तुम्ही आणीबाणी सेवांसह कोणालाही एसएमएस पाठवू शकता आणि सपोर्ट असलेली ॲप्स वापरू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचा फोन त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"तुम्ही आणीबाणी सेवांसह कोणालाही एसएमएस पाठवू शकता आणि सपोर्ट असलेली ॲप्स वापरू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचे डिव्हाइस त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"तुम्ही आणीबाणी सेवांसह कोणालाही एसएमएस पाठवू शकता आणि ॲप्ससाठी डेटा वापरू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचा फोन त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"तुम्ही आणीबाणी सेवांसह कोणालाही एसएमएस पाठवू शकता आणि ॲप्ससाठी डेटा वापरू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचे डिव्हाइस त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"आणीबाणी सेवांसह तुम्ही कोणालाही एसएमएस पाठवू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचा फोन त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"आणीबाणी सेवांसह तुम्ही कोणालाही एसएमएस पाठवू शकता. मोबाइल नेटवर्क उपलब्ध असेल, तेव्हा तुमचे डिव्हाइस त्याच्याशी पुन्हा कनेक्ट होईल."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"तुमचा फोन कनेक्ट केल्यानंतर, तुम्ही आणीबाणी सेवांसोबतच इतर कोणालाही एसएमएस पाठवू शकता."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"तुमचे डिव्हाइस कनेक्ट केल्यानंतर, तुम्ही आणीबाणी सेवांसोबतच इतर कोणालाही एसएमएस पाठवू शकता."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"तुमच्या फोनवर सपोर्ट असलेली अ‍ॅप्स"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"तुमच्या डिव्हाइसवरील सपोर्ट असलेली अ‍ॅप्स"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"तुमच्या फोनवर सपोर्ट असलेली अ‍ॅप्स"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"तुमच्या डिव्हाइसवरील सपोर्ट असलेली अ‍ॅप्स"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"डिव्हाइस सायलंटवर सेट केल्यामुळे सेटिंग बंद केले आहे"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"डिव्हाइस सायलंटवर सेट केल्यामुळे सेटिंग बंद केले आहे"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"वेळ, सूचना आणि इतर माहिती तपासणे यांसाठी, तुमच्या स्क्रीनवर दोनदा टॅप करा."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"वेळ, सूचना आणि इतर माहिती तपासणे यांसाठी, तुमच्या स्क्रीनवर दोनदा टॅप करा."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"वेळ, सूचना आणि इतर माहिती तपासणे यांसाठी तुमच्या स्क्रीनवर टॅप करा."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"वेळ, सूचना आणि इतर माहिती तपासणे यांसाठी तुमच्या स्क्रीनवर टॅप करा."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"अ‍ॅप पिनिंग हे तुम्ही पिन केलेले ॲप अनपिन करत नाही, तोपर्यंत ते पाहू देते. उदाहरणार्थ, हे वैशिष्ट्य एखाद्या विश्वासू मित्राला विशिष्ट गेम खेळू देण्यासाठी वापरले जाऊ शकते."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"अ‍ॅप पिनिंग हे तुम्ही पिन केलेले ॲप अनपिन करत नाही, तोपर्यंत ते पाहू देते. उदाहरणार्थ, हे वैशिष्ट्य एखाद्या विश्वासू मित्राला विशिष्ट गेम खेळू देण्यासाठी वापरले जाऊ शकते."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"साहाय्य अ‍ॅप्स तुम्ही पाहत असलेल्या स्क्रीनवरील माहितीच्या आधारावर तुम्हाला मदत करू शकतात. काही अ‍ॅप्स तुम्हाला इंटिग्रेट केलेले साहाय्य देण्यासाठी लाँचर आणि व्हॉइस इनपुट सेवा दोन्हींना सपोर्ट करतात."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"साहाय्य अ‍ॅप्स तुम्ही पाहत असलेल्या स्क्रीनवरील माहितीच्या आधारावर तुम्हाला मदत करू शकतात. काही अ‍ॅप्स तुम्हाला इंटिग्रेट केलेले साहाय्य देण्यासाठी लाँचर आणि व्हॉइस इनपुट सेवा दोन्हींना सपोर्ट करतात."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"कंपॅटिबल डिव्हाइस कनेक्ट करा"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"कंपॅटिबल डिव्हाइस कनेक्ट करा"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"ऑडिओ गुणवत्ता कमी करून श्रवणयंत्रांसारख्या काही डिव्हाइसना कनेक्ट करण्यास मदत करते"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"ऑडिओ गुणवत्ता कमी करून श्रवणयंत्रांसारख्या काही डिव्हाइसना कनेक्ट करण्यास मदत करते"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"शिल्लक बॅटरी लाइफ अंदाजे आहे आणि वापराच्या आधारे बदलू शकते"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"शिल्लक बॅटरी लाइफ अंदाजे आहे आणि वापराच्या आधारे बदलू शकते"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"तुमची बॅटरी तुमच्या पुढील चार्जपूर्वी संपण्याची शक्यता असल्यास बॅटरी सेव्हर मोड सुरू होतो"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"तुमची बॅटरी तुमच्या पुढील चार्जपूर्वी संपण्याची शक्यता असल्यास बॅटरी सेव्हर मोड सुरू होतो"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"बॅटरी <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> हून अधिक चार्ज होते, तेव्हा बॅटरी सेव्हर बंद होतो"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"बॅटरी <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> हून अधिक चार्ज होते, तेव्हा बॅटरी सेव्हर बंद होतो"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"अनलॉक करण्याच्या पद्धती"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"अनलॉक करण्याच्या पद्धती"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"एन्क्रिप्ट केलेल्या नेटवर्कशी कनेक्ट केले आहे"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"एन्क्रिप्ट केलेल्या नेटवर्कशी कनेक्ट केले आहे"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"तुम्हाला नोटिफिकेशन मिळाल्यावर किंवा अलार्म वाजल्यावर कॅमेराचा लाइट किंवा स्क्रीन फ्लॅश करा"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"तुम्हाला नोटिफिकेशन मिळाल्यावर किंवा अलार्म वाजल्यावर कॅमेराचा लाइट किंवा स्क्रीन फ्लॅश करा"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, रेझोल्यूशन, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, रेझोल्यूशन, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"तुम्ही तुमचे स्क्रीन लॉक विसरल्यास, तुमच्या आयटी अ‍ॅडमिनला ते रीसेट करता येणार नाही."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"तुम्ही तुमचे स्क्रीन लॉक विसरल्यास, तुमच्या आयटी अ‍ॅडमिनला ते रीसेट करता येणार नाही."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"स्क्रीन अनलॉक करण्यासाठी पॅटर्न रेखाटणे आवश्यक आहे"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"स्क्रीन अनलॉक करण्यासाठी पॅटर्न रेखाटणे आवश्यक आहे"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"डिव्हाइस अनलॉक केलेले असताना, स्क्रीनच्या सर्वात वरती बॅनर म्हणून नोटिफिकेशन दाखवा"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"डिव्हाइस अनलॉक केलेले असताना, स्क्रीनच्या सर्वात वरती बॅनर म्हणून नोटिफिकेशन दाखवा"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"तुमच्या स्क्रीनचा वरचा अर्धा भाग खाली खेचा, जेणेकरून फोन एका हाताने सहजपणे हाताळता येईल"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"तुमच्या स्क्रीनचा वरचा अर्धा भाग खाली खेचा, जेणेकरून फोन एका हाताने सहजपणे हाताळता येईल"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"पॉवर मेनू:\nपॉवर बटण आणि व्‍हॉल्‍यूम जास्‍त बटण एकाचवेळी प्रेस करा"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"पॉवर मेनू:\nपॉवर बटण आणि व्‍हॉल्‍यूम जास्‍त बटण एकाचवेळी प्रेस करा"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"अनलॉक करण्याच्या पद्धती"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"अनलॉक करण्याच्या पद्धती"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"रेडिओ बंद करा"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"रेडिओ बंद करा"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"वाचण्यासाठी आणखी सुलभ होण्याकरिता तुमची स्क्रीन आणखी डिम करा"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"वाचण्यासाठी आणखी सुलभ होण्याकरिता तुमची स्क्रीन आणखी डिम करा"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"किमतींबद्दल तुमच्या नेटवर्क पुरवठादाराला विचारा."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"किमतींबद्दल तुमच्या नेटवर्क पुरवठादाराला विचारा."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"डिस्प्लेची घनता, स्क्रीन झूम, स्केल, स्केलिंग"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"डिस्प्लेची घनता, स्क्रीन झूम, स्केल, स्केलिंग"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"डेटा सेव्हर सुरू असताना, टिदर करू शकत नाही किंवा पोर्टेबल हॉटस्पॉट वापरू शकत नाही"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"डेटा सेव्हर सुरू असताना, टिदर करू शकत नाही किंवा पोर्टेबल हॉटस्पॉट वापरू शकत नाही"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"तुमच्या स्क्रीन लॉकशिवाय डिव्हाइस संरक्षण वैशिष्ट्ये काम करणार नाहीत.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितपणे हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"तुमच्या स्क्रीन लॉकशिवाय डिव्हाइस संरक्षण वैशिष्ट्ये काम करणार नाहीत.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेल हटवले जाते. तुमचे फेस मॉडेलदेखील कायमचे आणि सुरक्षितपणे हटवले जाईल. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमचा चेहरा किंवा फिंगरप्रिंट वापरू शकणार नाही."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"तुमच्या स्क्रीन लॉकशिवाय डिव्हाइस संरक्षण वैशिष्ट्ये काम करणार नाहीत.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"तुमच्या स्क्रीन लॉकशिवाय डिव्हाइस संरक्षण वैशिष्ट्ये काम करणार नाहीत.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>यामुळे तुमच्या डिव्हाइसवर स्टोअर केलेले फिंगरप्रिंट मॉडेलदेखील हटवले जाते. तुम्ही ॲप्समधील ऑथेंटिकेशनसाठी तुमची फिंगरप्रिंट वापरू शकणार नाही."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"तुम्ही तुमच्या गरजेनुसार हे डिव्हाइस कस्टमाइझ करू शकता. ही अ‍ॅक्सेसिबिलिटी वैशिष्ट्ये नंतर सेटिंग्ज मध्ये बदलता येतात."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"तुम्ही तुमच्या गरजेनुसार हे डिव्हाइस कस्टमाइझ करू शकता. ही अ‍ॅक्सेसिबिलिटी वैशिष्ट्ये नंतर सेटिंग्ज मध्ये बदलता येतात."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"व्हॉइस इनपुट आणि आउटपुट"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"व्हॉइस इनपुट आणि आउटपुट"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"व्हॉइस इनपुट आणि आउटपुट सेटिंग्ज"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"व्हॉइस इनपुट आणि आउटपुट सेटिंग्ज"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"व्‍हॉइस इनपुट सेटिंग्‍ज"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"व्‍हॉइस इनपुट सेटिंग्‍ज"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"व्हॉइस इनपुट"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"व्हॉइस इनपुट"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"ही व्हॉइस इनपुट सेवा तुमच्या वतीने नेहमी सुरू असलेले व्हॉइस परीक्षण करू शकेल आणि आवाजाने सुरू होणारी ॲप्लिकेशन नियंत्रित करू शकेल. हे <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> ॲप्लिकेशनवरून येते. या सेवेचा वापर सुरू करायचा आहे का?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"ही व्हॉइस इनपुट सेवा तुमच्या वतीने नेहमी सुरू असलेले व्हॉइस परीक्षण करू शकेल आणि आवाजाने सुरू होणारी ॲप्लिकेशन नियंत्रित करू शकेल. हे <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> ॲप्लिकेशनवरून येते. या सेवेचा वापर सुरू करायचा आहे का?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"व्‍हॉइस इनपुट सेवा"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"व्‍हॉइस इनपुट सेवा"</string>
 </resources>

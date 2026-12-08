@@ -27,7 +27,6 @@ import android.content.pm.PackageManager;
 import android.os.Process;
 
 import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoController;
-import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoDialog;
 import com.android.settings.fuelgauge.batteryusage.DataProcessor;
 
 import org.junit.Before;
@@ -167,19 +166,20 @@ public class PowerUsageFeatureProviderImplTest {
     }
 
     @Test
-    public void getBatteryAdvanceInfoDialog_returnNull() {
-        BatteryAdvanceInfoDialog dialog = mPowerFeatureProvider.getBatteryAdvanceInfoDialog();
-
-        assertThat(dialog).isNull();
-    }
-
-    @Test
     public void getBatteryAdvanceInfoController_returnNull() {
         BatteryAdvanceInfoController controller =
                 mPowerFeatureProvider.getBatteryAdvanceInfoController(
-                        mContext, /* lifecycle= */ null, /* fragment= */ null);
+                        mContext,
+                        /* lifecycle= */ null,
+                        /* fragment= */ null,
+                        /* callback= */ null);
 
         assertThat(controller).isNull();
+    }
+
+    @Test
+    public void isBatteryAdvanceInfoVersionEligible_returnFalse() {
+        assertThat(mPowerFeatureProvider.isBatteryAdvanceInfoVersionEligible(mContext)).isFalse();
     }
 
     @Test
@@ -250,5 +250,10 @@ public class PowerUsageFeatureProviderImplTest {
     @Test
     public void isBatteryAdvanceInfoEnabled_returnFalse() {
         assertThat(mPowerFeatureProvider.isBatteryAdvanceInfoEnabled()).isFalse();
+    }
+
+    @Test
+    public void isAccumulatedBatteryUsageStatsDumpEnabled_returnFalse() {
+        assertThat(mPowerFeatureProvider.isAccumulatedBatteryUsageStatsDumpEnabled()).isFalse();
     }
 }

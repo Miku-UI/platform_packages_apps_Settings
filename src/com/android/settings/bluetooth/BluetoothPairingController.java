@@ -20,6 +20,7 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
+import android.os.UserHandle;
 import android.text.Editable;
 import android.util.Log;
 import android.widget.CompoundButton;
@@ -52,6 +53,7 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
     public static final int USER_ENTRY_DIALOG = 0;
     public static final int CONFIRMATION_DIALOG = 1;
     public static final int DISPLAY_PASSKEY_DIALOG = 2;
+    public static final int DISPLAY_PIN_DIALOG = 3;
 
     private static final int BLUETOOTH_PIN_MAX_LENGTH = 16;
     private static final int BLUETOOTH_PASSKEY_MAX_LENGTH = 6;
@@ -72,6 +74,7 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
     private boolean mIsLeAudio;
     private boolean mIsLateBonding;
     private boolean mIsRepairing;
+    private Context mContext;
 
     /**
      * Creates an instance of a BluetoothPairingController.
@@ -84,7 +87,7 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
         mBluetoothManager = Utils.getLocalBtManager(context);
         mDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
 
-        String message = "";
+        mContext = context;
         if (mBluetoothManager == null) {
             throw new IllegalStateException("Could not obtain LocalBluetoothManager");
         } else if (mDevice == null) {
@@ -141,6 +144,13 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
         } else {
             onPair(null);
         }
+
+        if (Flags.showUserSelectionDeviceTypePairingDialog()) {
+            if (isUnknownCod(mDevice.getBluetoothClass())
+                    && isUnknownLeAppearance(mDevice)) {
+                showDeviceTypeInfoDialog(mDevice);
+            }
+        }
     }
 
     @Override
@@ -167,8 +177,10 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
                 return CONFIRMATION_DIALOG;
 
             case BluetoothDevice.PAIRING_VARIANT_DISPLAY_PASSKEY:
-            case BluetoothDevice.PAIRING_VARIANT_DISPLAY_PIN:
                 return DISPLAY_PASSKEY_DIALOG;
+
+            case BluetoothDevice.PAIRING_VARIANT_DISPLAY_PIN:
+                return DISPLAY_PIN_DIALOG;
 
             default:
                 return INVALID_DIALOG_TYPE;
@@ -354,16 +366,19 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
     }
 
     /**
-     * A method used by the dialogfragment to notify the controller that the dialog has been
-     * displayed for bluetooth device types that just care about it being displayed.
+     * A method used by the dialogfragment for the BluetoothDevice.PAIRING_VARIANT_DISPLAY_PASSKEY
+     * type to indicate that pairing has been accepted.
      */
-    protected void notifyDialogDisplayed() {
-        // send an OK to the framework, indicating that the dialog has been displayed.
-        if (mType == BluetoothDevice.PAIRING_VARIANT_DISPLAY_PASSKEY) {
-            mDevice.setPairingConfirmation(true);
-        } else if (mType == BluetoothDevice.PAIRING_VARIANT_DISPLAY_PIN) {
-            mDevice.setPin(mPasskeyFormatted);
-        }
+    protected void onPasskeyDisplayPairingAccepted() {
+        mDevice.setPairingConfirmation(true);
+    }
+
+    /**
+     * A method used by the dialogfragment for the BluetoothDevice.PAIRING_VARIANT_DISPLAY_PIN type
+     * to indicate that PIN has been displayed.
+     */
+    protected void onPinDialogDisplayed() {
+        mDevice.setPin(mPasskeyFormatted);
     }
 
     /**
@@ -418,7 +433,7 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
 
     /** Whether it's a repairing request(caused by bonding loss). */
     public boolean isRepairing() {
-        return Flags.enableBondingLossUiFix() && mIsRepairing;
+        return mIsRepairing;
     }
 
     /**
@@ -484,12 +499,39 @@ public class BluetoothPairingController implements OnCheckedChangeListener,
         }
     }
 
+    private boolean isUnknownCod(BluetoothClass bluetoothClass) {
+        return bluetoothClass == null
+                || bluetoothClass.getMajorDeviceClass()
+                        == BluetoothClass.Device.Major.UNCATEGORIZED
+                || bluetoothClass.getMajorDeviceClass()
+                        == BluetoothClass.Device.Major.MISC;
+    }
+
+    private boolean isUnknownLeAppearance(BluetoothDevice device) {
+        return !com.android.bluetooth.flags.Flags.reportLeAppearanceToApps()
+                || device.getLeAppearance() == BluetoothDevice.LE_APPEARANCE_UNKNOWN;
+    }
+
+    private void showDeviceTypeInfoDialog(BluetoothDevice device) {
+        Intent dialogIntent = new Intent();
+        dialogIntent.setClass(mContext, BluetoothPairingDeviceInfoDialog.class);
+        dialogIntent.putExtra(BluetoothDevice.EXTRA_DEVICE, device);
+        dialogIntent.setAction("android.bluetooth.device.action.DEVICE_TYPE");
+        dialogIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        mContext.startActivityAsUser(dialogIntent, UserHandle.CURRENT);
+    }
+
     /**
      * A method for properly ending communication with the bluetooth device. Will be called by the
      * {@link BluetoothPairingDialogFragment} when it is dismissed.
      */
     public void onCancel() {
         Log.d(TAG, "Pairing dialog canceled");
+        final CachedBluetoothDevice cachedDevice =
+                mBluetoothManager.getCachedDeviceManager().findDevice(mDevice);
+        if (cachedDevice != null) {
+            cachedDevice.setLocalCancelPairing(true);
+        }
         mDevice.cancelBondProcess();
     }
 

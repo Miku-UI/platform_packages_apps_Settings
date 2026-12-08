@@ -30,15 +30,17 @@ import com.android.settings.flags.Flags
 import com.android.settings.security.ContentProtectionPreferenceUtils.getContentProtectionPolicy
 import com.android.settings.security.ContentProtectionPreferenceUtils.getManagedProfile
 import com.android.settingslib.RestrictedLockUtilsInternal
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.multiusers.PreferenceTarget
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.EnterpriseRestriction
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(ContentProtectionScreenApi.KEY)
@@ -51,28 +53,36 @@ class ContentProtectionScreenApi :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.content_protection_preconditions) {
+        precondition(R.string.content_protection_preconditions) {
             if (ContentProtectionPreferenceUtils.isAvailable(context)) {
                 Allowed
             } else {
-                Custom(R.string.content_protection_unsupported, stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE)
+                Custom(
+                    R.string.content_protection_unsupported,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
+                )
             }
         }
 
         // Toggle to turn Scanning for Deceptive Apps on or off.
         preference(
-            key = "content_protection_preference_user_consent_switch",
+            key = "prf_user_content_protection_enabled",
             purpose = R.string.content_protection_switch_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.DEVICE,
         ) {
-            preconditions(R.string.content_protection_switch_preconditions) {
+            sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
+            precondition(R.string.content_protection_switch_preconditions) {
                 if (preferenceAvailableToUser(context, userId)) {
                     Allowed
                 } else {
                     // For non-primary user, it is impossible to identify the Preference state,
                     // as it may depend on the work profile policy of the primary user.
-                    Custom(R.string.content_protection_switch_unsupported, stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE)
+                    Custom(
+                        R.string.content_protection_switch_unsupported,
+                        stability = Stability.STABLE_UNTIL_APK_UPDATE,
+                    )
                 }
             }
             get {
@@ -96,7 +106,7 @@ class ContentProtectionScreenApi :
             }
             set {
                 permissions(WRITE_SECURE_SETTINGS)
-                preconditions(R.string.content_protection_switch_set_preconditions) {
+                precondition(R.string.content_protection_switch_set_preconditions) {
                     if (
                         hasAdmin(context) &&
                             contentProtectionControlledByPolicy(
@@ -104,7 +114,9 @@ class ContentProtectionScreenApi :
                                 managedProfile = getManagedProfile(context),
                             )
                     ) {
-                        EnterpriseRestriction(R.string.content_protection_switch_set_controlled_by_device_admin)
+                        EnterpriseRestriction(
+                            R.string.content_protection_switch_set_controlled_by_device_admin
+                        )
                     } else {
                         Allowed
                     }

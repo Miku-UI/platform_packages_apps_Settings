@@ -21,11 +21,13 @@ import android.text.TextUtils;
 
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settingslib.DeviceInfoUtils;
 import com.android.settingslib.core.AbstractPreferenceController;
+import com.android.settingslib.widget.ButtonPreference;
 
 public class FeedbackPreferenceController extends AbstractPreferenceController implements
         PreferenceControllerMixin {
@@ -38,11 +40,27 @@ public class FeedbackPreferenceController extends AbstractPreferenceController i
         super(context);
         this.mHost = host;
         intent = new Intent("android.intent.action.BUG_REPORT");
+
+        String categoryTag = context.getString(R.string.config_feedback_category_tag);
+        if (!TextUtils.isEmpty(categoryTag)) {
+            intent.putExtra("category_tag", categoryTag);
+        }
     }
 
     @Override
     public boolean isAvailable() {
         return false;
+    }
+
+    @Override
+    public void displayPreference(PreferenceScreen screen) {
+        super.displayPreference(screen);
+        final Preference preference = screen.findPreference(getPreferenceKey());
+        if (preference instanceof ButtonPreference) {
+            ((ButtonPreference) preference).setOnClickListener(v -> {
+                handlePreferenceTreeClick(preference);
+            });
+        }
     }
 
     @Override

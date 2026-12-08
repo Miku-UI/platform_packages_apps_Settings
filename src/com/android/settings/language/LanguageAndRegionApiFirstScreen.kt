@@ -18,7 +18,6 @@ package com.android.settings.language
 
 import android.content.Context
 import android.os.LocaleList
-import android.util.Log
 import com.android.internal.app.LocalePicker
 import com.android.internal.app.LocaleStore
 import com.android.internal.app.SystemLocaleCollector
@@ -28,14 +27,15 @@ import com.android.settings.localepicker.LocaleUtils
 import com.android.settings.regionalpreferences.RegionalPreferencesDataUtils.appendLocaleExtension
 import com.android.settings.regionalpreferences.RegionalPreferencesDataUtils.sameLanguageAndScript
 import com.android.settings.regionalpreferences.RegionalPreferencesDataUtils.updateSelectedLocale
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
-import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
+import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 import java.util.Locale
-import com.android.settingslib.metadata.preferencesapi.safe
 
 // LINT.IfChange
 @ProvidePreferenceScreen(LanguageAndRegionApiFirstScreen.KEY)
@@ -49,6 +49,8 @@ class LanguageAndRegionApiFirstScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
+
+        tags(APP_FUNCTION_NONE)
 
         preference(
             key = KEY_PREFERENCE,
@@ -70,7 +72,9 @@ class LanguageAndRegionApiFirstScreen :
                         GeneratedValue(it.locale.toLanguageTag().safe(), it.fullNameNative.safe())
                     }
                 },
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
             get { execute { Locale.getDefault().toLanguageTag() } }
             set {
                 execute { value ->
@@ -96,11 +100,12 @@ class LanguageAndRegionApiFirstScreen :
                         else -> {
                             // It's not in the user list, check whether it is in the supported list
                             // If the language is supported, add it to the top of the user list.
-                            val supportedLocaleInfo = getLocaleInfoList(context).find {
-                                locale
-                                    .toLanguageTag()
-                                    .startsWith(it.locale.toLanguageTag(), ignoreCase = true)
-                            }
+                            val supportedLocaleInfo =
+                                getLocaleInfoList(context).find {
+                                    locale
+                                        .toLanguageTag()
+                                        .startsWith(it.locale.toLanguageTag(), ignoreCase = true)
+                                }
 
                             supportedLocaleInfo?.let {
                                 userLocaleList.add(0, LocaleStore.getLocaleInfo(locale))
@@ -143,7 +148,7 @@ class LanguageAndRegionApiFirstScreen :
     companion object {
         const val TAG = "LanguageAndRegionApiFirstScreen"
         const val KEY = "api_language_and_region_settings"
-        const val KEY_PREFERENCE = "default_system_language_preference"
+        const val KEY_PREFERENCE = "prf_default_system_language"
     }
 }
 // LINT.ThenChange(LanguageAndRegionSettings.java, LanguageAndRegionPreferenceController.java)

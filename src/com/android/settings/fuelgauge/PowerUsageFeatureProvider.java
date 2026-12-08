@@ -27,7 +27,6 @@ import androidx.annotation.NonNull;
 
 import com.android.settings.core.InstrumentedPreferenceFragment;
 import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoController;
-import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoDialog;
 import com.android.settings.fuelgauge.batteryusage.BatteryDiffData;
 import com.android.settings.fuelgauge.batteryusage.BatteryEvent;
 import com.android.settings.fuelgauge.batteryusage.DetectRequestSourceType;
@@ -131,14 +130,19 @@ public interface PowerUsageFeatureProvider {
      */
     String getOldEstimateDebugString(String timeRemaining);
 
-    /** Returns the battery advance info dialog */
-    @Nullable
-    BatteryAdvanceInfoDialog getBatteryAdvanceInfoDialog();
-
     /** Returns the battery advance info controller */
     @Nullable
     BatteryAdvanceInfoController getBatteryAdvanceInfoController(
-            Context context, Lifecycle lifecycle, InstrumentedPreferenceFragment fragment);
+            Context context,
+            Lifecycle lifecycle,
+            InstrumentedPreferenceFragment fragment,
+            BatteryAdvanceInfoController.BatteryAdvanceInfoCallback callback);
+
+    /** Launch battery advance info menu */
+    void launchBatteryAdvanceInfoMenu(Context context);
+
+    /** Checks whether the battery advance info version is eligible */
+    boolean isBatteryAdvanceInfoVersionEligible(Context context);
 
     /** Checks whether smart battery feature is supported in this device */
     boolean isSmartBatterySupported();
@@ -201,6 +205,9 @@ public interface PowerUsageFeatureProvider {
 
     /** Whether the battery usage reattribute is enabled or not. */
     boolean isBatteryUsageReattributeEnabled();
+
+    /** Whether the accumulated battery usage stats dump is enabled or not. */
+    boolean isAccumulatedBatteryUsageStatsDumpEnabled();
 
     /** Whether the battery advance info is enabled or not. */
     boolean isBatteryAdvanceInfoEnabled();

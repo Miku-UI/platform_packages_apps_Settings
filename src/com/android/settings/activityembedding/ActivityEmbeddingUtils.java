@@ -28,6 +28,7 @@ import androidx.window.embedding.ActivityEmbeddingController;
 import androidx.window.embedding.SplitController;
 
 import com.android.settings.R;
+import com.android.settings.flags.Flags;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
@@ -82,6 +83,14 @@ public class ActivityEmbeddingUtils {
     }
 
     /**
+     * Get the maximum dp width of the primary pane of the activity embedding split.
+     */
+    public static int getPrimaryPaneMaxWidthDp(Context context) {
+        return context.getResources().getInteger(
+                R.integer.config_activity_embed_primary_pane_max_width_dp);
+    }
+
+    /**
      * Returns {@code true} to indicate that Settings app support the Activity Embedding feature on
      * this device. Returns {@code false}, otherwise.
      */
@@ -133,5 +142,11 @@ public class ActivityEmbeddingUtils {
     public static boolean isAlreadyEmbedded(Activity activity) {
         return isEmbeddingActivityEnabled(activity) && ActivityEmbeddingController.getInstance(
                 activity).isActivityEmbedded(activity);
+    }
+
+    /** Whether to enable search in primary pane of a two-pane layout. */
+    public static boolean isSearchInPrimaryPaneEnabled(Context context) {
+        return Flags.enableSearchInPrimaryPane() && isEmbeddingActivityEnabled(context) &&
+            context.getResources().getBoolean(R.bool.config_enable_search_in_primary_pane);
     }
 }

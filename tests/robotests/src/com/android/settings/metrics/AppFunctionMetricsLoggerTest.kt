@@ -103,6 +103,56 @@ class AppFunctionMetricsLoggerTest {
     }
 
     @Test
+    fun logAppFunction_getDeviceStateItems_logsCorrectly() {
+        // Given
+        val functionType = DeviceStateAppFunctionType.GET_DEVICE_STATE_ITEMS
+        val callingPackage = "com.android.settings.test"
+        val latencyMs = 100L
+
+        // When
+        appFunctionMetricsLogger.logAppFunction(
+            functionType.toMetricsId(),
+            callingPackage,
+            latencyMs,
+            context,
+        )
+
+        // Then
+        val writtenEvents = ShadowSettingsStatsLog.getWrittenEvents()
+        assertThat(writtenEvents).hasSize(1)
+        val event = writtenEvents[0]
+        assertThat(event.atomId).isEqualTo(SettingsStatsLog.SETTINGS_APP_FUNCTION_EVENT)
+        assertThat(event.functionId).isEqualTo(SettingsEnums.APP_FUNCTION_GET_DEVICE_STATE_ITEMS)
+        assertThat(event.latencyMillis).isEqualTo(latencyMs)
+        assertThat(event.errorCode).isEqualTo(0)
+    }
+
+    @Test
+    fun logAppFunction_getDeviceStateScreens_logsCorrectly() {
+        // Given
+        val functionType = DeviceStateAppFunctionType.GET_DEVICE_STATE_SCREENS
+        val callingPackage = "com.android.settings.test"
+        val latencyMs = 100L
+
+        // When
+        appFunctionMetricsLogger.logAppFunction(
+            functionType.toMetricsId(),
+            callingPackage,
+            latencyMs,
+            context,
+        )
+
+        // Then
+        val writtenEvents = ShadowSettingsStatsLog.getWrittenEvents()
+        assertThat(writtenEvents).hasSize(1)
+        val event = writtenEvents[0]
+        assertThat(event.atomId).isEqualTo(SettingsStatsLog.SETTINGS_APP_FUNCTION_EVENT)
+        assertThat(event.functionId).isEqualTo(SettingsEnums.APP_FUNCTION_GET_DEVICE_STATE_SCREENS)
+        assertThat(event.latencyMillis).isEqualTo(latencyMs)
+        assertThat(event.errorCode).isEqualTo(0)
+    }
+
+    @Test
     fun logAppFunctionError_withFunctionType_logsCorrectly() {
         // Given
         val functionType = DeviceStateAppFunctionType.GET_STORAGE
@@ -146,6 +196,34 @@ class AppFunctionMetricsLoggerTest {
         assertThat(event.errorCode).isEqualTo(errorCode)
     }
 
+    @Test
+    fun logAppFunction_withKeys_passesKeys() {
+        appFunctionMetricsLogger.logAppFunction(
+            DeviceStateAppFunctionType.GET_DEVICE_STATE.toMetricsId(),
+            "com.android.settings.test",
+            100L,
+            context,
+            listOf("key1", "key2"),
+        )
+
+        val event = ShadowSettingsStatsLog.getWrittenEvents().single()
+        assertThat(event.rawPreferenceKey).asList().containsExactly("key1", "key2")
+    }
+
+    @Test
+    fun logAppFunctionError_withKeys_passesKeys() {
+        appFunctionMetricsLogger.logAppFunctionError(
+            "com.android.settings.test",
+            1,
+            context,
+            DeviceStateAppFunctionType.GET_DEVICE_STATE.toMetricsId(),
+            listOf("key1", "key2"),
+        )
+
+        val event = ShadowSettingsStatsLog.getWrittenEvents().single()
+        assertThat(event.rawPreferenceKey).asList().containsExactly("key1", "key2")
+    }
+
     @org.robolectric.annotation.Implements(SettingsStatsLog::class)
     class ShadowSettingsStatsLog {
 
@@ -160,9 +238,19 @@ class AppFunctionMetricsLoggerTest {
                 callingPackageUid: Int,
                 latencyMillis: Long,
                 errorCode: Int,
+                preferenceKey: IntArray,
+                rawPreferenceKey: Array<String>,
             ) {
                 writtenEvents.add(
-                    LoggedEvent(atomId, functionId, callingPackageUid, latencyMillis, errorCode)
+                    LoggedEvent(
+                        atomId,
+                        functionId,
+                        callingPackageUid,
+                        latencyMillis,
+                        errorCode,
+                        preferenceKey,
+                        rawPreferenceKey,
+                    )
                 )
             }
 
@@ -182,5 +270,7 @@ class AppFunctionMetricsLoggerTest {
         val callingPackageUid: Int,
         val latencyMillis: Long,
         val errorCode: Int,
+        val preferenceKey: IntArray,
+        val rawPreferenceKey: Array<String>,
     )
 }

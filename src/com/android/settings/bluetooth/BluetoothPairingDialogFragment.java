@@ -37,12 +37,13 @@ import android.widget.TextView;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AlertDialog;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.android.settings.R;
 import com.android.settings.core.instrumentation.InstrumentedDialogFragment;
 import com.android.settings.flags.Flags;
-
-import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 /**
  * A dialogFragment used by {@link BluetoothPairingDialog} to create an appropriately styled dialog
@@ -93,7 +94,10 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
          * orientation change. */
         boolean shouldCancelPairing =
                 !mPositiveClicked && !getActivity().isChangingConfigurations();
-        if (mPairingController.getDialogType() != BluetoothPairingController.DISPLAY_PASSKEY_DIALOG
+        int dialogType = mPairingController.getDialogType();
+
+        if (dialogType != BluetoothPairingController.DISPLAY_PASSKEY_DIALOG
+                && dialogType != BluetoothPairingController.DISPLAY_PIN_DIALOG
                 && shouldCancelPairing) {
             mPairingController.onCancel();
         }
@@ -124,19 +128,6 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
     protected void onDeclineButtonClicked() {
         mPairingController.onDialogNegativeClick(this);
         mPairingDialogActivity.dismiss();
-    }
-
-    protected void onPassKeyOrPinDialogAcceptButtonClicked(View view) {
-        CircularProgressIndicator progressBar =
-                view.findViewById(R.id.positive_button_progress_bar);
-        progressBar.setVisibility(View.VISIBLE);
-        TextView positiveText = view.findViewById(R.id.positive_button_text);
-        positiveText.setVisibility(View.GONE);
-        TextView positivePairingText = view.findViewById(R.id.positive_button_pairing_text);
-        positivePairingText.setVisibility(View.VISIBLE);
-
-        // Tell the controller the dialog has been created.
-        mPairingController.notifyDialogDisplayed();
     }
 
     @Override
@@ -207,7 +198,10 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
                 dialog = createConsentDialog();
                 break;
             case BluetoothPairingController.DISPLAY_PASSKEY_DIALOG:
-                dialog = createDisplayPasskeyOrPinDialog();
+                dialog = createDisplayPasskeyDialog();
+                break;
+            case BluetoothPairingController.DISPLAY_PIN_DIALOG:
+                dialog = createDisplayPinDialog();
                 break;
             default:
                 dialog = null;
@@ -344,19 +338,33 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
     }
 
     /**
-     * Creates a dialog that informs users of a pairing request and shows them the passkey/pin
+     * Creates a dialog that informs users of a pairing request and shows them the passkey
      * of the device.
      */
-    private AlertDialog createDisplayPasskeyOrPinDialog() {
+    private AlertDialog createDisplayPasskeyDialog() {
         mBuilder.setTitle(getString(R.string.bluetooth_pairing_request,
                 mPairingController.getDeviceName()));
         mBuilder.setView(createView());
         AlertDialog dialog = mBuilder.create();
 
-        if (!Flags.addProgressBarToThePositiveButtonInPasskeyOrPingDialog()) {
-            // Tell the controller the dialog has been created.
-            mPairingController.notifyDialogDisplayed();
-        }
+        // Tell the controller the dialog has been created.
+        mPairingController.onPasskeyDisplayPairingAccepted();
+
+        return dialog;
+    }
+
+    /**
+     * Creates a dialog that informs users of a pairing request and shows them the pin of the
+     * device.
+     */
+    private AlertDialog createDisplayPinDialog() {
+        mBuilder.setTitle(
+                getString(R.string.bluetooth_pairing_request, mPairingController.getDeviceName()));
+        mBuilder.setView(createView());
+        AlertDialog dialog = mBuilder.create();
+
+        // Tell the controller the dialog has been created.
+        mPairingController.onPinDialogDisplayed();
 
         return dialog;
     }
@@ -411,17 +419,7 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
         negativeButton.setVisibility(View.VISIBLE);
         negativeButton.setOnClickListener(v -> onDeclineButtonClicked());
         if (mPairingController.getDialogType() == BluetoothPairingController.CONFIRMATION_DIALOG) {
-            ConstraintLayout positiveContainer = view.findViewById(R.id.positive_button_container);
-            positiveContainer.setVisibility(View.VISIBLE);
-            positiveContainer.setOnClickListener(v -> onAcceptButtonClicked());
-        } else if (mPairingController.getDialogType()
-                == BluetoothPairingController.DISPLAY_PASSKEY_DIALOG
-                && Flags.addProgressBarToThePositiveButtonInPasskeyOrPingDialog()) {
-            ConstraintLayout positiveContainer = view.findViewById(R.id.positive_button_container);
-            positiveContainer.setVisibility(View.VISIBLE);
-            positiveContainer.setOnClickListener(
-                    v -> onPassKeyOrPinDialogAcceptButtonClicked(view)
-            );
+            setupPositiveButton(view, v -> onAcceptButtonClicked());
         }
 
         return view;
@@ -441,5 +439,40 @@ public class BluetoothPairingDialogFragment extends InstrumentedDialogFragment i
             expressiveSwitch.setVisibility(View.GONE);
             return legacySwitch;
         }
+    }
+
+    /**
+     * Configures the positive container to act as a Button and ensures TalkBack announces "Text.
+     * Button" by using a dynamic content description.
+     */
+    private void setupPositiveButton(View rootView, View.OnClickListener listener) {
+        ConstraintLayout positiveContainer = rootView.findViewById(R.id.positive_button_container);
+        positiveContainer.setVisibility(View.VISIBLE);
+        positiveContainer.setOnClickListener(listener);
+
+        TextView positiveText = rootView.findViewById(R.id.positive_button_text);
+        TextView positivePairingText = rootView.findViewById(R.id.positive_button_pairing_text);
+
+        // Hide child TextViews from accessibility so they don't cause double-reading.
+        positiveText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        positivePairingText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+        // Set the initial content description based on which text is visible.
+        if (positivePairingText.getVisibility() == View.VISIBLE) {
+            positiveContainer.setContentDescription(positivePairingText.getText());
+        } else {
+            positiveContainer.setContentDescription(positiveText.getText());
+        }
+
+        ViewCompat.setAccessibilityDelegate(
+                positiveContainer,
+                new AccessibilityDelegateCompat() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(
+                            View host, AccessibilityNodeInfoCompat info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setClassName(Button.class.getName());
+                    }
+                });
     }
 }

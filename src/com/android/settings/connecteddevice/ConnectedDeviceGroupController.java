@@ -42,11 +42,11 @@ import com.android.settings.connecteddevice.usb.ConnectedUsbDeviceUpdater;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settings.dashboard.DashboardFragment;
-import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settings.flags.FeatureFlags;
 import com.android.settings.flags.FeatureFlagsImpl;
 import com.android.settings.overlay.DockUpdaterFeatureProvider;
 import com.android.settings.overlay.FeatureFactory;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settingslib.bluetooth.BluetoothCallback;
 import com.android.settingslib.bluetooth.BluetoothDeviceFilter;
 import com.android.settingslib.bluetooth.BluetoothUtils;
@@ -98,6 +98,9 @@ public class ConnectedDeviceGroupController extends BasePreferenceController
 
     @Override
     public void onStart() {
+      if(mLocalBluetoothManager != null) {
+        mLocalBluetoothManager.getEventManager().registerCallback(this);
+      }
         if (mExternalDisplayUpdater != null) {
             mExternalDisplayUpdater.registerCallback();
             mExternalDisplayUpdater.refreshPreference();
@@ -138,6 +141,10 @@ public class ConnectedDeviceGroupController extends BasePreferenceController
 
     @Override
     public void onStop() {
+        if (mLocalBluetoothManager != null) {
+            mLocalBluetoothManager.getEventManager().unregisterCallback(this);
+        }
+
         if (mExternalDisplayUpdater != null) {
             mExternalDisplayUpdater.unregisterCallback();
         }
@@ -290,7 +297,9 @@ public class ConnectedDeviceGroupController extends BasePreferenceController
 
     private boolean hasUsbFeature() {
         return mPackageManager.hasSystemFeature(PackageManager.FEATURE_USB_ACCESSORY)
-                || mPackageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST);
+                || mPackageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)
+                || (android.hardware.usb.flags.Flags.enableFeatureUsbDevice()
+                        && mPackageManager.hasSystemFeature(PackageManager.FEATURE_USB_DEVICE));
     }
 
     private boolean hasUsiStylusFeature() {

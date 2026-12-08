@@ -16,54 +16,73 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:settings="http://schemas.android.com/apk/res-auto"
-    android:title="@string/automatic_sim_lock_protection">
+    android:title="@string/sim_protection_settings_title">
 
-    <PreferenceCategory
-        android:title="@string/first_sim_card_slot_title"
-        android:key="category_first_sim_card_slot">
+    <com.android.settingslib.widget.TopIntroPreference
+        android:title="@string/sim_protection_page_header" />
 
-        <com.android.settingslib.widget.IntroPreference
-            android:key="first_active_slot_intro"
-            android:selectable="false" />
+    <com.android.settingslib.widget.BannerMessagePreference
+        android:key="sim_protection_screen_lock_missing_banner"
+        android:title="@string/sim_protection_screen_lock_missing_title"
+        android:summary="@string/sim_protection_screen_lock_missing_summary"
+        settings:attentionLevel="medium"
+        settings:controller="com.android.settings.security.simprotection.ScreenLockMissingBannerPreferenceController" />
 
+    <!-- First SIM Slot (slot_index = 0) -->
+    <PreferenceCategory android:key="category_sim_card_slot_0">
         <SwitchPreferenceCompat
             android:key="sim_pin_manual_management_only_toggle_0"
             android:title="@string/sim_auto_pin_management_toggle"
-            settings:controller="com.android.settings.security.SimPinProtectionToggleController"/>
+            settings:controller="com.android.settings.security.simprotection.SimPinProtectionToggleController"/>
 
         <com.android.settingslib.PrimarySwitchPreference
-            android:fragment="com.android.settings.security.ControlAutoSimPinManagementFragment"
+            android:fragment="com.android.settings.security.simprotection.ControlAutoSimPinManagementFragment"
             android:key="sim_pin_auto_management_toggle_0"
             android:title="@string/sim_auto_pin_management_toggle"
-            settings:controller="com.android.settings.security.SimPinProtectionToggleController" />
+            settings:controller="com.android.settings.security.simprotection.SimPinProtectionToggleController">
+            <extra android:name="slot_index" android:value="0"/>
+        </com.android.settingslib.PrimarySwitchPreference>
 
         <Preference
             android:key="change_manually_managed_sim_pin_primary_screen_0"
             android:title="@string/sim_pin_change"
-            settings:controller="com.android.settings.security.ChangeSimPinPreferenceController"/>
+            settings:controller="com.android.settings.security.simprotection.ChangeSimPinPreferenceController"/>
+
+        <Preference
+            android:key="esim_conversion_0"
+            android:title="@string/convert_to_esim_title"
+            android:summary="@string/convert_to_esim_summary"
+            settings:controller="com.android.settings.network.telephony.ConvertToEsimPreferenceController"/>
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:key="category_second_sim_card_slot"
-        android:title="@string/second_sim_card_slot_title">
-
-        <com.android.settingslib.widget.IntroPreference
-            android:key="second_active_slot_intro"
-            android:selectable="false" />
-
+    <!-- Second SIM Slot (slot_index = 1) -->
+    <PreferenceCategory android:key="category_sim_card_slot_1">
         <SwitchPreferenceCompat
             android:key="sim_pin_manual_management_only_toggle_1"
             android:title="@string/sim_auto_pin_management_toggle"
-            settings:controller="com.android.settings.security.SimPinProtectionToggleController"/>
+            settings:controller="com.android.settings.security.simprotection.SimPinProtectionToggleController"/>
+
+        <com.android.settingslib.PrimarySwitchPreference
+            android:fragment="com.android.settings.security.simprotection.ControlAutoSimPinManagementFragment"
+            android:key="sim_pin_auto_management_toggle_1"
+            android:title="@string/sim_auto_pin_management_toggle"
+            settings:controller="com.android.settings.security.simprotection.SimPinProtectionToggleController">
+            <extra android:name="slot_index" android:value="1"/>
+        </com.android.settingslib.PrimarySwitchPreference>
 
         <Preference
             android:key="change_manually_managed_sim_pin_primary_screen_1"
             android:title="@string/sim_pin_change"
-            settings:controller="com.android.settings.security.ChangeSimPinPreferenceController"/>
+            settings:controller="com.android.settings.security.simprotection.ChangeSimPinPreferenceController"/>
+
+        <Preference
+            android:key="esim_conversion_1"
+            android:title="@string/convert_to_esim_title"
+            android:summary="@string/convert_to_esim_summary"
+            settings:controller="com.android.settings.network.telephony.ConvertToEsimPreferenceController"/>
     </PreferenceCategory>
 
-    <Preference
-        android:key="esim_conversion_toggle"
-        android:title="@string/convert_to_esim_title"
-        settings:controller="com.android.settings.network.telephony.ConvertToEsimPreferenceController"/>
+    <com.android.settingslib.widget.FooterPreference
+        android:title="@string/sim_protection_page_footer" />
+
 </PreferenceScreen>

@@ -15,12 +15,10 @@
  */
 package com.android.settings.supervision
 
-import android.app.Activity
 import android.app.Application
 import android.app.role.OnRoleHoldersChangedListener
 import android.app.role.RoleManager
 import android.app.supervision.SupervisionManager
-import android.app.supervision.flags.Flags
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -38,15 +36,18 @@ import android.platform.test.flag.junit.SetFlagsRule
 import android.provider.Settings
 import android.text.SpannableString
 import android.text.style.TtsSpan
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
+import androidx.preference.PreferenceViewHolder
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.settings.R
 import com.android.settings.flags.Flags.FLAG_HIDE_SUPERVISION_SETTING_IN_DEMO_MODE
-import com.android.settings.supervision.SupervisionMainSwitchPreference.Companion.REQUEST_CODE_CONFIRM_SUPERVISION_CREDENTIALS
 import com.android.settings.supervision.credentialmanagement.SupervisionPinManagementScreen
 import com.android.settings.supervision.ipc.PreferenceData
 import com.android.settings.supervision.ipc.SupervisionMessengerClient
@@ -57,11 +58,11 @@ import com.android.settingslib.ipc.MessengerServiceRule
 import com.android.settingslib.ipc.PermissionChecker
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.preference.launchFragmentScenario
-import com.android.settingslib.widget.MainSwitchPreference
 import com.google.common.truth.Truth.assertThat
 import java.util.concurrent.Executor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -77,7 +78,6 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -98,6 +98,7 @@ class FakeSupervisionDashboardScreenMessengerService :
 class SupervisionDashboardScreenTest {
     private val preferenceScreenCreator = SupervisionDashboardScreen()
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val testScope = TestScope(testDispatcher)
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -126,6 +127,7 @@ class SupervisionDashboardScreenTest {
             on { getSystemService(SupervisionManager::class.java) } doReturn mockSupervisionManager
             on { getSystemService(RoleManager::class.java) } doReturn mockRoleManager
             on { getResources() } doReturn mockResources
+            on { lifecycleScope } doReturn testScope
         }
 
         ShadowRoleManager.addRoleHolder(
@@ -140,72 +142,23 @@ class SupervisionDashboardScreenTest {
         SupervisionDashboardFragment.ioDispatcher = Dispatchers.IO
     }
 
+    /**
+     * Advances coroutines and the main looper to ensure all tasks in onResume or messenger service
+     * are completed.
+     */
+    private fun TestScope.advanceAsyncTasks() {
+        advanceUntilIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun key() = runTest {
         assertThat(preferenceScreenCreator.key).isEqualTo(SupervisionDashboardScreen.KEY)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SCREEN)
-    fun flagEnabled() = runTest {
-        assertThat(preferenceScreenCreator.isFlagEnabled(context)).isTrue()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SCREEN)
-    fun flagDisabled() = runTest {
-        assertThat(preferenceScreenCreator.isFlagEnabled(context)).isFalse()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun toggleMainSwitch_pinVerificationSucceeded_enablesChildPreferences() = runTest {
-        preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val mainSwitchPreference =
-                fragment.findPreference<MainSwitchPreference>(SupervisionMainSwitchPreference.KEY)!!
-            val childPreference =
-                fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
-
-            assertThat(childPreference.isEnabled).isFalse()
-
-            mainSwitchPreference.performClick()
-            // Pretend the PIN verification succeeded.
-            fragment.onActivityResult(
-                REQUEST_CODE_CONFIRM_SUPERVISION_CREDENTIALS,
-                Activity.RESULT_OK,
-                null,
-            )
-
-            assertThat(childPreference.isEnabled).isTrue()
-        }
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun toggleMainSwitch_pinVerificationFailed_childPreferencesRemainDisabled() = runTest {
-        preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val mainSwitchPreference =
-                fragment.findPreference<MainSwitchPreference>(SupervisionMainSwitchPreference.KEY)!!
-            val childPreference =
-                fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
-
-            assertThat(childPreference.isEnabled).isFalse()
-
-            mainSwitchPreference.performClick()
-            // Pretend the PIN verification failed.
-            fragment.onActivityResult(
-                REQUEST_CODE_CONFIRM_SUPERVISION_CREDENTIALS,
-                Activity.RESULT_CANCELED,
-                null,
-            )
-
-            assertThat(childPreference.isEnabled).isFalse()
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_updatesDependentPreferenceSummary() = runTest {
+        var webContentFilterPreference: Preference? = null
         val initialSummary = "Initial Summary"
         fakePreferenceDataApi.preferenceData =
             mapOf(
@@ -213,23 +166,18 @@ class SupervisionDashboardScreenTest {
             )
 
         preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val webContentFilterPreference =
+            webContentFilterPreference =
                 fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
-
-            // Idle to ensure all tasks in onResume are completed.
-            advanceUntilIdle()
-            shadowOf(Looper.getMainLooper()).idle()
-            // Add another idle() to ensure all asynchronous tasks triggered by onResume
-            // and the first idle() are completed.
-            shadowOf(Looper.getMainLooper()).idle()
-
-            assertThat(webContentFilterPreference.summary).isEqualTo(initialSummary)
         }
+
+        advanceAsyncTasks()
+
+        assertThat(webContentFilterPreference?.summary).isEqualTo(initialSummary)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_updatesDependentPreferenceSummary_withContentDescription() = runTest {
+        var webContentFilterPreference: Preference? = null
         val initialSummary = "Initial Summary"
         val initialSummaryContentDescription = "Initial Content Description"
         fakePreferenceDataApi.preferenceData =
@@ -242,28 +190,23 @@ class SupervisionDashboardScreenTest {
             )
 
         preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val webContentFilterPreference =
+            webContentFilterPreference =
                 fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
-
-            // Idle to ensure all tasks in onResume are completed.
-            advanceUntilIdle()
-            shadowOf(Looper.getMainLooper()).idle()
-            // Add another idle() to ensure all asynchronous tasks triggered by onResume
-            // and the first idle() are completed.
-            shadowOf(Looper.getMainLooper()).idle()
-
-            val summary = webContentFilterPreference.summary as SpannableString
-            assertThat(summary.toString()).isEqualTo(initialSummary)
-            val ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
-            assertThat(ttsSpans.size).isEqualTo(1)
-            assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
-                .isEqualTo(initialSummaryContentDescription)
         }
+
+        advanceAsyncTasks()
+
+        val summary = webContentFilterPreference?.summary as SpannableString
+        assertThat(summary.toString()).isEqualTo(initialSummary)
+        val ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
+        assertThat(ttsSpans.size).isEqualTo(1)
+        assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
+            .isEqualTo(initialSummaryContentDescription)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun refreshDashboardTiles_updatesDependentPreferenceSummary() = runTest {
+        var webContentFilterPreference: Preference? = null
         val initialSummary = "Initial Summary"
         fakePreferenceDataApi.preferenceData =
             mapOf(
@@ -271,36 +214,36 @@ class SupervisionDashboardScreenTest {
             )
 
         preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val dashboardFragment = fragment as SupervisionDashboardFragment
-            val webContentFilterPreference =
+            webContentFilterPreference =
                 fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
+        }
 
-            // Idle to ensure all tasks in onResume are completed.
-            advanceUntilIdle()
-            shadowOf(Looper.getMainLooper()).idle()
-            // Add another idle() to ensure all asynchronous tasks triggered by onResume
-            // and the first idle() are completed.
-            shadowOf(Looper.getMainLooper()).idle()
+        advanceAsyncTasks()
 
-            assertThat(webContentFilterPreference.summary).isEqualTo(initialSummary)
+        assertThat(webContentFilterPreference?.summary).isEqualTo(initialSummary)
+
+        preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
+            val dashboardFragment = fragment as SupervisionDashboardFragment
+            webContentFilterPreference =
+                fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
 
             // Update the preference summary.
             val updatedSummary = "Updated summary"
             webContentFilterPreference.summary = updatedSummary
-            assertThat(webContentFilterPreference.summary).isEqualTo(updatedSummary)
+            assertThat(webContentFilterPreference?.summary).isEqualTo(updatedSummary)
 
             // refreshDashboardTiles should restore the value from the data map.
             dashboardFragment.refreshDashboardTiles("test")
-
-            shadowOf(Looper.getMainLooper()).idle()
-
-            assertThat(webContentFilterPreference.summary).isEqualTo(initialSummary)
         }
+
+        advanceAsyncTasks()
+
+        assertThat(webContentFilterPreference?.summary).isEqualTo(initialSummary)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun refreshDashboardTiles_updatesDependentPreferenceSummary_withContentDescription() = runTest {
+        var webContentFilterPreference: Preference? = null
         val initialSummary = "Initial Summary"
         val initialSummaryContentDescription = "Initial Content Description"
         fakePreferenceDataApi.preferenceData =
@@ -313,45 +256,44 @@ class SupervisionDashboardScreenTest {
             )
 
         preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
-            val dashboardFragment = fragment as SupervisionDashboardFragment
-            val webContentFilterPreference =
+            webContentFilterPreference =
                 fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
+        }
 
-            // Idle to ensure all tasks in onResume are completed.
-            advanceUntilIdle()
-            shadowOf(Looper.getMainLooper()).idle()
-            // Add another idle() to ensure all asynchronous tasks triggered by onResume
-            // and the first idle() are completed.
-            shadowOf(Looper.getMainLooper()).idle()
+        advanceAsyncTasks()
 
-            var summary = webContentFilterPreference.summary as SpannableString
-            assertThat(summary.toString()).isEqualTo(initialSummary)
-            var ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
-            assertThat(ttsSpans.size).isEqualTo(1)
-            assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
-                .isEqualTo(initialSummaryContentDescription)
+        var summary = webContentFilterPreference?.summary as SpannableString
+        assertThat(summary.toString()).isEqualTo(initialSummary)
+        var ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
+        assertThat(ttsSpans.size).isEqualTo(1)
+        assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
+            .isEqualTo(initialSummaryContentDescription)
+
+        preferenceScreenCreator.launchFragmentScenario().onFragment { fragment ->
+            val dashboardFragment = fragment as SupervisionDashboardFragment
+            webContentFilterPreference =
+                fragment.findPreference<Preference>(SupervisionWebContentFiltersScreen.KEY)!!
 
             // Update the preference summary.
             val updatedSummary = "Updated summary"
-            webContentFilterPreference.summary = updatedSummary
-            assertThat(webContentFilterPreference.summary).isEqualTo(updatedSummary)
+            webContentFilterPreference?.summary = updatedSummary
+            assertThat(webContentFilterPreference?.summary).isEqualTo(updatedSummary)
 
             // refreshDashboardTiles should restore the value from the data map.
             dashboardFragment.refreshDashboardTiles("test")
-
-            shadowOf(Looper.getMainLooper()).idle()
-
-            summary = webContentFilterPreference.summary as SpannableString
-            assertThat(summary.toString()).isEqualTo(initialSummary)
-            ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
-            assertThat(ttsSpans.size).isEqualTo(1)
-            assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
-                .isEqualTo(initialSummaryContentDescription)
         }
+
+        advanceAsyncTasks()
+
+        summary = webContentFilterPreference?.summary as SpannableString
+        assertThat(summary.toString()).isEqualTo(initialSummary)
+        ttsSpans = summary.getSpans(0, summary.length, TtsSpan::class.java)
+        assertThat(ttsSpans.size).isEqualTo(1)
+        assertThat(ttsSpans[0].args.getString(TtsSpan.ARG_TEXT))
+            .isEqualTo(initialSummaryContentDescription)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun clickDashboardPreference_withSupervisionDisabled_launchesSetupSupervisionActivity() =
         runTest {
             shadowOf(context as Application)
@@ -376,7 +318,6 @@ class SupervisionDashboardScreenTest {
         }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun clickDashboardPreference_supervisionEnabled_noPinSet_launchesSetupSupervisionActivity() =
         runTest {
             val supervisionManager = context.getSystemService(SupervisionManager::class.java)
@@ -405,7 +346,6 @@ class SupervisionDashboardScreenTest {
         }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun refreshDashboardTiles_withSupervisionEnabled_restoresOriginalListener() = runTest {
         shadowOf(context as Application)
             .setSystemService(Context.SUPERVISION_SERVICE, mockSupervisionManager)
@@ -483,26 +423,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onCreate_registersListener() = runTest {
-        preferenceScreenCreator.onCreate(mockLifeCycleContext)
-        verify(mockSupervisionManager).registerSupervisionListener(any())
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onDestroy_unregistersListener() = runTest {
-        val listenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
-
-        preferenceScreenCreator.onCreate(mockLifeCycleContext)
-        verify(mockSupervisionManager).registerSupervisionListener(listenerCaptor.capture())
-
-        preferenceScreenCreator.onDestroy(mockLifeCycleContext)
-        verify(mockSupervisionManager).unregisterSupervisionListener(listenerCaptor.firstValue)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_addsOnRoleHoldersChangedListener() = runTest {
         preferenceScreenCreator.onCreate(mockLifeCycleContext)
         preferenceScreenCreator.onResume(mockLifeCycleContext)
@@ -515,7 +435,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onStart_registerSupervisionListener() = runTest {
         preferenceScreenCreator.onCreate(mockLifeCycleContext)
         preferenceScreenCreator.onStart(mockLifeCycleContext)
@@ -523,7 +442,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onPause_removeOnRoleHoldersChangedListener() = runTest {
         val roleListenerCaptor = argumentCaptor<OnRoleHoldersChangedListener>()
 
@@ -542,7 +460,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onStop_unregisterSupervisionListener() = runTest {
         val supervisionListenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
 
@@ -557,37 +474,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun listener_withoutUiUpdates_onSupervisionDisabled_refreshesPreferences() = runTest {
-        val listenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
-
-        preferenceScreenCreator.onCreate(mockLifeCycleContext)
-        verify(mockSupervisionManager).registerSupervisionListener(listenerCaptor.capture())
-
-        listenerCaptor.firstValue.onSupervisionDisabled(0 /* userId */)
-
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionDashboardScreen.KEY)
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionMainSwitchPreference.KEY)
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionPinManagementScreen.KEY)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun listener_withoutUiUpdates_onSupervisionEnabled_refreshesPreferences() = runTest {
-        val listenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
-
-        preferenceScreenCreator.onCreate(mockLifeCycleContext)
-        verify(mockSupervisionManager).registerSupervisionListener(listenerCaptor.capture())
-
-        listenerCaptor.firstValue.onSupervisionEnabled(0 /* userId */)
-
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionDashboardScreen.KEY)
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionMainSwitchPreference.KEY)
-        verify(mockLifeCycleContext).notifyPreferenceChange(SupervisionPinManagementScreen.KEY)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun listener_onSupervisionDisabled_refreshesPreferences() = runTest {
         val listenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
 
@@ -603,7 +489,6 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun listener_onSupervisionEnabled_refreshesPreferences() = runTest {
         val listenerCaptor = argumentCaptor<SupervisionManager.SupervisionListener>()
 
@@ -619,13 +504,13 @@ class SupervisionDashboardScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_supervisionSettingsUiUpdatesEnabled_nonEmptySupervisionAppsList_supervisionAppsGroupVisible() =
         runTest {
             val testPackageName = "com.android.settings.test"
             val testLabel = "testLabel"
             val testActivity = "com.android.settings.test.TestActivity"
             val testIcon = ColorDrawable(Color.RED)
+            val testActionLabel = "testActionLabel"
 
             mockRoleManager.stub { on { getRoleHolders(any()) } doReturn listOf(testPackageName) }
 
@@ -653,6 +538,10 @@ class SupervisionDashboardScreenTest {
                     )
                 } doReturn supervisionAppsGroup
             }
+            mockResources.stub {
+                on { getString(R.string.supervision_click_action_content_description) } doReturn
+                    testActionLabel
+            }
 
             preferenceScreenCreator.onCreate(mockLifeCycleContext)
             preferenceScreenCreator.onResume(mockLifeCycleContext)
@@ -664,10 +553,23 @@ class SupervisionDashboardScreenTest {
                 .isEqualTo(Settings.MANAGE_SUPERVISION_APP_SETTINGS)
             assertThat(preference.widgetLayoutResource)
                 .isEqualTo(R.layout.preference_external_action_icon)
+
+            val holder = PreferenceViewHolder.createInstanceForTests(View(context))
+            preference.onBindViewHolder(holder)
+            val info = AccessibilityNodeInfoCompat.obtain()
+            try {
+                ViewCompat.onInitializeAccessibilityNodeInfo(holder.itemView, info)
+                val clickAction =
+                    info.actionList.firstOrNull {
+                        it.id == AccessibilityNodeInfoCompat.ACTION_CLICK
+                    }
+                assertThat(clickAction?.label).isEqualTo(testActionLabel)
+            } finally {
+                info.recycle()
+            }
         }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_supervisionSettingsUiUpdatesDisabled_emptySupervisionAppsList_supervisionAppsGroupIsNotVisible() =
         runTest {
             mockRoleManager.stub { on { getRoleHolders(any()) } doReturn emptyList() }
@@ -688,19 +590,6 @@ class SupervisionDashboardScreenTest {
         }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onResume_supervisionSettingsUiUpdatesDisabled_doNotAttemptToLoadSupervisionAppsList() =
-        runTest {
-            preferenceScreenCreator.onResume(mockLifeCycleContext)
-
-            verify(mockLifeCycleContext, never())
-                .findPreference<PreferenceGroup>(
-                    SupervisionDashboardScreen.ACTIVE_SUPERVISION_APPS_GROUP
-                )
-        }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_supervisionSettingsUiUpdatesEnabled_refreshPinManagementPreference() = runTest {
         preferenceScreenCreator.onCreate(mockLifeCycleContext)
         preferenceScreenCreator.onResume(mockLifeCycleContext)

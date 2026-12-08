@@ -97,7 +97,9 @@ class UserDetailsSettingsScreenApiTest {
         shadowUserManager.setSupportsMultipleUsers(false)
 
         val failure = assertFailsWith<HardwareUnsupportedException> { tester.getLaunchIntent() }
-        assertThat(failure.reason).isEqualTo("This device does not support multiuser feature.")
+        assertThat(failure)
+            .hasMessageThat()
+            .isEqualTo("This device does not support multiuser feature.")
     }
 
     @Test
@@ -105,7 +107,7 @@ class UserDetailsSettingsScreenApiTest {
     fun getEnableCalling_doesNotHaveManageUsersPermission_fails() {
         val application: Application = ApplicationProvider.getApplicationContext()
         shadowOf(application).denyPermissions(MANAGE_USERS, INTERACT_ACROSS_USERS)
-        assertFailsWith<MissingPermissionException> { tester.get("enable_calling") }
+        assertFailsWith<MissingPermissionException> { tester.get("prf_user_calling_enabled") }
     }
 
     @Test
@@ -120,21 +122,21 @@ class UserDetailsSettingsScreenApiTest {
             UserManager.DISALLOW_OUTGOING_CALLS,
             true,
         )
-        assertThat(tester.get<AnyBoolean>("enable_calling")).isEqualTo(false)
+        assertThat(tester.get<AnyBoolean>("prf_user_calling_enabled")).isEqualTo(false)
 
         shadowUserManager.setUserRestriction(
             userInfo.userHandle,
             UserManager.DISALLOW_OUTGOING_CALLS,
             false,
         )
-        assertThat(tester.get<AnyBoolean>("enable_calling")).isEqualTo(true)
+        assertThat(tester.get<AnyBoolean>("prf_user_calling_enabled")).isEqualTo(true)
 
         shadowUserManager.setUserRestriction(
             userInfo.userHandle,
             UserManager.DISALLOW_OUTGOING_CALLS,
             true,
         )
-        assertThat(tester.get<AnyBoolean>("enable_calling")).isEqualTo(false)
+        assertThat(tester.get<AnyBoolean>("prf_user_calling_enabled")).isEqualTo(false)
     }
 
     @Test
@@ -142,7 +144,7 @@ class UserDetailsSettingsScreenApiTest {
     fun getUserGrantAdmin_doesNotHaveManageUsersPermission_fails() {
         val application: Application = ApplicationProvider.getApplicationContext()
         shadowOf(application).denyPermissions(MANAGE_USERS, CREATE_USERS, QUERY_USERS)
-        assertFailsWith<MissingPermissionException> { tester.get("user_grant_admin") }
+        assertFailsWith<MissingPermissionException> { tester.get("prf_user_grant_admin_enabled") }
     }
 
     @Test
@@ -150,7 +152,7 @@ class UserDetailsSettingsScreenApiTest {
     fun setUserGrantAdmin_doesNotHaveManageUsersPermission_fails() {
         val application: Application = ApplicationProvider.getApplicationContext()
         shadowOf(application).denyPermissions(MANAGE_USERS)
-        assertFailsWith<MissingPermissionException> { tester.set("user_grant_admin", false) }
+        assertFailsWith<MissingPermissionException> { tester.set("prf_user_grant_admin_enabled", false) }
     }
 
     @Test
@@ -162,7 +164,7 @@ class UserDetailsSettingsScreenApiTest {
         shadowUserManager.addProfile(userInfo)
 
         userManager.revokeUserAdmin(userInfo.id)
-        assertThat(tester.get<AnyBoolean>("user_grant_admin")).isEqualTo(false)
+        assertThat(tester.get<AnyBoolean>("prf_user_grant_admin_enabled")).isEqualTo(false)
     }
 
     @Test
@@ -174,6 +176,6 @@ class UserDetailsSettingsScreenApiTest {
         shadowUserManager.addProfile(userInfo)
 
         userManager.setUserAdmin(userInfo.id)
-        assertThat(tester.get<AnyBoolean>("user_grant_admin")).isEqualTo(true)
+        assertThat(tester.get<AnyBoolean>("prf_user_grant_admin_enabled")).isEqualTo(true)
     }
 }

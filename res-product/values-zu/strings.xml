@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Imakrofoni yale divayisi"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Hambisa imisindo kunsizakuzwa yakho noma kusipikha sefoni"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Hambisa imisindo kunsizakuzwa noma kusipikha sedivayisi"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Okwenziwa mpunga ngokuphelele kusho ukuthi akusekelwe ifoni noma ama-earphone"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Okwenziwe mpunga ngokuphelele kusho ukuthi akusekelwa yidivayisi noma ama-earphone"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Ifoni ibethelwe"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Idivayisi ibethelwe"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Idivayisi ibethelwe"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Ifoni yengane yakho ingavulwa lapho ingahlosile, njengokuthi uma umuntu eyibamba ayibeke emunweni wayo."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Ithebulethi yengane yakho ingavulwa lapho ingahlosile, njengalapho umuntu eyibamba ayibeke emunweni wayo."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Idivayisi yengane yakho ingavulwa lapho ingahlosile, njengalapho umuntu eyibamba ayibeke emunweni wayo."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Idivayisi yengane yakho ingavulwa lapho ingahlosile, njengalapho umuntu eyibamba ayibeke emunweni wayo."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Idivayisi yengane yakho ingavulwa uma ingahlosile, njengokuthi uma othile ebeka umunwe wakhe kunzwa.\n\nUkuze uthole imiphumela engcono kakhulu, qinisekisa ukuthi inzwa yesigxivizo somunwe ihlanzekile futhi ayinawo udoti."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Sebenzisa isigxivizo sakho somunwe ukuze uvule ithebulethi yakho noma uqinisekise ukuthi unguwe, njengalapho ungena ngemvume kuma-app"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Sebenzisa isigxivizo sakho somunwe ukuze uvule idivayisi yakho noma uqinisekise ukuthi unguwe, njengalapho ungena ngemvume kuma-app"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Sebenzisa isigxivizo sakho somunwe ukuze uvule ifoni yakho noma uqinisekise ukuthi unguwe, njengalapho ungena ngemvume kuma-app"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Vula idivayisi yakho"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Ukhethe ukusebenzisa isigxivizo somunwe wakho njengendlela eyodwa yokuvula idivayisi yakho. Uma ukweqa lokhu manje, kuzomele ukusethe ngemva kwesikhathi. Ukusetha cishe kuthatha iminithi."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Ukhethe ukusebenzisa isigxivizo somunwe wakho njengendlela eyodwa yokuvula idivayisi yakho. Uma ukweqa lokhu manje, kuzomele ukusethe ngemva kwesikhathi. Ukusetha cishe kuthatha iminithi."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Iphethini ivikela ifoni yakho uma ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Iphethini ivikela idivayisi yakho uma ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Iphethini ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Iphethini ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Iphethini ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yobuso yakho nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Iphethini ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yakho yobuso nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Iphethini ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Iphethini idivayisi ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Iphinikhodi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Iphinikhodi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Iphinikhodi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Iphinikhodi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Iphinikhodi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yakho yobuso nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Iphinikhodi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yakho yobuso nayo izosuswa unomphela futhi ngokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Iphinikhodi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Iphinikhodi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Iphasiwedi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Iphasiwedi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Iphasiwedi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Iphasiwedi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula nemodeli yezigxivizo zeminwe ezigcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa izigxivizo zeminwe zakho ukuze ufakazele ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Iphasiwedi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yobuso yakho nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Iphasiwedi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Imodeli yobuso yakho nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Iphasiwedi ivikela ifoni yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yezigxivizo zeminwe egcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Iphasiwedi ivikela idivayisi yakho lapho ilahlekile noma intshontshiwe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Lokhu kusula imodeli yezigxivizo zeminwe egcinwe kudivayisi yakho. Imodeli yobuso yakho nayo izosulwa unomphela nangokuphephile. Ngeke uze ukwazi ukusebenzisa ubuso bakho noma izigxivizo zeminwe ukuze ufakazela ubuqiniso kuma-app."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Izici zokuvikela idivayisi ngeke zivulwe. Ngeke ukwazi ukugwema abanye ukuthi bangasebenzisi le thebhulethi uma ilahlekile, itshontshiwe noma ilele."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Izici zokuvikela idivayisi ngeke zivulwe. Ngeke ukwazi ukugwema abanye ukuthi bangasebenzisi le divayisi uma ilahlekile, itshontshiwe noma ilele."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Izici zokuvikela idivayisi ngeke zivulwe. Ngeke ukwazi ukugwema abanye ukuthi bangasebenzisi le foni uma ilahlekile, itshontshiwe noma ilele."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Yabelana ngoxhumo lwe-inthanethi lwethebhulethi nge-Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Yabelana ngendlela idivayisi exhuma ngayo ku-inthanethi nge-Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Yabelana ngendlela idivayisi exhuma ngayo ku-inthanethi nge-Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Sebenzisa ihotspot futhi usebenzise ifoni njengemodemu ukuze unikeze i-inthanethi kwamanye amadivayisi ngoxhumo lwedatha yakho. Ama-app nawo angayenza ihotspot ukuze wabelane ngekhontenti namadivayisi aseduze."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Sebenzisa i-hotspot nefoni njengemodemu ukuze uhlinzeke nge-inthanethi kwamanye amadivayisi ngokuxhumeka kwakho kwenethiwekhi yeselula. Ama-app nawo agasungula i-hotspot ukuze abelane ngekhontenti namadivayisi aseduze."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Sebenzisa i-hotspot nokusebenzisa ifoni njengemodemu ukuze unikeze i-inthanethi kumanye amadivayisi nge-Wi-Fi yakho noma ukuxhumeka kwedatha kweselula. Izinhlelo zokusebenza zingaphinda zidale i-hotspot ukuze zabelane ngokuqukethwe namadivayisi aseduze."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Sebenzisa i-hotspot nefoni njengemodemu ukuze uhlinzeke nge-inthanethi kwamanye amadivayisi ngokuxhumeka kwakho kwenethiwekhi yeselula. Ama-app nawo agasungula i-hotspot ukuze abelane ngekhontenti namadivayisi aseduze."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Mayelana nethebhulethi"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Mayelana nefoni"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Mayelana nedivayisi"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Ithebulethi yakho izovala idatha yeselula uma isifika kumkhawulo owusethayo.\n\nNjengoba ukusetshenziswa kwedatha kulinganiselwa ngethebulethi yakho, nenkampani yakho yenethiwekhi ingakhuluma ngokusetshenziswa ngokuhlukile, cabanga ukusetha umkhawulo wokonga."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Ifoni yakho izovala idatha yeselula uma isifika kumkhawulo owusethayo.\n\nNjengoba ukusetshenziswa kwedatha kulinganiselwa ngefoni yakho, nenkampani yakho yenethiwekhi ingakhuluma ngokusetshenziswa ngokuhlukile, cabanga ukusetha umkhawulo wokonga."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Idivayisi yakho izovala idatha yeselula uma isifika kumkhawulo owusethayo.\n\nNjengoba ukusetshenziswa kwedatha kukalwa ngedivayisi yakho, futhi inkampani yakho yenethiwekhi ingabala ukusetshenziswa ngendlela ehlukile, cabanga ukusetha umkhawulo wokonga."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Yabelana ngedivayisi yakho ngokungeza basebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kudivayisi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Yabelana ngethebhulethi yakho ngokungeza basebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kuthebhulethi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Yabelana ngefoni yakho ngokungeza basebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe efonini yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Yabelana ngedivayisi yakho ngokungeza basebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kudivayisi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Yabelana ngedivayisi yakho ngokungeza abasebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kudivayisi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Yabelana ngethebhulethi yakho ngokungeza abasebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kuthebhulethi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Yabelana ngefoni yakho ngokungeza abasebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe efonini yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Yabelana ngedivayisi yakho ngokungeza abasebenzisi abasha. Umsebenzisi ngamunye unesikhala sakhe kudivayisi yakho ngezikrini zangezifiso, ama-akhawunti, izinhlelo zokusebenza, izilungiselelo, nokuningi."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Umnikazi wethebhulethi kuphela ongaphatha abasebenzisi"</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Umnikazi wefoni kuphela ongaphatha abasebenzisi."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Umnikazi wedivayisi kuphela ongaphatha abasebenzisi."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Umnikazi wedivayisi kuphela ongaphatha abasebenzisi."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Uzolahlekelwa yisikhala sakho nedatha kule thebhulethi. Awukwazi ukuhlehlisa lesi senzo."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Uzolahlekelwa yisikhala sakho nedatha kule foni. Awukwazi ukuhlehlisa lesi senzo."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Uzolahlekelwa yisikhala sakho nedatha kule divayisi. Awukwazi ukuhlehlisa lesi senzo."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Ukuvula ngobuso"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Vula ngobuso"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Ukuvula Ngobuso komsebenzi"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Setha ukuvula ngobuso"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Uma Ukuvula Ngobuso kokufinyelela kuvaliwe, ezinye izinyathelo zokusetha zingase zingasebenzi kahle ngeTalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Uma ukuvula ngokufinyeleleka ngobuso kuvaliwe, ezinye izinyathelo zokusetha zingase zingasebenzi kahle ngeTalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Ayikwazi ukusetha Ukuvula Ngobuso"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Ayikwazi ukusetha ukuvula ngobuso"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Ayikwazi ukusetha Ukuvula Ngobuso okwamanje"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Ayikwazi ukusetha ukuvula ngobuso okwamanje"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Thuthukisa ukusebenza Kokuvula Ngobuso"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Thuthukisa ukuvula ngokusebenza kobuso"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Setha Ukuvula Ngobuso futhi"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Ukuhlola Ubunikazi kuvimbela ukufinyelela okungafuneki kuma-app akho. Manje iyatholakala nganoma iyiphi i-app esebenzisa Isigxivizo somunwe noma Ukuvula Ngobuso."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Ukuhlola Ubunikazi kuvimbela ukufinyelela okungafuneki kuma-app akho. Manje iyatholakala nganoma iyiphi i-app esebenzisa ukuvula ngobuso kanye Nokuvula Ngesigxivizo Somunwe."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Dlulisa ifayela"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Idatha yeselula engakhawulelwe"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Idatha yeselula engakhawulelwe ne-Wi-Fi enomkhawulo"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Ngemuva kokuvula, iya ngokuqondile eskrinini sokugcina esisetshenzisiwe. Izaziso ngeke zivele esikrinini esikhiywe. Swayiphela phansi kusukela phezulu ukuze uzibone."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Ngemuva kokuvula, iya ngokuqondile eskrinini sokugcina esisetshenzisiwe. Izaziso ngeke zivele esikrinini esikhiyiwe."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Vumela le divayisi ukuba iqalise isevisi yeMock Modem ukuze uhlole izinsimbi. Ungakuniki amandla lokhu ngesikhathi sokusetshenziswa okuvamile kwefoni"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Vumela le divayisi ukuba iqalise isevisi yeMock Modem ukuze uhlole izinsimbi. Ungakuniki amandla lokhu ngesikhathi sokusetshenziswa okuvamile kwedivayisi"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Ungathumelela noma ubani umyalezo, okuhlanganisa amasevisi ezimo eziphuthumayo, futhi usebenzise ama-app asekelwayo. Ifoni yakho izophinde ixhume kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Ungathumelela noma ubani umyalezo, okuhlanganisa amasevisi ezimo eziphuthumayo, futhi usebenzise ama-app asekelwayo. Idivayisi yakho izoxhuma kabusha kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Ungathumela noma ubani umyalezo, okuhlanganisa amasevisi ezimo eziphuthumayo, futhi usebenzise idatha yama-app. Ifoni yakho izophinde ixhume kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Ungathumela noma ubani umyalezo, okuhlanganisa amasevisi ezimo eziphuthumayo, futhi usebenzise idatha yama-app. Idivayisi yakho izoxhuma kabusha kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Ungathumela imiyalezo kunoma ubani, kuhlanganise amasevisi ezimo eziphuthumayo. Ifoni yakho izophinde ixhume kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Ungathumela imiyalezo kunoma ubani, kuhlanganise amasevisi ezimo eziphuthumayo. Idivayisi yakho izoxhuma kabusha kunethiwekhi yeselula lapho itholakala."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Ngemva kokuba ifoni yakho ixhunyiwe, ungathumela umyalezo kunoma ubani, kuhlanganise amasevisi ezimo eziphuthumayo."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Ngemva kokuba idivayisi yakho isixhunyiwe, ungathumela umyalezo kunoma ubani, okuhlanganisa amasevisi ezimo eziphuthumayo."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Ama-app asekelwayo efonini yakho"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Ama-app asekelwayo kudivayisi yakho"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Ama-app asekelwayo efonini yakho"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Ama-app asekelwayo kudivayisi yakho"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Isethingi ivaliwe ngoba idivayisi isethwe ukuthi ithule"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Isethingi ivaliwe ngoba idivayisi isethwe ukuthi ithule"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Ukuze uhlole isikhathi, izaziso, nolunye ulwazi, thepha kabili isikrini sakho."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Ukuze uhlole isikhathi, izaziso, nolunye ulwazi, thepha kabili isikrini sakho."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Ukuze uhlole isikhathi, izaziso, nolunye ulwazi, thepha isikrini sakho."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Ukuze uhlole isikhathi, izaziso, nolunye ulwazi, thepha isikrini sakho."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Ukuphina i-app kukuvumela ukuba ugcine i-app yakho yamanje ibonakala kuze kube yilapho ususa ukuphina kuyo. Lesi sakhi singasetshenziswa, ngokwesibonelo, ukuvumela umngani othenjwayo ukuba adlale umdlalo othile."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Ukuphina i-app kukuvumela ukuba ugcine i-app yakho yamanje ibonakala kuze kube yilapho ususa ukuphina kuyo. Lesi sakhi singasetshenziswa, ngokwesibonelo, ukuvumela umngani othenjwayo ukuba adlale umdlalo othile."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Ama-app okusiza angakusiza ngokusekelwe olwazini oluvela kusikrini osibukayo. Amanye ama-app asekela womabili amasevisi esiqalisi nawokuthayipha ngezwi azokunikeza usizo oluhlanganisiwe."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Ama-app okusiza angakusiza ngokusekelwe olwazini oluvela kusikrini osibukayo. Amanye ama-app asekela womabili amasevisi esiqalisi nawokuthayipha ngezwi azokunikeza usizo oluhlanganisiwe."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Xhuma amadivayisi ahambelanayo"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Xhuma amadivayisi ahambelanayo"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Isiza amanye amadivayisi, afana nemishini yezindlebe, ixhumeke ngokunciphisa ikhwalithi yomsindo"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Isiza amanye amadivayisi, afana nemishini yezindlebe, ixhumeke ngokunciphisa ikhwalithi yomsindo"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Isikhathi esisele sebhethri siyalinganiselwa futhi singashintsha ngokusekelwe ekusetshenzisweni"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Isikhathi esisele sebhethri siyalinganiselwa futhi singashintsha ngokusekelwe ekusetshenzisweni"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Isilondolozi sebhethri siyavuleka uma ibhethri lingase liphele ngaphambi kokushaja kwakho okuvamile"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Isilondolozi sebhethri siyavuleka uma ibhethri lingase liphele ngaphambi kokushaja kwakho okuvamile"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Isilondolozi Sebhethri siyavaleka lapho ibhethri lishajwa ngaphezulu kuka-<xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Isilondolozi Sebhethri siyavaleka lapho ibhethri lishajwa ngaphezulu kuka-<xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Izindlela zokuvula"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Izindlela zokuvula"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Ixhunywe kunethiwekhi ebetheliwe"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Ixhunywe kunethiwekhi ebetheliwe"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Khanysa ilambu lekhamera noma isikrini lapho uthola izaziso noma uma ama-alamu ekhala."</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Khanysa ilambu lekhamera noma isikrini lapho uthola izaziso noma uma ama-alamu ekhala."</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, ukucaca, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, ukucaca, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Uma ukhohlwa ukukhiya kwakho isikrini, umphathi wakho we-IT akakwazi ukukusetha kabusha."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Uma ukhohlwa ukukhiya kwakho isikrini, umphathi wakho we-IT akakwazi ukukusetha kabusha."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Kumelwe udwebe iphathini ukuze uvule isikrini"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Kumelwe udwebe iphathini ukuze uvule isikrini"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Uma idivayisi ivuliwe, bonisa izaziso njengesibhengezo ngaphezulu kwesikrini"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Uma idivayisi ivuliwe, bonisa izaziso njengesibhengezo ngaphezulu kwesikrini"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Donsela phansi ingxenye engaphezulu yesikrini sakho ukuze kube lula ukusifinyelela ngesandla esisodwa"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Donsela phansi ingxenye engaphezulu yesikrini sakho ukuze kube lula ukusifinyelela ngesandla esisodwa"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Imenyu yamandla:\nCindezela inkinobho yamandla kanye nenkinobho yokunyusa ivolumu ngesikhathi esifanayo"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Imenyu yamandla:\nCindezela inkinobho yamandla kanye nenkinobho yokunyusa ivolumu ngesikhathi esifanayo"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Izindlela zokuvula"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Izindlela zokuvula"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Irediyo ivaliwe"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Irediyo ivaliwe"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Yenza isikrini sakho sifiphale ukuze kube lula ukufunda"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Yenza isikrini sakho sifiphale ukuze kube lula ukufunda"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Hlola nomhlinzeki wakho wenethiwekhi ukuze uthole intengo."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Hlola nomhlinzeki wakho wenethiwekhi ukuze uthole intengo."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"bonisa ukuminyana, ukusondezwa kwesikrini, linganisa, ukulinganisa"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"bonisa ukuminyana, ukusondezwa kwesikrini, linganisa, ukulinganisa"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Awukwazi ukusebenzisa ifoni njengemodemu noma njengama-hotspot aphathekayo ngenkathi Iseva Yedatha ivuliwe"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Awukwazi ukusebenzisa ifoni njengemodemu noma njengama-hotspot aphathekayo ngenkathi Iseva Yedatha ivuliwe"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Izakhi zokuvikela idivayisi ngeke zisebenze ngaphandle kokukhiya isikrini sakho.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Lokhu kusula imodeli yesigxivizo somunwe kudivayisi yakho. Imodeli yakho yobuso nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho noma isigxivizo somunwe ukufakazela ubuqiniso kuma-app."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Izakhi zokuvikela idivayisi ngeke zisebenze ngaphandle kokukhiya isikrini sakho.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Lokhu kusula imodeli yesigxivizo somunwe kudivayisi yakho. Imodeli yakho yobuso nayo izosuswa unomphela nangokuphephile. Ngeke ukwazi ukusebenzisa ubuso bakho noma isigxivizo somunwe ukufakazela ubuqiniso kuma-app."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Izakhi zokuvikela idivayisi ngeke zisebenze ngaphandle kokukhiya isikrini sakho.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Lokhu kuphinda kusule imodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa isigxivizo sakho somunwe ekufakazeleni ubuqiniso kuma-app."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Izakhi zokuvikela idivayisi ngeke zisebenze ngaphandle kokukhiya isikrini sakho.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Lokhu kuphinda kusule imodeli yesigxivizo somunwe egcinwe kudivayisi yakho. Ngeke ukwazi ukusebenzisa isigxivizo sakho somunwe ekufakazeleni ubuqiniso kuma-app."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Ungaqamba ngokuvumelana nomuntu ngamunye le divayisi ukuze ihambisane nezidingo zakho. Lezi zakhi zokufinyeleleka zingashintshwa ngemva kwesikhathi kumaSethingi."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Ungaqamba ngokuvumelana nomuntu ngamunye le divayisi ukuze ihambisane nezidingo zakho. Lezi zakhi zokufinyeleleka zingashintshwa ngemva kwesikhathi kumaSethingi."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Ukuthayipha ngezwi nomkhiqizo"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Ukuthayipha ngezwi nomkhiqizo"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Ukuthayipha ngezwi; namasethingi omkhiqizo"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Ukuthayipha ngezwi; namasethingi omkhiqizo"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Amasethingi okuthayipha ngezwi"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Amasethingi okuthayipha ngezwi"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Ukuthayipha ngezwi"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Ukuthayipha ngezwi"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Le sevisi yokuthayipha ngezwi izokwazi ukwenza ukuqapha okuhlala kuvuliwe kwezwi nokulawula ama-application anikwe amandla okulawula izwi egameni lakho. Ivela ku-application ye-<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Nika amandla ukusetshenziswa kwale sevisi?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Le sevisi yokuthayipha ngezwi izokwazi ukwenza ukuqapha okuhlala kuvuliwe kwezwi nokulawula ama-application anikwe amandla okulawula izwi egameni lakho. Ivela ku-application ye-<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Nika amandla ukusetshenziswa kwale sevisi?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Amasevisi okuthayipha ngezwi"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Amasevisi okuthayipha ngezwi"</string>
 </resources>

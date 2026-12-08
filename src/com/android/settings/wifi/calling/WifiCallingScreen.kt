@@ -33,10 +33,11 @@ import com.android.settingslib.metadata.CatalystFlagProviderFactory
 import com.android.settingslib.metadata.KeyParametersSchema
 import com.android.settingslib.metadata.ParameterizedPreferenceScreenArgumentsFactory
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_MOBILE_DATA
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.types.SubscriptionId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -46,7 +47,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_MOBILE_DATA
 
 @ProvidePreferenceScreen(WifiCallingScreen.KEY, parameterized = true, parameterizedMigration = true)
 open class WifiCallingScreen
@@ -58,7 +58,6 @@ private constructor(
     final override val keyParameters: ValidatedKeyParameters?,
 ) : PreferenceScreenMixin, PreferenceAvailabilityProvider {
     override fun tags(context: Context) = arrayOf(APP_FUNCTION_MOBILE_DATA)
-
 
     private val subId: Int =
         if (CatalystFlagProviderFactory.catalystUseKeyParameters()) {
@@ -97,7 +96,7 @@ private constructor(
 
     override val availabilityDescription = "The subscription ID must be valid."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) = isValidSubscriptionId(subId)
 
@@ -110,12 +109,24 @@ private constructor(
     override fun getPreferenceHierarchy(context: Context, coroutineScope: CoroutineScope) =
         preferenceHierarchy(context) { +WifiCallingMainSwitchPreference(subId) }
 
+    override fun getLaunchScreenExtra(context: Context): Bundle? {
+        val bundle = super.getLaunchScreenExtra(context) ?: Bundle()
+        // WifiCallingSettingsForSub reads the subId from FRAGMENT_BUNDLE_SUBID as an int
+        bundle.putInt(WifiCallingSettingsForSub.FRAGMENT_BUNDLE_SUBID, subId)
+        return bundle
+    }
+
     companion object : ParameterizedPreferenceScreenArgumentsFactory {
         const val KEY = "wifi_calling"
 
         @JvmStatic
         override val parametersSchema = KeyParametersSchema {
-            parameter(EXTRA_SUB_ID, "The subscription ID. If it's not provided, the default system subscription will be used.", required=false, type=SubscriptionId(includeInactive = false))
+            parameter(
+                EXTRA_SUB_ID,
+                "The subscription ID. If it's not provided, the default system subscription will be used.",
+                required = false,
+                type = SubscriptionId(includeInactive = false),
+            )
         }
 
         @JvmStatic

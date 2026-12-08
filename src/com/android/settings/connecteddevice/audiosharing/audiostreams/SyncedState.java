@@ -16,6 +16,7 @@
 
 package com.android.settings.connecteddevice.audiosharing.audiostreams;
 
+import android.text.TextUtils;
 import android.bluetooth.BluetoothLeBroadcastMetadata;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -31,6 +32,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 
 import com.android.settings.R;
+import com.android.settings.flags.Flags;
 import com.android.settingslib.bluetooth.BluetoothUtils;
 import com.android.settingslib.utils.ThreadUtils;
 
@@ -57,6 +59,20 @@ class SyncedState extends AudioStreamStateHandler {
     }
 
     @Override
+    @Nullable
+    CharSequence getDynamicSummary(AudioStreamPreference preference, AudioStreamsHelper helper) {
+        var source = preference.getAudioStreamMetadata();
+        if (source != null) {
+            String programInfo = AudioStreamsHelper.getProgramInfo(source);
+            if (!TextUtils.isEmpty(programInfo)
+                    && !TextUtils.equals(programInfo, preference.getTitle())) {
+                return programInfo;
+            }
+        }
+        return null;
+    }
+
+    @Override
     AudioStreamsProgressCategoryController.AudioStreamState getStateEnum() {
         return AudioStreamsProgressCategoryController.AudioStreamState.SYNCED;
     }
@@ -69,6 +85,10 @@ class SyncedState extends AudioStreamStateHandler {
                     TAG,
                     "preferenceClicked(): attempt to join broadcast id : "
                             + p.getAudioStreamBroadcastId());
+        }
+        if (Flags.enableLeAudioSharingDiscoveryFirst() && !controller.hasLeAudioDeviceConnected()) {
+            controller.showNoLeAudioDeviceDialog();
+            return true;
         }
         var source = p.getAudioStreamMetadata();
         if (source != null) {

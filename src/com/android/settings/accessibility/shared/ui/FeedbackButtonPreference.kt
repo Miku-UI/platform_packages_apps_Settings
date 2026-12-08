@@ -22,11 +22,11 @@ import com.android.settings.R
 import com.android.settings.accessibility.FeedbackManager
 import com.android.settings.accessibility.extensions.isInSetupWizard
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 import com.android.settingslib.widget.ButtonPreference
 
@@ -53,7 +53,7 @@ open class FeedbackButtonPreference(feedbackManagerProvider: () -> FeedbackManag
 
     override val availabilityDescription = UI_ONLY_PREFERENCE
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean =
         !context.isInSetupWizard() && feedbackManager.isAvailable()
@@ -69,14 +69,7 @@ open class FeedbackButtonPreference(feedbackManagerProvider: () -> FeedbackManag
         super.onCreate(context)
         context.findPreference<ButtonPreference>(key)?.apply {
             order = Integer.MAX_VALUE
-            setOnClickListener { view ->
-                view.context.startActivityForResult(
-                    key,
-                    feedbackManager.getFeedbackIntent(),
-                    /* requestCode= */ 0,
-                    /* options= */ null,
-                )
-            }
+            setOnClickListener { view -> feedbackManager.launchFeedbackIntent(view.context, key) }
         }
     }
 

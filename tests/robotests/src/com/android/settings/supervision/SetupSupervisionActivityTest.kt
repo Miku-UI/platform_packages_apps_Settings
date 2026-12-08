@@ -26,7 +26,11 @@ import android.app.supervision.ISupervisionManager
 import android.app.supervision.SupervisionManager
 import android.app.supervision.flags.Flags
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ResolveInfo
+import android.content.pm.ServiceInfo
 import android.content.pm.UserInfo
+import android.content.res.ColorStateList
 import android.os.UserHandle
 import android.os.UserManager
 import android.os.UserManager.USER_TYPE_FULL_SYSTEM
@@ -36,6 +40,7 @@ import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import android.view.View
+import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -46,6 +51,9 @@ import com.android.settings.password.ChooseLockGeneric
 import com.android.settings.supervision.credentialmanagement.SupervisionPinRecoveryActivity
 import com.android.settings.testutils.MetricsRule
 import com.android.settings.testutils.shadow.ShadowAlertDialogCompat
+import com.android.settingslib.widget.theme.R.color as ThemeColor
+import com.google.android.material.button.MaterialButton
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.android.setupcompat.template.FooterBarMixin
 import com.google.android.setupdesign.GlifLayout
 import com.google.common.truth.Truth.assertThat
@@ -61,6 +69,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -74,6 +83,7 @@ import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowContextImpl
 import org.robolectric.shadows.ShadowKeyguardManager
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowPackageManager
 import org.robolectric.shadows.ShadowServiceManager
 
 @RunWith(AndroidJUnit4::class)
@@ -85,6 +95,7 @@ class SetupSupervisionActivityTest {
     private val mockUserManager = mock<UserManager>()
 
     private lateinit var shadowKeyguardManager: ShadowKeyguardManager
+    private lateinit var shadowPackageManager: ShadowPackageManager
     private val mockISupervisionManager = mock<ISupervisionManager>()
 
     private val testDispatcher = UnconfinedTestDispatcher()
@@ -97,6 +108,7 @@ class SetupSupervisionActivityTest {
         Dispatchers.setMain(testDispatcher)
         SetupSupervisionActivity.ioDispatcher = testDispatcher
         shadowKeyguardManager = shadowOf(context.getSystemService(KeyguardManager::class.java))
+        shadowPackageManager = shadowOf(context.packageManager)
         Shadow.extract<ShadowContextImpl>((context as Application).baseContext).apply {
             setSystemService(Context.SUPERVISION_SERVICE, mockSupervisionManager)
             setSystemService(Context.USER_SERVICE, mockUserManager)
@@ -115,6 +127,17 @@ class SetupSupervisionActivityTest {
     fun tearDown() {
         Dispatchers.resetMain()
         SetupSupervisionActivity.ioDispatcher = Dispatchers.IO
+    }
+
+    @Test
+    fun onCreate_addsHideNonSystemOverlayMixin() {
+        ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val windowFlags = activity.window.attributes.privateFlags
+                assertThat(windowFlags and SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+                    .isEqualTo(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+            }
+        }
     }
 
     @Test
@@ -155,12 +178,85 @@ class SetupSupervisionActivityTest {
 
         verify(mockUserManager)
             .createProfileForUserEvenWhenDisallowed(
-                "Supervising",
-                USER_TYPE_PROFILE_SUPERVISING,
-                /* flags= */ 0,
-                UserHandle.USER_NULL,
-                null,
+                eq("Supervising"),
+                eq(USER_TYPE_PROFILE_SUPERVISING),
+                /* flags= */ eq(0),
+                eq(UserHandle.USER_NULL),
+                anyOrNull(),
             )
+    }
+
+    @Test
+    @EnableFlags(
+        android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISING_PROFILE_PACKAGE_ALLOWLISTING
+    )
+    fun onCreate_createsProfileWithOnlyAllowlistedPackages() = runTest {
+        val imeServiceInfo = ServiceInfo().apply { packageName = "com.example.custom.ime" }
+        val imeResolveInfo = ResolveInfo().apply { serviceInfo = imeServiceInfo }
+        shadowPackageManager.addResolveInfoForIntent(
+            Intent("android.view.InputMethod"),
+            imeResolveInfo,
+        )
+        mockUserManager.stub {
+            on { users } doReturn emptyList()
+            on {
+                createProfileForUserEvenWhenDisallowed(any(), any(), any(), any(), anyOrNull())
+            } doReturn SUPERVISING_USER_INFO
+        }
+        shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
+
+        ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                clickNextOnIntroductionScreen(activity)
+
+                val captor = argumentCaptor<Array<String>>()
+                verify(mockUserManager)
+                    .createProfileForUserEvenWhenDisallowed(
+                        eq("Supervising"),
+                        eq(USER_TYPE_PROFILE_SUPERVISING),
+                        /* flags= */ eq(0),
+                        eq(UserHandle.USER_NULL),
+                        captor.capture(),
+                    )
+
+                val disallowedPackages = captor.firstValue
+                val allowlisted =
+                    activity.resources.getStringArray(
+                        R.array.supervising_profile_allowlisted_packages
+                    )
+                assertThat(disallowedPackages).asList().containsNoneIn(allowlisted)
+                assertThat(disallowedPackages).asList().doesNotContain("com.example.custom.ime")
+            }
+        }
+    }
+
+    @Test
+    @DisableFlags(
+        android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISING_PROFILE_PACKAGE_ALLOWLISTING
+    )
+    fun onCreate_flagDisabled_createsProfileWithNullDisallowedPackages() = runTest {
+        mockUserManager.stub {
+            on { users } doReturn emptyList()
+            on {
+                createProfileForUserEvenWhenDisallowed(any(), any(), any(), any(), anyOrNull())
+            } doReturn SUPERVISING_USER_INFO
+        }
+        shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
+
+        ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                clickNextOnIntroductionScreen(activity)
+
+                verify(mockUserManager)
+                    .createProfileForUserEvenWhenDisallowed(
+                        eq("Supervising"),
+                        eq(USER_TYPE_PROFILE_SUPERVISING),
+                        /* flags= */ eq(0),
+                        eq(UserHandle.USER_NULL),
+                        eq(null),
+                    )
+            }
+        }
     }
 
     @Test
@@ -181,19 +277,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onCreate_withoutUiUpdates_existingSupervisingLock_canceled() {
-        shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
-
-        ActivityScenario.launchActivityForResult(SetupSupervisionActivity::class.java).use {
-            scenario ->
-            assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
-            assertThat(scenario.result.resultCode).isEqualTo(RESULT_CANCELED)
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onCreate_existingSupervisedUserAndExistingSupervisingLock_canceled() {
         mockSupervisionManager.stub { on { isSupervisionEnabled } doReturn true }
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
@@ -206,7 +289,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onCreate_existingSupervisingLock_startsConfirmCredentialsActivity() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
 
@@ -220,7 +302,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onConfirmCredentialsResult_ok_setsResultOkAndEnablesSupervision() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
 
@@ -242,7 +323,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onConfirmCredentialsResult_ok_logsMetrics() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
 
@@ -265,7 +345,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onConfirmCredentialsResult_canceled_setsResultCanceled() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
 
@@ -287,24 +366,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onResume_withoutUiUpdates_existingSupervisingLock_finishes() {
-        shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
-
-        ActivityScenario.launchActivityForResult(SetupSupervisionActivity::class.java).use {
-            scenario ->
-            scenario.moveToState(Lifecycle.State.STARTED)
-
-            shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, true)
-            scenario.moveToState(Lifecycle.State.RESUMED)
-
-            scenario.onActivity { activity -> assertThat(activity.isFinishing).isTrue() }
-            assertThat(scenario.result.resultCode).isEqualTo(RESULT_OK)
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onResume_existingSupervisingLock_doesNotFinish() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
 
@@ -320,10 +381,7 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN,
-        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES,
-    )
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN)
     fun onSetLockResult_startsRecoveryActivity() = runTest {
         whenever(mockISupervisionManager.canLaunchPinRecovery(any())).thenReturn(false)
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
@@ -348,10 +406,7 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN,
-        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES,
-    )
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN)
     fun onSetLockResult_logsMetrics() = runTest {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
 
@@ -417,10 +472,7 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN,
-        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES,
-    )
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN)
     fun canLaunchPinRecovery_onPinRecoveryResultOk_finishesOk() = runTest {
         whenever(mockISupervisionManager.canLaunchPinRecovery(any())).thenReturn(false)
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
@@ -459,10 +511,7 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN,
-        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES,
-    )
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN)
     fun canLaunchPinRecovery_onPinRecoveryResultCancelled_finishesOkWithLog() = runTest {
         whenever(mockISupervisionManager.canLaunchPinRecovery(any())).thenReturn(false)
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
@@ -501,10 +550,7 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN,
-        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES,
-    )
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_RECOVERY_SCREEN)
     fun canNotLaunchPinRecovery_finishesWithoutStartingPinRecovery() = runTest {
         whenever(mockISupervisionManager.canLaunchPinRecovery(any())).thenReturn(true)
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
@@ -552,7 +598,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onCreate_multipleProfilesExist_showsErrorDialog() {
         mockUserManager.stub {
             on { userProfiles } doReturn
@@ -584,7 +629,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onIntroductionScreen_nextButton_enablesSupervision() = runTest {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
         mockUserManager.stub {
@@ -611,7 +655,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onIntroductionScreen_cancelButton_finishesActivity() {
         shadowKeyguardManager.setIsDeviceSecure(SUPERVISING_USER_ID, false)
         mockUserManager.stub { on { users } doReturn emptyList() }
@@ -636,7 +679,6 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onCreate_onScreenRotation_keepsPinIntroductionUi() {
         mockUserManager.stub { on { users } doReturn emptyList() }
         ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
@@ -656,15 +698,43 @@ class SetupSupervisionActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onCreate_setsContentDescriptionForIntro() {
-        ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                val layout = activity.findViewById<GlifLayout>(R.id.supervision_setup_introduction)
-                val descriptionView = layout.getDescriptionTextView()
-                assertThat(descriptionView.contentDescription)
-                    .isEqualTo(context.getString(R.string.supervision_intro_content_description))
+    @EnableFlags(Flags.FLAG_FIX_SUPERVISION_SETUP_BACK_BUTTON_STYLE)
+    fun onCreate_fixBackButtonFlagEnabled_stylesBackButton() {
+        mockUserManager.stub { on { users } doReturn emptyList() }
+        // Forces Glif expressive theming in Robolectric so the back button view is inflated.
+        val bundle =
+            android.os.Bundle().apply {
+                putBoolean(PartnerConfigHelper.IS_GLIF_EXPRESSIVE_ENABLED, true)
             }
+        PartnerConfigHelper.applyGlifExpressiveBundle = bundle
+        try {
+            ActivityScenario.launch(SetupSupervisionActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    val button =
+                        activity.findViewById<MaterialButton>(
+                            com.google.android.setupdesign.R.id.sud_floating_back_button
+                        )
+                    assertThat(button).isNotNull()
+                    assertThat(button.backgroundTintList)
+                        .isEqualTo(
+                            ColorStateList.valueOf(
+                                activity.getColor(
+                                    ThemeColor.settingslib_materialColorSurfaceContainerHighest
+                                )
+                            )
+                        )
+                    assertThat(button.iconTint)
+                        .isEqualTo(
+                            ColorStateList.valueOf(
+                                activity.getColor(
+                                    ThemeColor.settingslib_materialColorOnSurfaceVariant
+                                )
+                            )
+                        )
+                }
+            }
+        } finally {
+            PartnerConfigHelper.applyGlifExpressiveBundle = null
         }
     }
 

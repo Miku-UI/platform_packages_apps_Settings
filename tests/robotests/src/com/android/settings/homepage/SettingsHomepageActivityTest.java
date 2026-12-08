@@ -37,6 +37,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -330,6 +331,45 @@ public class SettingsHomepageActivityTest {
         verify(activity).initSplitPairRules();
     }
 
+    /**
+     * The Settings homepage is never launched during Setup Wizard (SUW). However, a warm Settings
+     * process spawned during SUW skips split-rule initialization; if that process is reused for the
+     * first normal launch (no CLEAR_TOP) after setup completes, the homepage would come up
+     * single-pane, so the split rules must be registered on a normal launch as well. Gated on the
+     * desktop-first search-in-primary-pane feature.
+     */
+    @Test
+    @Config(shadows = ShadowActivityEmbeddingUtils.class)
+    public void onCreate_searchInPrimaryPaneEnabled_noClearTop_shouldInitRules() {
+        ShadowActivityEmbeddingUtils.setIsEmbeddingActivityEnabled(true);
+        ShadowActivityEmbeddingUtils.setIsSearchInPrimaryPaneEnabled(true);
+        SettingsHomepageActivity activity =
+                spy(Robolectric.buildActivity(SettingsHomepageActivity.class,
+                        new Intent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).get());
+
+        activity.onCreate(/* savedInstanceState= */ null);
+
+        verify(activity).initSplitPairRules();
+    }
+
+    /**
+     * Ensures split rules are not initialized on a normal launch if the feature flag is
+     * disabled.
+     */
+    @Test
+    @Config(shadows = ShadowActivityEmbeddingUtils.class)
+    public void onCreate_searchInPrimaryPaneDisabled_noClearTop_shouldNotInitRules() {
+        ShadowActivityEmbeddingUtils.setIsEmbeddingActivityEnabled(true);
+        ShadowActivityEmbeddingUtils.setIsSearchInPrimaryPaneEnabled(false);
+        SettingsHomepageActivity activity =
+                spy(Robolectric.buildActivity(SettingsHomepageActivity.class,
+                        new Intent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).get());
+
+        activity.onCreate(/* savedInstanceState= */ null);
+
+        verify(activity, never()).initSplitPairRules();
+    }
+
     @Test
     public void onCreate_homepageContainerIsNotFocusable() {
         final SettingsHomepageActivity activity = Robolectric.buildActivity(
@@ -427,6 +467,43 @@ public class SettingsHomepageActivityTest {
                 .checkPermission(eq(permission), anyInt(), eq(1000));
 
         assertTrue(activity.isCallingAppPermitted(permission, 1000));
+    }
+
+    @Test
+    public void launchDeepLinkIntentToRight_externalTargetWithoutPrivilege_finish() {
+        Intent targetIntent = new Intent();
+        targetIntent.setComponent(
+                new ComponentName("com.example.app", "com.example.app.MainActivity"));
+        Intent intent = new Intent(Settings.ACTION_SETTINGS_EMBED_DEEP_LINK_ACTIVITY)
+                .putExtra(Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_INTENT_URI,
+                        targetIntent.toUri(Intent.URI_INTENT_SCHEME));
+        DeepLinkHomepageActivity activity =
+                spy(Robolectric.buildActivity(DeepLinkHomepageActivity.class, intent).get());
+        doReturn("com.attacker.app").when(activity).getInitialReferrer();
+
+        activity.launchDeepLinkIntentToRight();
+
+        verify(activity).finish();
+        verify(activity, never()).startActivity(any(Intent.class));
+    }
+
+    @Test
+    public void launchDeepLinkIntentToRight_searchResultTrampolineWithoutPrivilege_finish() {
+        Intent targetIntent = new Intent();
+        targetIntent.setComponent(new ComponentName(
+                ApplicationProvider.getApplicationContext().getPackageName(),
+                "com.android.settings.search.SearchResultTrampoline"));
+        Intent intent = new Intent(Settings.ACTION_SETTINGS_EMBED_DEEP_LINK_ACTIVITY)
+                .putExtra(Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_INTENT_URI,
+                        targetIntent.toUri(Intent.URI_INTENT_SCHEME));
+        DeepLinkHomepageActivity activity =
+                spy(Robolectric.buildActivity(DeepLinkHomepageActivity.class, intent).get());
+        doReturn("com.attacker.app").when(activity).getInitialReferrer();
+
+        activity.launchDeepLinkIntentToRight();
+
+        verify(activity).finish();
+        verify(activity, never()).startActivity(any(Intent.class));
     }
 
     @Implements(SuggestionFeatureProviderImpl.class)

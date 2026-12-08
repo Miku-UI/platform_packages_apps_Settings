@@ -31,9 +31,11 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.net.IpConfiguration;
@@ -45,6 +47,7 @@ import android.net.wifi.WifiManager;
 import android.os.Looper;
 import android.os.Process;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.telephony.SubscriptionInfo;
@@ -55,17 +58,22 @@ import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
+import android.widget.Checkable;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleRegistry;
 
 import com.android.settings.R;
 import com.android.settings.flags.Flags;
 import com.android.settings.network.SubscriptionUtil;
 import com.android.settings.utils.AndroidKeystoreAliasLoader;
 import com.android.settings.widget.EnhancedSettingsSpinnerAdapter;
+import com.android.settings.wifi.WifiTestUtils;
 import com.android.settings.wifi.details2.WifiPrivacyPreferenceController;
 import com.android.settings.wifi.details2.WifiPrivacyPreferenceController2;
 import com.android.wifitrackerlib.WifiEntry;
@@ -83,6 +91,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
@@ -193,8 +202,7 @@ public class WifiConfigController2Test {
     private void createController(
             WifiEntry mWifiEntry, int modeConnect, boolean hideMeteredAndPrivacy) {
         mController = new WifiConfigController2(mConfigUiBase, mView, mWifiEntry,
-                modeConnect, hideMeteredAndPrivacy, /*showFocusRingIndicator=*/false,
-                mWifiManager, mAndroidKeystoreAliasLoader);
+                modeConnect, hideMeteredAndPrivacy, mWifiManager, mAndroidKeystoreAliasLoader);
     }
 
     @Test
@@ -256,7 +264,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void saveSharedField() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         createController(null, WifiConfigUiBase2.MODE_CONNECT, false);
         final MaterialSwitch sharedSwitch = mView.findViewById(R.id.share_wifi_network);
 
@@ -272,7 +280,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void editConfigurationFieldState() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         createController(null, WifiConfigUiBase2.MODE_CONNECT, false);
         final MaterialSwitch editConfigurationSwitch =
                 mView.findViewById(R.id.edit_wifi_network_configuration);
@@ -291,7 +299,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkSharingFieldsVisibility() {
-        when(mUserManager.getUserCount()).thenReturn(1);
+        WifiTestUtils.createMockUsers(mUserManager, 1, 1);
         createController(null, WifiConfigUiBase2.MODE_CONNECT, false);
         shadowOf(Looper.getMainLooper()).idle();
 
@@ -306,7 +314,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkSharingFieldsVisibility_modifyNetwork() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -325,7 +333,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkIpSpinnerState_networkNotOwned_multipleUsers() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -340,7 +348,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkIpSpinnerState_networkNotOwned_singleUser() {
-        when(mUserManager.getUserCount()).thenReturn(1);
+        WifiTestUtils.createMockUsers(mUserManager, 1, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -355,7 +363,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkIpSpinnerState_networkOwned_multipleUsers() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -370,7 +378,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkProxySpinnerState_networkNotOwned_multipleUsers() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -385,7 +393,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkProxySpinnerState_networkNotOwned_singleUser() {
-        when(mUserManager.getUserCount()).thenReturn(1);
+        WifiTestUtils.createMockUsers(mUserManager, 1, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -400,7 +408,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkProxySpinnerState_networkOwned_multipleUsers() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -415,7 +423,7 @@ public class WifiConfigController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkFieldsState_networkNotEditable_allFieldsDisabled() {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -459,7 +467,7 @@ public class WifiConfigController2Test {
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkSharingSwitchDisablement_guestUser() {
         ShadowWifiUtils.setIsGuestUser(true);
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         createController(null, WifiConfigUiBase2.MODE_CONNECT, false);
         shadowOf(Looper.getMainLooper()).idle();
 
@@ -475,7 +483,7 @@ public class WifiConfigController2Test {
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void checkFieldsState_networkEditable_allFieldsEnabled() {
         ShadowWifiUtils.setIsGuestUser(false);
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -783,7 +791,7 @@ public class WifiConfigController2Test {
     }
 
     private void checkSavedSharedValue(boolean shared) {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -797,7 +805,7 @@ public class WifiConfigController2Test {
     }
 
     private void checkSavedEditConfigValue(boolean allowEditsByOtherUsers) {
-        when(mUserManager.getUserCount()).thenReturn(2);
+        WifiTestUtils.createMockUsers(mUserManager, 2, 0);
         when(mWifiEntry.isSaved()).thenReturn(true);
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
         when(mockWifiConfig.getIpConfiguration()).thenReturn(mock(IpConfiguration.class));
@@ -926,16 +934,17 @@ public class WifiConfigController2Test {
     }
 
     @Test
-    public void selectEapMethod_savedWifiEntry_shouldGetCorrectPosition() {
+    @DisableFlags(Flags.FLAG_ENABLE_WIFI_COMMERCIAL_NETWORKING)
+    public void selectEapMethod_savedWifiEntry_flagDisabled_shouldGetCorrectPosition() {
         createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
         setUpModifyingSavedPeapConfigController();
         final Spinner eapMethodSpinner = mView.findViewById(R.id.method);
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
         WifiConfiguration wifiConfiguration;
 
         // Test EAP method PEAP
         eapMethodSpinner.setSelection(Eap.PEAP);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_PEAP_PHASE2_MSCHAPV2);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_PEAP_PHASE2_MSCHAPV2);
         wifiConfiguration = mController.getConfig();
 
         assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.PEAP);
@@ -944,12 +953,62 @@ public class WifiConfigController2Test {
 
         // Test EAP method TTLS
         eapMethodSpinner.setSelection(Eap.TTLS);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_TTLS_PHASE2_MSCHAPV2);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_TTLS_PHASE2_MSCHAPV2);
         wifiConfiguration = mController.getConfig();
 
         assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.TTLS);
         assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(
                 Phase2.MSCHAPV2);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WIFI_COMMERCIAL_NETWORKING)
+    public void selectEapMethod_savedWifiEntry_flagEnabled_shouldGetCorrectPosition() {
+        createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
+        setUpModifyingSavedPeapConfigController();
+        final Spinner eapMethodSpinner = mView.findViewById(R.id.method);
+        WifiConfiguration wifiConfiguration;
+
+        // Test EAP method PEAP and Phase 2 method MSCHAPV2
+        eapMethodSpinner.setSelection(Eap.PEAP);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_PEAP_PHASE2_MSCHAPV2);
+        wifiConfiguration = mController.getConfig();
+
+        assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.PEAP);
+        assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(
+                Phase2.MSCHAPV2);
+
+        // Test EAP method TTLS and Phase 2 method MSCHAPV2
+        eapMethodSpinner.setSelection(Eap.TTLS);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_TTLS_PHASE2_MSCHAPV2);
+        wifiConfiguration = mController.getConfig();
+
+        assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.TTLS);
+        assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(
+                Phase2.MSCHAPV2);
+
+        // Test EAP method PEAP and Phase 2 method Automatic
+        eapMethodSpinner.setSelection(Eap.PEAP);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_EAP_PHASE2_AUTOMATIC);
+        wifiConfiguration = mController.getConfig();
+
+        assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.PEAP);
+        assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(
+                Phase2.NONE);
+
+        // Test EAP method TTLS and Phase 2 method Automatic
+        eapMethodSpinner.setSelection(Eap.TTLS);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_EAP_PHASE2_AUTOMATIC);
+        wifiConfiguration = mController.getConfig();
+
+        assertThat(wifiConfiguration.enterpriseConfig.getEapMethod()).isEqualTo(Eap.TTLS);
+        assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(
+                Phase2.NONE);
     }
 
     @Test
@@ -1029,8 +1088,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.PEAP);
 
         // Test phase2 GTC
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_PEAP_PHASE2_GTC);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_PEAP_PHASE2_GTC);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1047,8 +1105,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.PEAP);
 
         // Test phase2 SIM
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_PEAP_PHASE2_SIM);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_PEAP_PHASE2_SIM);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1065,8 +1122,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.PEAP);
 
         // Test phase2 AKA
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_PEAP_PHASE2_AKA);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_PEAP_PHASE2_AKA);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1083,8 +1139,8 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.PEAP);
 
         // Test phase2 AKA PRIME
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_PEAP_PHASE2_AKA_PRIME);
+        mController.setShiftedPhase2SpinnerSelection(
+                WifiConfigController2.WIFI_PEAP_PHASE2_AKA_PRIME);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1093,7 +1149,27 @@ public class WifiConfigController2Test {
     }
 
     @Test
-    public void getEapConfig_withPeapPhase2Unknown_shouldContainNoneMethod() {
+    @DisableFlags(Flags.FLAG_ENABLE_WIFI_COMMERCIAL_NETWORKING)
+    public void getEapConfig_withPeapPhase2Unknown_flagDisabled_shouldContainNoneMethod() {
+        createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
+        setUpModifyingSavedPeapConfigController();
+
+        // Test EAP method PEAP
+        final Spinner eapMethodSpinner = mView.findViewById(R.id.method);
+        eapMethodSpinner.setSelection(Eap.PEAP);
+
+        // Test phase2 Unknown
+        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
+        phase2Spinner.setSelection(-1);
+
+        WifiConfiguration wifiConfiguration = mController.getConfig();
+
+        assertThat(wifiConfiguration.enterpriseConfig.getPhase2Method()).isEqualTo(Phase2.NONE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_WIFI_COMMERCIAL_NETWORKING)
+    public void getEapConfig_withPeapPhase2Unknown_flagEnabled_shouldContainNoneMethod() {
         createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
         setUpModifyingSavedPeapConfigController();
 
@@ -1120,8 +1196,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.TTLS);
 
         // Test phase2 PAP
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_TTLS_PHASE2_PAP);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_TTLS_PHASE2_PAP);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1138,8 +1213,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.TTLS);
 
         // Test phase2 MSCHAP
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_TTLS_PHASE2_MSCHAP);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_TTLS_PHASE2_MSCHAP);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1156,8 +1230,7 @@ public class WifiConfigController2Test {
         eapMethodSpinner.setSelection(Eap.TTLS);
 
         // Test phase2 GTC
-        final Spinner phase2Spinner = mView.findViewById(R.id.phase2);
-        phase2Spinner.setSelection(WifiConfigController2.WIFI_TTLS_PHASE2_GTC);
+        mController.setShiftedPhase2SpinnerSelection(WifiConfigController2.WIFI_TTLS_PHASE2_GTC);
 
         WifiConfiguration wifiConfiguration = mController.getConfig();
 
@@ -1276,6 +1349,8 @@ public class WifiConfigController2Test {
         assertThat(intent.getAction()).isEqualTo(ACTION_INSTALL_CERTS);
         assertThat(intent.getExtra(KEY_INSTALL_CERTIFICATE, ""))
                 .isEqualTo(INSTALL_CERTIFICATE_VALUE);
+        assertThat((intent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK))
+                .isEqualTo(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
     @Test
@@ -1379,6 +1454,63 @@ public class WifiConfigController2Test {
     }
 
     @Test
+    public void createController_withPskSecurity_setsPasswordToggleDelegate() {
+        when(mWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_PSK);
+
+        createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
+
+        TextInputLayout passwordLayout = mView.findViewById(R.id.password_input_layout);
+        assertThat(passwordLayout).isNotNull();
+
+        View endIconView = passwordLayout.findViewById(
+                com.google.android.material.R.id.text_input_end_icon);
+        assertThat(endIconView).isNotNull();
+
+        assertThat(endIconView.getAccessibilityDelegate())
+                .isInstanceOf(WifiConfigController2.PasswordToggleIconAccessibilityDelegate.class);
+        assertThat(passwordLayout.getEndIconContentDescription()).isNull();
+    }
+
+    @Test
+    public void passwordToggleIconAccessibilityDelegate_setsCorrectDescription() {
+        View mockHost = mock(View.class, withSettings().extraInterfaces(Checkable.class));
+        Checkable checkableHost = (Checkable) mockHost;
+        AccessibilityNodeInfo mockInfo = mock(AccessibilityNodeInfo.class);
+
+        String hidePassword = "Hide password";
+        String showPassword = "Show password";
+        when(mContext.getString(R.string.wifi_hide_password)).thenReturn(hidePassword);
+        when(mContext.getString(R.string.wifi_show_password)).thenReturn(showPassword);
+
+        WifiConfigController2.PasswordToggleIconAccessibilityDelegate delegate =
+                new WifiConfigController2.PasswordToggleIconAccessibilityDelegate(mContext);
+
+        when(checkableHost.isChecked()).thenReturn(true);
+        delegate.onInitializeAccessibilityNodeInfo(mockHost, mockInfo);
+
+        verify(mockInfo).setContentDescription(hidePassword);
+        verify(mockInfo).setStateDescription("");
+        verify(mockInfo).setText(null);
+
+        reset(mockInfo);
+        when(checkableHost.isChecked()).thenReturn(false);
+        delegate.onInitializeAccessibilityNodeInfo(mockHost, mockInfo);
+
+        verify(mockInfo).setContentDescription(showPassword);
+        verify(mockInfo).setStateDescription("");
+        verify(mockInfo).setText(null);
+
+        // Verify behavior when the host view does not implement Checkable
+        reset(mockInfo);
+        View nonCheckableHost = mock(View.class);
+        delegate.onInitializeAccessibilityNodeInfo(nonCheckableHost, mockInfo);
+
+        verify(mockInfo).setContentDescription(showPassword);
+        verify(mockInfo).setStateDescription("");
+        verify(mockInfo).setText(null);
+    }
+
+    @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void updateEditConfigurationFieldState_disabled_staysFocusable() {
         createController(null, WifiConfigUiBase2.MODE_CONNECT, false);
@@ -1461,29 +1593,6 @@ public class WifiConfigController2Test {
                 .isEqualTo(mContext.getString(R.string.switch_on_text));
     }
 
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
-    public void shouldShowFocusRingsInSuw_showFocusRing() {
-        mController = new WifiConfigController2(mConfigUiBase, mView, null,
-                WifiConfigUiBase2.MODE_CONNECT, false, /*showFocusRingIndicator=*/true,
-                mWifiManager, mAndroidKeystoreAliasLoader);
-
-        assertThat(mView.findViewById(R.id.sharing_toggle_fields).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.edit_wifi_network_configuration_fields).getForeground())
-                .isNotNull();
-        assertThat(mView.findViewById(R.id.password_input_layout)
-                .findViewById(com.google.android.material.R.id.text_input_end_icon)
-                .getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.ssid_scanner_button).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.ip_settings).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.proxy_settings).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.metered_settings).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.security).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.advanced_options_layout).getForeground()).isNotNull();
-        assertThat(mView.findViewById(R.id.privacy_settings).getForeground()).isNotNull();
-        assertThat(mHiddenSettingsSpinner.getForeground()).isNotNull();
-    }
-
     private void setUpModifyingSavedCertificateConfigController(String savedCaCertificate,
             String savedUserCertificate) {
         final WifiConfiguration mockWifiConfig = spy(new WifiConfiguration());
@@ -1533,6 +1642,53 @@ public class WifiConfigController2Test {
         when(sub.getDisplayName()).thenReturn(displayName);
         when(sub.getCarrierId()).thenReturn(carrierId);
         return sub;
+    }
+
+    @Test
+    public void constructor_withLifecycleOwnerContext_shouldRegisterObserver() {
+        FragmentActivity activity = Robolectric.setupActivity(FragmentActivity.class);
+        ContextWrapper wrappedContext = new ContextWrapper(activity);
+
+        WifiConfigUiBase2 mockConfigUi = mock(WifiConfigUiBase2.class);
+        when(mockConfigUi.getContext()).thenReturn(wrappedContext);
+
+        LifecycleRegistry lifecycle = (LifecycleRegistry) activity.getLifecycle();
+        int initialObservers = lifecycle.getObserverCount();
+
+        new WifiConfigController2(
+                mockConfigUi, mView, mWifiEntry,
+                WifiConfigUiBase2.MODE_CONNECT, false, mWifiManager, mAndroidKeystoreAliasLoader);
+
+        assertThat(lifecycle.getObserverCount()).isEqualTo(initialObservers + 1);
+    }
+
+    @Test
+    public void onResume_shouldRefreshKeystore() {
+        createController(mWifiEntry, WifiConfigUiBase2.MODE_CONNECT, false);
+
+        mController.onResume(mock(LifecycleOwner.class));
+
+        verify(mAndroidKeystoreAliasLoader).refresh();
+    }
+
+    @Test
+    public void destroy_shouldRemoveObserver() {
+        FragmentActivity activity = Robolectric.setupActivity(FragmentActivity.class);
+        ContextWrapper wrappedContext = new ContextWrapper(activity);
+
+        WifiConfigUiBase2 mockConfigUi = mock(WifiConfigUiBase2.class);
+        when(mockConfigUi.getContext()).thenReturn(wrappedContext);
+
+        WifiConfigController2 controller = new WifiConfigController2(
+                mockConfigUi, mView, mWifiEntry,
+                WifiConfigUiBase2.MODE_CONNECT, false, mWifiManager, mAndroidKeystoreAliasLoader);
+
+        LifecycleRegistry lifecycle = (LifecycleRegistry) activity.getLifecycle();
+        int observersAfterInit = lifecycle.getObserverCount();
+
+        controller.destroy();
+
+        assertThat(lifecycle.getObserverCount()).isEqualTo(observersAfterInit - 1);
     }
 
     /*

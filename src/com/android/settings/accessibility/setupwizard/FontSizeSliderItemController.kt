@@ -16,38 +16,86 @@
 
 package com.android.settings.accessibility.setupwizard
 
+import android.app.settings.SettingsEnums
 import android.content.Context
-import androidx.fragment.app.FragmentActivity
 import com.android.settings.accessibility.TextReadingPreferenceFragment
 import com.android.settings.accessibility.setupwizard.items.SliderItem
+import com.android.settings.accessibility.textreading.data.FontSize
+import com.android.settings.accessibility.textreading.data.FontSizeDataStore
+import com.android.settings.accessibility.textreading.ui.FontSizeDelegate
 import com.android.settings.accessibility.textreading.ui.FontSizePreference
-import com.google.android.setupdesign.items.Item
+import com.android.settingslib.R as SettingsLibR
+import com.google.android.material.slider.Slider
+import kotlinx.coroutines.flow.Flow
 
 /** Controller for the font size slider item in the Accessibility Setup Wizard. */
 internal class FontSizeSliderItemController(
     private val context: Context,
-    item: Item,
+    item: SliderItem,
     private val metadata: FontSizePreference,
-) : BaseItemController(item) {
+) : BaseItemController<SliderItem>(item) {
 
-    override fun bindData(item: Item) {
-        (item as? SliderItem)?.apply {
+    private val key = metadata.key
+    private val fontSizeDataStore = metadata.storage(context) as FontSizeDataStore
+    private val fontSizes by lazy { fontSizeDataStore.fontSizeData.value.values }
+    private val fontSizesLabel by lazy {
+        fontSizes
+            .map { value ->
+                context.getString(SettingsLibR.string.font_scale_percentage, (value * 100).toInt())
+            }
+            .toTypedArray()
+    }
+    private val delegate by lazy {
+        FontSizeDelegate(fontSizeDataStore = fontSizeDataStore, dataStoreKey = key)
+    }
+    val fontSizeReadingFlow: Flow<FontSize>
+        get() = delegate.sizePreview
+
+    override val metricsCategory: Int = SettingsEnums.SUW_ACCESSIBILITY_TEXT_READING_OPTIONS
+
+    override fun bindData(item: SliderItem) {
+        item.apply {
             with(metadata) {
                 min = getMinValue(context)
                 max = getMaxValue(context)
                 sliderIncrement = getIncrementStep(context)
+                sliderValue = delegate.sizePreview.value.currentIndex
+                sliderStateDescriptionProvider =
+                    SliderItem.SliderStateDescriptionProvider { index ->
+                        if (index in fontSizesLabel.indices) {
+                            fontSizesLabel[index]
+                        } else {
+                            null
+                        }
+                    }
+                extraChangeListener =
+                    Slider.OnChangeListener { _, value, fromUser ->
+                        val intValue = value.toInt()
+                        delegate.onValueChange(index = intValue)
+                        if (fromUser && !item.isTrackingTouch) {
+                            logItemValueChanged(key = key, value = intValue)
+                        }
+                    }
+                extraTouchListener =
+                    object : Slider.OnSliderTouchListener {
+                        override fun onStartTrackingTouch(slider: Slider) {
+                            delegate.onStartTrackingTouch()
+                        }
+
+                        override fun onStopTrackingTouch(slider: Slider) {
+                            val intValue = slider.value.toInt()
+                            logItemValueChanged(key = key, value = intValue)
+                            delegate.onStopTrackingTouch(intValue)
+                        }
+                    }
             }
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {}
-
     companion object {
-        const val KEY = "font_size"
-
         /** Creates a new instance of [FontSizeSliderItemController]. */
         @JvmStatic
-        fun create(context: Context, item: Item): FontSizeSliderItemController {
+        fun create(context: Context, item: SliderItem): FontSizeSliderItemController {
             val metadata =
                 FontSizePreference(
                     context,

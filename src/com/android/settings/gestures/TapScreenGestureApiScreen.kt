@@ -24,6 +24,7 @@ import android.provider.Settings.Secure
 import android.provider.Settings.Secure.DOZE_TAP_SCREEN_GESTURE
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -43,7 +44,7 @@ class TapScreenGestureApiScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.tap_screen_gesture_preconditions) {
+        precondition(R.string.tap_screen_gesture_preconditions) {
             if (AmbientDisplayConfiguration(context).tapSensorAvailable()) {
                 Allowed
             } else {
@@ -54,6 +55,7 @@ class TapScreenGestureApiScreen :
             key = MAIN_SWITCH_KEY,
             purpose = R.string.gesture_tap_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
 
@@ -78,7 +80,7 @@ class TapScreenGestureApiScreen :
 
     companion object {
         const val KEY = "tap_screen_gesture"
-        const val MAIN_SWITCH_KEY = "gesture_tap"
+        const val MAIN_SWITCH_KEY = "prf_gesture_tap_screen_enabled"
         const val ON = 1
         const val OFF = 0
     }

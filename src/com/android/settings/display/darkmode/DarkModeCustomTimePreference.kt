@@ -22,21 +22,18 @@ import android.content.Context
 import android.provider.Settings
 import androidx.preference.Preference
 import com.android.settings.R
-import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.extensions.isPowerSaveMode
 import com.android.settingslib.datastore.HandlerExecutor
-import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.datastore.SettingsSecureStore
-import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 import java.time.LocalTime
 
@@ -56,9 +53,7 @@ sealed class DarkModeCustomTimePreference(protected val uiModeManager: UiModeMan
     override val indexable
         get() = false
 
-    override fun isEnabled(context: Context): Boolean =
-        if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) !context.isPowerSaveMode()
-        else true
+    override fun isEnabled(context: Context): Boolean = !context.isPowerSaveMode()
 
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
         super.bind(preference, metadata)
@@ -99,7 +94,7 @@ sealed class DarkModeCustomTimePreference(protected val uiModeManager: UiModeMan
 
     override val availabilityDescription = "The device must be configured for scheduled dark mode."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) =
         uiModeManager.nightMode == UiModeManager.MODE_NIGHT_CUSTOM &&

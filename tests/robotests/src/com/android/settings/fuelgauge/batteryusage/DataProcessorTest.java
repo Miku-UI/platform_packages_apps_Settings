@@ -27,8 +27,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.isA;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -40,11 +42,11 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.pm.UserInfo;
 import android.os.BatteryConsumer;
 import android.os.BatteryManager;
 import android.os.BatteryUsageStats;
-import android.os.Parcel;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.util.ArrayMap;
@@ -75,6 +77,7 @@ import java.util.TimeZone;
 @RunWith(RobolectricTestRunner.class)
 public final class DataProcessorTest {
     private static final String FAKE_ENTRY_KEY = "fake_entry_key";
+    private static final String ANDROID_CORE_APPS_SHARED_USER_ID = "android.uid.shared";
     private static final long DURATION_FOR_UNMATCHED_EVENT = Duration.ofSeconds(30).toMillis();
 
     private Context mContext;
@@ -106,7 +109,7 @@ public final class DataProcessorTest {
         when(mPowerUsageFeatureProvider.getBatteryUsageResetErrorPowerThreshold()).thenReturn(5.0);
         when(mPowerUsageFeatureProvider.getBatteryUsageOverCalcPowerDrainThreshold())
                 .thenReturn(10000.0);
-        doReturn(true).when(mUserIdsSeries).isMainUserProfileOnly();
+        doReturn(true).when(mUserIdsSeries).canLoadFromUsageSlotDatabase();
 
         DataProcessor.sTestSystemAppsPackageNames = Set.of();
         DataProcessor.sUsageStatsManager = mUsageStatsManager;
@@ -585,8 +588,12 @@ public final class DataProcessorTest {
         result = DataProcessor.generateAppUsagePeriodMap(
                 mContext, hourlyBatteryLevelsPerDay, eventList, new ArrayList<>());
 
-        // On top events must combine with instance events.
-        assertThat(result.get(/* dailyIndex= */0).get(/* hourlyIndex= */0)).isNull();
+        // Orphaned ON_TOP events now correctly generate synthetic usage periods.
+        periods = result.get(/* dailyIndex= */0).get(/* hourlyIndex= */0)
+                .get(/* UserId= */ 1L).get(packageName);
+        assertThat(periods).hasSize(1);
+        assertAppUsagePeriod(
+                periods.get(0), endTimeMs - DURATION_FOR_UNMATCHED_EVENT, endTimeMs);
 
         // Case4: On top event after a period.
         eventList = new ArrayList<>();
@@ -1217,7 +1224,7 @@ public final class DataProcessorTest {
         final int[] levels = {100, 94, 90, 82, 50};
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap =
                 createHistoryMap(timestamps, levels);
-        DataProcessor.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
+        TimestampUtils.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
 
         final Map<Long, Map<String, BatteryHistEntry>> resultMap =
                 DataProcessor.getHistoryMapWithExpectedTimestamps(mContext, batteryHistoryMap);
@@ -1258,7 +1265,7 @@ public final class DataProcessorTest {
         final int[] levels = {100, 94, 90, 82, 50};
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap =
                 createHistoryMap(timestamps, levels);
-        DataProcessor.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
+        TimestampUtils.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
 
         final BatteryLevelData resultData =
                 DataProcessor.getLevelDataThroughProcessedHistoryMap(mContext, batteryHistoryMap);
@@ -1289,7 +1296,7 @@ public final class DataProcessorTest {
         final int[] levels = {100, 94, 90, 82};
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap =
                 createHistoryMap(timestamps, levels);
-        DataProcessor.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
+        TimestampUtils.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
 
         final BatteryLevelData resultData =
                 DataProcessor.getLevelDataThroughProcessedHistoryMap(mContext, batteryHistoryMap);
@@ -1349,7 +1356,7 @@ public final class DataProcessorTest {
         final int[] levels = {100, 88};
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap =
                 createHistoryMap(timestamps, levels);
-        DataProcessor.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
+        TimestampUtils.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
 
         final BatteryLevelData resultData =
                 DataProcessor.getLevelDataThroughProcessedHistoryMap(mContext, batteryHistoryMap);
@@ -1450,7 +1457,7 @@ public final class DataProcessorTest {
         final int[] levels = {100, 88};
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap =
                 createHistoryMap(timestamps, levels);
-        DataProcessor.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
+        TimestampUtils.sTestCurrentTimeMillis = timestamps[timestamps.length - 1];
 
         final BatteryLevelData resultData =
                 DataProcessor.getLevelDataThroughProcessedHistoryMap(mContext, batteryHistoryMap);
@@ -3499,6 +3506,32 @@ public final class DataProcessorTest {
         assertThat(mergedErrorMsg.toString()).contains("[6, 7],");
     }
 
+    @Test
+    public void getSystemAppsUids_withSharedUser_returnsAppId() throws Exception {
+        final PackageManager packageManager = mock(PackageManager.class);
+        doReturn(packageManager).when(mContext).getPackageManager();
+        doReturn(1010086)
+                .when(packageManager)
+                .getUidForSharedUser(ANDROID_CORE_APPS_SHARED_USER_ID);
+
+        final Set<Integer> uids = DataProcessor.getSystemAppsUids(mContext);
+
+        assertThat(uids).containsExactly(10086);
+    }
+
+    @Test
+    public void getSystemAppsUids_sharedUserNotFound_returnsEmpty() throws Exception {
+        final PackageManager packageManager = mock(PackageManager.class);
+        doReturn(packageManager).when(mContext).getPackageManager();
+        doThrow(new PackageManager.NameNotFoundException())
+                .when(packageManager)
+                .getUidForSharedUser(ANDROID_CORE_APPS_SHARED_USER_ID);
+
+        final Set<Integer> uids = DataProcessor.getSystemAppsUids(mContext);
+
+        assertThat(uids).isEmpty();
+    }
+
     private static Map<Long, Map<String, BatteryHistEntry>> createHistoryMap(
             final long[] timestamps, final int[] levels) {
         final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap = new HashMap<>();
@@ -3566,18 +3599,13 @@ public final class DataProcessorTest {
     }
 
     private UsageEvents getUsageEvents(final List<Event> events) {
-        UsageEvents usageEvents = new UsageEvents(events, new String[] {"package"});
-        Parcel parcel = Parcel.obtain();
-        parcel.setDataPosition(0);
-        usageEvents.writeToParcel(parcel, 0);
-        parcel.setDataPosition(0);
-        return UsageEvents.CREATOR.createFromParcel(parcel);
+        return new UsageEvents(events, new String[] {"com.android.settings"});
     }
 
     private Event getUsageEvent(final int eventType, final long timestampMs) {
         final Event event = new Event();
         event.mEventType = eventType;
-        event.mPackage = "package";
+        event.mPackage = "com.android.settings";
         event.mTimeStamp = timestampMs;
         return event;
     }

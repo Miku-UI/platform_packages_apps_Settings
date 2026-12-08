@@ -95,6 +95,7 @@ public final class BluetoothDevicePreference extends GearPreference {
 
     private AlertDialog mDisconnectDialog;
     @Nullable private AlertDialog mBlockPairingDialog;
+    @Nullable private AlertDialog mPairingFailureDialog;
     private String contentDescription = null;
     private boolean mHideSecondTarget = false;
     private boolean mIsCallbackRemoved = true;
@@ -105,7 +106,6 @@ public final class BluetoothDevicePreference extends GearPreference {
     final BluetoothDevicePreferenceCallback mCallback;
 
     private long mLastBondingFailureTimeMillis = -1;
-    private long mLastConnectionFailureTimeMillis = -1;
     private View mItemView;
 
     @VisibleForTesting
@@ -164,7 +164,6 @@ public final class BluetoothDevicePreference extends GearPreference {
 
         mCachedDevice = cachedDevice;
         mLastBondingFailureTimeMillis = mCachedDevice.getBondFailureTimeMillis();
-        mLastConnectionFailureTimeMillis = mCachedDevice.getConnectionFailureTimeMillis();
         mCachedDeviceGroup = new HashSet<>(
                 Utils.findAllCachedBluetoothDevicesByGroupId(mLocalBtManager, mCachedDevice));
         mCallback = new BluetoothDevicePreferenceCallback();
@@ -209,6 +208,10 @@ public final class BluetoothDevicePreference extends GearPreference {
         if (mDisconnectDialog != null) {
             mDisconnectDialog.dismiss();
             mDisconnectDialog = null;
+        }
+        if (mPairingFailureDialog != null) {
+            mPairingFailureDialog.dismiss();
+            mPairingFailureDialog = null;
         }
     }
 
@@ -358,6 +361,13 @@ public final class BluetoothDevicePreference extends GearPreference {
             // Show the alert dialog if pairing or connection fails.
             // Run this on main thread in order to make sure the dialog only appear once
             if (BluetoothUtils.isBluetoothDiagnosisAvailable(getContext())) {
+                if (mPairingFailureDialog != null
+                        && mPairingFailureDialog.isShowing()
+                        && !BluetoothUtils.showPairingFailure(mCachedDevice)) {
+                    mPairingFailureDialog.dismiss();
+                    mPairingFailureDialog = null;
+                }
+
                 if (mCachedDevice.getBondFailureTimeMillis() != mLastBondingFailureTimeMillis
                         && BluetoothUtils.showPairingFailure(mCachedDevice)
                         && mItemView != null
@@ -369,42 +379,25 @@ public final class BluetoothDevicePreference extends GearPreference {
                                 mCachedDevice,
                                 result -> {
                                     if (result != null) {
+                                        String address = mCachedDevice.getDevice() != null
+                                                ? mCachedDevice.getDevice().getAnonymizedAddress()
+                                                : null;
                                         Log.d(
                                                 TAG,
                                                 "Showing bonding failure alert dialog for "
-                                                        + mCachedDevice.getAddress()
-                                                        + " at "
+                                                        + address + " at "
                                                         + mCachedDevice.getBondFailureTimeMillis());
-                                        getContext().getMainExecutor().execute(result::show);
-                                    }
-                                }));
-                } else if (mCachedDevice.getConnectionFailureTimeMillis()
-                            > mLastConnectionFailureTimeMillis + ALERT_DIALOG_BLOCKING_TIME_MILLS
-                        && BluetoothUtils.showConnectionFailure(mCachedDevice)
-                        && mItemView != null
-                        && mItemView.isShown()) {
-                    ThreadUtils.postOnBackgroundThread(
-                            () -> mBluetoothFeatureProvider.buildBluetoothDiagnosisAlertDialog(
-                                getContext(),
-                                BluetoothDiagnosisEntryPoint.ENTRY_POINT_CAN_NOT_CONNECT,
-                                mCachedDevice,
-                                result -> {
-                                    if (result != null) {
-                                        Log.d(
-                                                TAG,
-                                                "Showing connection failure alert dialog for "
-                                                        + mCachedDevice.getAddress()
-                                                        + " at "
-                                                        + mCachedDevice
-                                                                .getConnectionFailureTimeMillis()
-                                        );
-                                        getContext().getMainExecutor().execute(result::show);
+                                        getContext().getMainExecutor().execute(() -> {
+                                            if (mPairingFailureDialog != null) {
+                                                mPairingFailureDialog.dismiss();
+                                            }
+                                            mPairingFailureDialog = result;
+                                            mPairingFailureDialog.show();
+                                        });
                                     }
                                 }));
                 }
                 mLastBondingFailureTimeMillis = mCachedDevice.getBondFailureTimeMillis();
-                mLastConnectionFailureTimeMillis =
-                        mCachedDevice.getConnectionFailureTimeMillis();
             }
         });
     }

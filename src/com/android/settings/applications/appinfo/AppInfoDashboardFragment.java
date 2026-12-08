@@ -84,7 +84,7 @@ import java.util.List;
  * For non-system applications, there is no option to clear data. Instead there is an option to
  * uninstall the application.
  */
-// Lint.IfChange
+// LINT.IfChange
 public class AppInfoDashboardFragment extends DashboardFragment
         implements ApplicationsState.Callbacks,
         ButtonActionDialogFragment.AppButtonsDialogListener {
@@ -168,7 +168,19 @@ public class AppInfoDashboardFragment extends DashboardFragment
                 use(AppInstallerInfoPreferenceController.class);
         installer.setPackageName(packageName);
         installer.setParentFragment(this);
-        use(AppInstallerPreferenceCategoryController.class).setChildren(Arrays.asList(installer));
+
+        if (android.permission.flags.Flags.registeredAppStore()) {
+            final RegisteredAppStoreDetailsPreferenceController registeredAppStore =
+                    use(RegisteredAppStoreDetailsPreferenceController.class);
+            registeredAppStore.setPackageName(packageName);
+
+            use(AppInstallerPreferenceCategoryController.class).setChildren(
+                    Arrays.asList(installer, registeredAppStore));
+            use(RegisteredAppStoreFooterPreferenceController.class).setPackageName(packageName);
+        } else {
+            use(AppInstallerPreferenceCategoryController.class).setChildren(
+                    Arrays.asList(installer));
+        }
         use(AppNotificationPreferenceController.class).setParentFragment(this);
 
         use(AppOpenByDefaultPreferenceController.class)
@@ -177,8 +189,7 @@ public class AppInfoDashboardFragment extends DashboardFragment
 
         use(AppPermissionPreferenceController.class).setParentFragment(this);
         use(AppPermissionPreferenceController.class).setPackageName(packageName);
-        use(ManageAgentAppFunctionAccessPreferenceController.class).setParentFragment(this);
-        use(ManageTargetAppFunctionAccessPreferenceController.class).setParentFragment(this);
+        use(ManageAgentAppInteractionAccessPreferenceController.class).setParentFragment(this);
         use(AppSettingPreferenceController.class)
                 .setPackageName(packageName)
                 .setParentFragment(this);
@@ -892,4 +903,4 @@ public class AppInfoDashboardFragment extends DashboardFragment
     };
 
 }
-// Lint.ThenChange(AppInfoScreenApiFirst.kt, HibernationSwitchPreferenceController.java)
+// LINT.ThenChange(AppInfoScreenApiFirst.kt, HibernationSwitchPreferenceController.java)

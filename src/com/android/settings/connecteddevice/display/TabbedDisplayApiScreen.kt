@@ -21,10 +21,10 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(TabbedDisplayApiScreen.KEY, parameterized = true)
@@ -47,8 +47,8 @@ class TabbedDisplayApiScreen :
                 type = DisplayId(allowInternal = true, allowExternal = true),
             )
 
-            prepareScreenExtras { params, extras ->
-                val paramIdString = params["display_id"]
+            prepareScreenExtras { extras ->
+                val paramIdString = parameters["display_id"]
                 val paramId =
                     requireNotNull(paramIdString?.toIntOrNull()) {
                         R.string.external_display_invalid_id
@@ -58,7 +58,7 @@ class TabbedDisplayApiScreen :
             }
         }
 
-        preconditions(R.string.external_display_connected_preconditions) {
+        precondition(R.string.external_display_connected_preconditions) {
             val displayManager = context.getSystemService(DisplayManager::class.java)
             val displayInjector = ConnectedDisplayInjector(context)
 
@@ -72,7 +72,7 @@ class TabbedDisplayApiScreen :
             } else {
                 Custom(
                     R.string.external_display_connected_unavailable,
-                    stability = PreconditionStability.UNSTABLE,
+                    stability = Stability.UNSTABLE,
                 )
             }
         }

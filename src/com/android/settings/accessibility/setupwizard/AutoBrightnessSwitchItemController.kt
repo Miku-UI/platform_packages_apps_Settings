@@ -18,27 +18,25 @@ package com.android.settings.accessibility.setupwizard
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
+import com.android.settings.accessibility.setupwizard.items.RestrictedSwitchItem
 import com.android.settings.display.AutoBrightnessScreen
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
-import com.google.android.setupdesign.items.Item
-import com.google.android.setupdesign.items.SwitchItem
 
 /** Controller for the Auto-Brightness switch item in the Accessibility Setup Wizard. */
 class AutoBrightnessSwitchItemController(
     private val context: Context,
-    item: Item,
-    private val autoBrightnessDataStore: KeyValueStore = AutoBrightnessScreen().storage(context),
-) : BaseItemController(item) {
+    item: RestrictedSwitchItem,
+    private val metadata: AutoBrightnessScreen = AutoBrightnessScreen(),
+    private val autoBrightnessDataStore: KeyValueStore = metadata.storage(context),
+) : RestrictedItemController<RestrictedSwitchItem>(item) {
 
+    private val key = metadata.key
     private var autoBrightnessObserver: KeyedObserver<String>? = null
 
-    override fun bindData(item: Item) {
-        if (item is SwitchItem) {
-            item.isChecked = autoBrightnessDataStore.getBoolean(AutoBrightnessScreen.KEY) ?: false
-
-            item.setOnCheckedChangeListener { _, isChecked -> updateDataStore(isChecked) }
-        }
+    override fun bindData(item: RestrictedSwitchItem) {
+        item.isChecked = autoBrightnessDataStore.getBoolean(key) ?: false
+        item.setOnCheckedChangeListener { _, isChecked -> updateDataStore(isChecked) }
     }
 
     override fun onStart() {
@@ -46,26 +44,28 @@ class AutoBrightnessSwitchItemController(
         val observer = KeyedObserver<String> { _, _ -> bindData(targetItem) }
         autoBrightnessObserver = observer
 
-        autoBrightnessDataStore.addObserver(
-            AutoBrightnessScreen.KEY,
-            observer,
-            context.mainExecutor,
-        )
+        autoBrightnessDataStore.addObserver(key, observer, context.mainExecutor)
+
+        // Hide this option if restricted. Following the guidance in b/384620216.
+        targetItem.isVisible = !targetItem.isRestricted
     }
 
     override fun onStop() {
         autoBrightnessObserver?.let {
-            autoBrightnessDataStore.removeObserver(AutoBrightnessScreen.KEY, it)
+            autoBrightnessDataStore.removeObserver(key, it)
             autoBrightnessObserver = null
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {
-        val switchItem = targetItem as? SwitchItem ?: return
-        updateDataStore(!switchItem.isChecked)
+    override fun onAction(activity: FragmentActivity) {
+        updateDataStore(!targetItem.isChecked)
     }
 
     private fun updateDataStore(value: Boolean) {
-        autoBrightnessDataStore.setBoolean(AutoBrightnessScreen.KEY, value)
+        if (autoBrightnessDataStore.getBoolean(key) == value) {
+            return
+        }
+        logItemValueChanged(key = key, value = if (value) 1 else 0)
+        autoBrightnessDataStore.setBoolean(key, value)
     }
 }

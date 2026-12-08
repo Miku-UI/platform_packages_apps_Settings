@@ -29,8 +29,6 @@ import com.android.settings.CatalystSettingsActivity
 import com.android.settings.R
 import com.android.settings.core.PreferenceScreenMixin
 import com.android.settings.utils.makeLaunchIntent
-import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
@@ -44,15 +42,7 @@ class SupervisionAppStoreFiltersActivity :
     CatalystSettingsActivity(SupervisionAppStoreFiltersScreen.KEY)
 
 @ProvidePreferenceScreen(SupervisionAppStoreFiltersScreen.KEY)
-open class SupervisionAppStoreFiltersScreen :
-    PreferenceScreenMixin, PreferenceAvailabilityProvider, PreferenceLifecycleProvider {
-
-    override val availabilityDescription = "The device must support the app store filters screen."
-
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
-
-    override fun isAvailable(context: Context) = Flags.enableAppStoreFiltersScreen()
-
+open class SupervisionAppStoreFiltersScreen : PreferenceScreenMixin, PreferenceLifecycleProvider {
     override val key: String
         get() = KEY
 
@@ -83,12 +73,38 @@ open class SupervisionAppStoreFiltersScreen :
 
     override fun onCreate(context: PreferenceLifecycleContext) {
         if (isContainer(context)) {
-            val preferenceGroup =
-                context.findPreference<PreferenceGroup>(SUPERVISION_APP_STORE_FILTERS_GROUP)
-            preferenceGroup?.let { group ->
-                group.removeAll()
-                val appStorePrefs = getAppStoreFiltersEntries(context)
-                appStorePrefs.forEach { pref -> group.addPreference(pref) }
+            val appStorePrefs = getAppStoreFiltersEntries(context)
+            if (Flags.enableAppStoreFiltersZeroStatePreference()) {
+                val isEmpty = appStorePrefs.isEmpty()
+
+                context
+                    .findPreference<Preference>(SupervisionAppStoreFiltersTopIntroPreference.KEY)
+                    ?.isVisible = !isEmpty
+                context
+                    .findPreference<PreferenceGroup>(SUPERVISION_APP_STORE_FILTERS_GROUP)
+                    ?.isVisible = !isEmpty
+                context
+                    .findPreference<Preference>(SupervisionAppStoreFiltersFooterPreference.KEY)
+                    ?.isVisible = !isEmpty
+                context
+                    .findPreference<Preference>(SupervisionAppStoreFiltersZeroStatePreference.KEY)
+                    ?.isVisible = isEmpty
+
+                if (!isEmpty) {
+                    val preferenceGroup =
+                        context.findPreference<PreferenceGroup>(SUPERVISION_APP_STORE_FILTERS_GROUP)
+                    preferenceGroup?.let { group ->
+                        group.removeAll()
+                        appStorePrefs.forEach { pref -> group.addPreference(pref) }
+                    }
+                }
+            } else {
+                val preferenceGroup =
+                    context.findPreference<PreferenceGroup>(SUPERVISION_APP_STORE_FILTERS_GROUP)
+                preferenceGroup?.let { group ->
+                    group.removeAll()
+                    appStorePrefs.forEach { pref -> group.addPreference(pref) }
+                }
             }
         }
     }
@@ -148,7 +164,13 @@ open class SupervisionAppStoreFiltersScreen :
     override fun getPreferenceHierarchy(context: Context, coroutineScope: CoroutineScope) =
         preferenceHierarchy(context) {
             +SupervisionAppStoreFiltersTopIntroPreference() order -100
-            +UntitledPreferenceCategoryMetadata(SUPERVISION_APP_STORE_FILTERS_GROUP, purpose = R.string.supervision_app_store_filters_group_purpose) order 0
+            +UntitledPreferenceCategoryMetadata(
+                SUPERVISION_APP_STORE_FILTERS_GROUP,
+                purpose = R.string.supervision_app_store_filters_group_purpose,
+            ) order 0
+            if (Flags.enableAppStoreFiltersZeroStatePreference()) {
+                +SupervisionAppStoreFiltersZeroStatePreference() order 50
+            }
             +SupervisionAppStoreFiltersFooterPreference() order 100
         }
 

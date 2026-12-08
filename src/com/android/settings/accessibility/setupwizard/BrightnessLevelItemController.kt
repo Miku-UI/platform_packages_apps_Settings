@@ -18,57 +18,64 @@ package com.android.settings.accessibility.setupwizard
 
 import android.app.ActivityOptions
 import android.content.Context
+import android.content.Intent
+import android.os.UserHandle
 import androidx.fragment.app.FragmentActivity
+import com.android.settings.accessibility.setupwizard.items.RestrictedItem
 import com.android.settings.display.BrightnessLevelPreference
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
-import com.google.android.setupdesign.items.Item
+import com.android.systemui.shared.Flags.brightnessSystemUiDialog
 
 /** Controller for managing the brightness level item in the Setup Wizard. */
 class BrightnessLevelItemController(
     private val context: Context,
-    item: Item,
-    private val brightnessLevelDataStore: KeyValueStore =
-        BrightnessLevelPreference().storage(context),
-) : BaseItemController(item) {
+    item: RestrictedItem,
+    private val metadata: BrightnessLevelPreference = BrightnessLevelPreference(),
+    private val brightnessLevelDataStore: KeyValueStore = metadata.storage(context),
+) : RestrictedItemController<RestrictedItem>(item) {
 
-    private val brightnessLevelMetadata: BrightnessLevelPreference = BrightnessLevelPreference()
+    private val key = metadata.key
     private var brightnessObserver: KeyedObserver<String>? = null
 
-    override fun bindData(item: Item) = updateSummary()
+    override fun bindData(item: RestrictedItem) {
+        item.summary = metadata.getSummary(context)
+    }
 
     override fun onStart() {
         super.onStart()
-        val observer = KeyedObserver<String> { _, _ -> updateSummary() }
+        val observer = KeyedObserver<String> { _, _ -> bindData(targetItem) }
         brightnessObserver = observer
 
-        brightnessLevelDataStore.addObserver(
-            BrightnessLevelPreference.KEY,
-            observer,
-            context.mainExecutor,
-        )
+        brightnessLevelDataStore.addObserver(key, observer, context.mainExecutor)
+
+        // Hide this option if restricted. Following the guidance in b/384620216.
+        targetItem.isVisible = !targetItem.isRestricted
     }
 
     override fun onStop() {
         brightnessObserver?.let {
-            brightnessLevelDataStore.removeObserver(BrightnessLevelPreference.KEY, it)
+            brightnessLevelDataStore.removeObserver(key, it)
             brightnessObserver = null
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {
-        brightnessLevelMetadata.intent(context)?.let { intent ->
+    override fun onAction(activity: FragmentActivity) {
+        logItemClick(activity)
+        metadata.intent(context)?.let { intent ->
             val options =
                 ActivityOptions.makeCustomAnimation(
                     context,
                     android.R.anim.fade_in,
                     android.R.anim.fade_out,
                 )
-            activity.startActivityForResult(intent, 0, options.toBundle())
+            if (brightnessSystemUiDialog()) {
+                intent.addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY)
+                context.sendBroadcastAsUser(intent, UserHandle.SYSTEM)
+            } else {
+                options.setOverrideTaskTransition(true)
+                context.startActivityAsUser(intent, options.toBundle(), UserHandle.SYSTEM)
+            }
         }
-    }
-
-    private fun updateSummary() {
-        targetItem.summary = brightnessLevelMetadata.getSummary(context)
     }
 }

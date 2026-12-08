@@ -29,6 +29,7 @@ class AppFunctionMetricsLogger : AppFunctionMetricsLoggerInterface {
         callingPackage: String,
         latencyMs: Long,
         context: Context,
+        keys: List<String>,
     ) {
         val callingPackageUid = getCallingPackageUid(callingPackage, context)
         SettingsStatsLog.write(
@@ -37,6 +38,8 @@ class AppFunctionMetricsLogger : AppFunctionMetricsLoggerInterface {
             callingPackageUid,
             latencyMs,
             0, /* errorCode */
+            intArrayOf(),
+            keys.toTypedArray(),
         )
     }
 
@@ -45,6 +48,7 @@ class AppFunctionMetricsLogger : AppFunctionMetricsLoggerInterface {
         errorCode: Int,
         context: Context,
         functionType: Int?,
+        keys: List<String>,
     ) {
         val callingPackageUid = getCallingPackageUid(callingPackage, context)
         SettingsStatsLog.write(
@@ -53,6 +57,8 @@ class AppFunctionMetricsLogger : AppFunctionMetricsLoggerInterface {
             callingPackageUid,
             0, /* latencyMillis */
             errorCode,
+            intArrayOf(),
+            keys.toTypedArray(),
         )
     }
 
@@ -75,11 +81,15 @@ fun DeviceStateAppFunctionType.toMetricsId(): Int {
         DeviceStateAppFunctionType.GET_APPS -> SettingsEnums.APP_FUNCTION_GET_APPS
         DeviceStateAppFunctionType.GET_METADATA -> SettingsEnums.APP_FUNCTION_GET_METADATA
         DeviceStateAppFunctionType.GET_DEVICE_STATE -> SettingsEnums.APP_FUNCTION_GET_DEVICE_STATE
+        DeviceStateAppFunctionType.GET_DEVICE_STATE_ITEMS ->
+            SettingsEnums.APP_FUNCTION_GET_DEVICE_STATE_ITEMS
         DeviceStateAppFunctionType.SET_DEVICE_STATE -> SettingsEnums.APP_FUNCTION_SET_DEVICE_STATE
         DeviceStateAppFunctionType.ADJUST_DEVICE_STATE_BY_PERCENTAGE ->
             SettingsEnums.APP_FUNCTION_ADJUST_DEVICE_STATE_BY_PERCENTAGE
         DeviceStateAppFunctionType.OFFSET_DEVICE_STATE_BY_VALUE ->
             SettingsEnums.APP_FUNCTION_OFFSET_DEVICE_STATE_BY_VALUE
         DeviceStateAppFunctionType.GET_UNCATEGORIZED -> SettingsEnums.APP_FUNCTION_GET_UNCATEGORIZED
+        DeviceStateAppFunctionType.GET_DEVICE_STATE_SCREENS ->
+            SettingsEnums.APP_FUNCTION_GET_DEVICE_STATE_SCREENS
     }
 }

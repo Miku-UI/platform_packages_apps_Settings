@@ -16,13 +16,17 @@
 
 package com.android.settings.gestures
 
+import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
+import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 
 // LINT.IfChange
 @ProvidePreferenceScreen(SwipeToNotificationApiScreen.KEY)
@@ -35,7 +39,7 @@ class SwipeToNotificationApiScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.gesture_swipe_down_fingerprint_screen_preconditions) {
+        precondition(R.string.gesture_swipe_down_fingerprint_screen_preconditions) {
             if (SwipeToNotificationPreferenceController.isAvailable(context)) {
                 Allowed
             } else {
@@ -44,10 +48,29 @@ class SwipeToNotificationApiScreen :
                 )
             }
         }
+        preference(
+            key = PREFERENCE_KEY,
+            purpose = R.string.gesture_swipe_down_fingerprint_purpose,
+            type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
+        ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            flag { Flags.catalystMigration26q3() }
+            get {
+                execute { SwipeToNotificationPreferenceController.isSwipeToNotificationOn(context) }
+            }
+            set {
+                permissions(WRITE_SECURE_SETTINGS)
+                execute { value ->
+                    SwipeToNotificationPreferenceController.setSwipeToNotification(context, value)
+                }
+            }
+        }
     }
 
     companion object {
         const val KEY = "gesture_swipe_down_fingerprint_screen"
+        internal const val PREFERENCE_KEY = "prf_gesture_swipe_down_fingerprint_enabled"
     }
 }
 // LINT.ThenChange(SwipeToNotificationSettings.java,

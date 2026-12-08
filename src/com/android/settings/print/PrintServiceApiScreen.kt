@@ -22,6 +22,7 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.overlay.FeatureFactory.Companion.featureFactory
 import com.android.settings.print.PrintRepository.PrintServiceDisplayInfo
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -29,9 +30,9 @@ import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
+import com.android.settingslib.metadata.preferencesapi.unsafe
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import com.android.settingslib.metadata.preferencesapi.unsafe
 
 // LINT.IfChange
 /**
@@ -59,15 +60,17 @@ class PrintServiceApiScreen :
                 type =
                     GeneratedParameterType(
                         R.string.print_service_parameter_description,
-                        key = "PrintServiceComponent"
+                        key = "PrintServiceComponent",
                     ) {
-                        fetchDisplayInfos().map { GeneratedValue(it.componentName.unsafe(), it.title.unsafe()) }
+                        fetchDisplayInfos().map {
+                            GeneratedValue(it.componentName.unsafe(), it.title.unsafe())
+                        }
                     },
             )
 
-            prepareScreenExtras { keyParameters, extras ->
+            prepareScreenExtras { extras ->
                 val componentName =
-                    keyParameters[EXTRA_SERVICE_COMPONENT_NAME] ?: return@prepareScreenExtras
+                    parameters[EXTRA_SERVICE_COMPONENT_NAME] ?: return@prepareScreenExtras
                 findDisplayInfo(componentName)?.let { info ->
                     extras.putString(EXTRA_SERVICE_COMPONENT_NAME, componentName)
                     extras.putString(EXTRA_TITLE, info.title)
@@ -76,7 +79,12 @@ class PrintServiceApiScreen :
             }
         }
 
-        preference(PRINT_SWITCH_KEY, PRINT_SWITCH_PURPOSE, AnyBoolean) {
+        preference(
+            PRINT_SWITCH_KEY,
+            PRINT_SWITCH_PURPOSE,
+            AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
+        ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
             get {
@@ -116,7 +124,7 @@ class PrintServiceApiScreen :
         const val EXTRA_SERVICE_COMPONENT_NAME = "EXTRA_SERVICE_COMPONENT_NAME"
         const val EXTRA_TITLE = "EXTRA_TITLE"
         const val EXTRA_CHECKED = "EXTRA_CHECKED"
-        const val PRINT_SWITCH_KEY = "print_service_switch"
+        const val PRINT_SWITCH_KEY = "prf_print_service_enabled"
         private val PRINT_SWITCH_PURPOSE = R.string.print_switch_purpose
     }
 }

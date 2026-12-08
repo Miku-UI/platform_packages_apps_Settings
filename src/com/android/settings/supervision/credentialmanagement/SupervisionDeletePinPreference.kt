@@ -32,7 +32,9 @@ import android.os.ServiceManager
 import android.os.UserHandle
 import android.os.UserManager
 import android.text.Html
+import android.text.SpannableString
 import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -52,6 +54,7 @@ import com.android.settings.supervision.shared.areAnyUsersExceptCurrentSupervise
 import com.android.settings.supervision.shared.deleteSupervisionData
 import com.android.settings.supervision.shared.supervisionRoleHolders
 import com.android.settingslib.HelpUtils
+import com.android.settingslib.Utils
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
@@ -83,12 +86,23 @@ class SupervisionDeletePinPreference() :
     override fun tags(context: Context) = arrayOf(UI_ONLY_PREFERENCE)
 
     override fun getTitle(context: Context): CharSequence {
-        if (!Flags.enableSupervisionSettingsUiUpdates()) {
-            return context.getString(R.string.supervision_delete_pin_preference_title)
-        }
-
         if (context.supervisionRoleHolders.isEmpty()) {
-            return context.getString(R.string.supervision_delete_pin_turn_off_controls_button_label)
+            val turnOffControlsLabel =
+                context.getString(R.string.supervision_delete_pin_turn_off_controls_button_label)
+
+            if (Flags.updateSupervisionDeletePinColor()) {
+                val spannableString = SpannableString(turnOffControlsLabel)
+                val errorColor = Utils.getColorErrorDefaultColor(context)
+
+                spannableString.setSpan(
+                    ForegroundColorSpan(errorColor),
+                    /* start= */ 0,
+                    turnOffControlsLabel.length,
+                    /* flags= */ Spanned.SPAN_INCLUSIVE_INCLUSIVE,
+                )
+                return spannableString
+            }
+            return turnOffControlsLabel
         }
 
         return context.getString(R.string.supervision_delete_pin_preference_title)
@@ -131,26 +145,6 @@ class SupervisionDeletePinPreference() :
                 .setTitle(R.string.supervision_delete_pin_error_header)
                 .setMessage(R.string.supervision_delete_pin_error_message)
                 .setPositiveButton(R.string.okay, null)
-            showDialog(builder)
-            return
-        }
-
-        if (!Flags.enableSupervisionSettingsUiUpdates()) {
-            if (context.areAnyUsersExceptCurrentSupervised(supervisionManager, userManager)) {
-                builder
-                    .setTitle(R.string.supervision_delete_pin_supervision_enabled_header)
-                    .setMessage(R.string.supervision_delete_pin_supervision_enabled_message)
-                    .setPositiveButton(R.string.okay, null)
-                    .setNegativeButton(R.string.learn_more, { _, _ -> onLearnMore() })
-            } else {
-                builder
-                    .setTitle(R.string.supervision_delete_pin_confirm_header)
-                    .setMessage(R.string.supervision_delete_pin_confirm_message)
-                    .setPositiveButton(R.string.supervision_delete_button_label) { _, _ ->
-                        onConfirmDeleteClick()
-                    }
-                    .setNegativeButton(R.string.cancel, null)
-            }
             showDialog(builder)
             return
         }
@@ -288,14 +282,6 @@ class SupervisionDeletePinPreference() :
 
     fun onPinConfirmed(resultCode: Int) {
         if (resultCode == Activity.RESULT_OK) {
-            if (!Flags.enableSupervisionSettingsUiUpdates()) {
-                deleteSupervisionData(
-                    lifeCycleContext,
-                    disableSupervision = true,
-                    ACTION_SUPERVISION_DELETE_PIN,
-                )
-                return
-            }
 
             val roleHolders = lifeCycleContext.supervisionRoleHolders
             val supervisionManager =
@@ -348,10 +334,7 @@ class SupervisionDeletePinPreference() :
         logAction: Int,
     ) {
         if (lifeCycleContext.deleteSupervisionData(disableSupervision)) {
-            if (Flags.enableSupervisionSettingsUiUpdates()) {
-                clearBannerDismissalState(lifecycleContext)
-            }
-
+            clearBannerDismissalState(lifecycleContext)
             showDeletePinSuccessToast(lifeCycleContext)
             lifeCycleContext.notifyPreferenceChange(KEY)
             logAction(lifeCycleContext, logAction)

@@ -138,6 +138,28 @@ public class ActionDisabledByAdminDialogTest {
         assertEquals(expectedAdmin, mDialog.getEnforcingAdmin(intent));
     }
 
+    // TODO(b/414733570): When the flag is fully rolled out and ready for clean-up, use the
+    // testcase with the feature flag enabled instead.
+    @RequiresFlagsDisabled(Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @EnableFlags(Flags.FLAG_ENFORCING_ADMIN_EXTRA_ENABLED)
+    @Test
+    public void testGetEnforcingAdmin_withExtraUser() {
+        final int userId = 123;
+        final UserHandle userHandle = UserHandle.of(userId);
+        final String restriction = "someRestriction";
+        final EnforcingAdmin expectedAdmin =
+                new EnforcingAdmin("test.pkg", new UnknownAuthority(), userHandle);
+        when(mDevicePolicyManager.getEnforcingAdmin(userId, restriction)).thenReturn(expectedAdmin);
+
+        final Intent intent = new Intent(ACTION_SHOW_ADMIN_SUPPORT_DETAILS);
+        intent.putExtra(Intent.EXTRA_USER, userHandle);
+        intent.putExtra(Intent.EXTRA_USER_ID, 456);
+        intent.putExtra(DevicePolicyManager.EXTRA_RESTRICTION, restriction);
+
+        // Verify EXTRA_USER should take precedence.
+        assertEquals(expectedAdmin, mDialog.getEnforcingAdmin(intent));
+    }
+
     @EnableFlags({Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
             Flags.FLAG_ENFORCING_ADMIN_EXTRA_ENABLED})
     @Test
@@ -154,6 +176,29 @@ public class ActionDisabledByAdminDialogTest {
         final Intent intent = new Intent(ACTION_SHOW_ADMIN_SUPPORT_DETAILS);
         intent.putExtra(Intent.EXTRA_USER_ID, userId);
         intent.putExtra(DevicePolicyManager.EXTRA_RESTRICTION, restriction);
+
+        assertEquals(expectedAdmin, mDialog.getEnforcingAdmin(intent));
+    }
+
+    @EnableFlags({Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
+            Flags.FLAG_ENFORCING_ADMIN_EXTRA_ENABLED})
+    @Test
+    public void testGetEnforcingAdmin_dpmPolicyTransparencyRefactorEnabled_policyIdentifierRestriction() {
+        final int userId = 123;
+        final String restriction = DevicePolicyIdentifiers.MAX_TIME_TO_LOCK_POLICY;
+        final EnforcingAdmin expectedAdmin = new EnforcingAdmin("test.pkg", new UnknownAuthority(),
+                UserHandle.of(userId));
+        final PolicyEnforcementInfo policyEnforcementInfo = new PolicyEnforcementInfo(
+                List.of(expectedAdmin));
+        when(mDevicePolicyManager.getEnforcingAdminsForPolicy(
+                DevicePolicyIdentifiers.getIdentifierForUserRestriction(restriction),
+                userId)).thenThrow(new IllegalArgumentException());
+        when(mDevicePolicyManager.getEnforcingAdminsForPolicy(
+                restriction, userId)).thenReturn(policyEnforcementInfo);
+        final Intent intent = new Intent(ACTION_SHOW_ADMIN_SUPPORT_DETAILS);
+        intent.putExtra(Intent.EXTRA_USER_ID, userId);
+        intent.putExtra(DevicePolicyManager.EXTRA_RESTRICTION, restriction);
+        intent.putExtra(DevicePolicyManager.EXTRA_ENFORCING_ADMIN, expectedAdmin);
 
         assertEquals(expectedAdmin, mDialog.getEnforcingAdmin(intent));
     }

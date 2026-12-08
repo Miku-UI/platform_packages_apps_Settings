@@ -43,6 +43,7 @@ import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.telephony.CarrierConfigManager;
+import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.telephony.ims.ImsMmTelManager;
 import android.telephony.satellite.SatelliteManager;
@@ -131,7 +132,6 @@ public class WifiCallingSettingsForSubTest {
     @Before
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
-        mSetFlagsRule.enableFlags(android.telecom.flags.Flags.FLAG_TELECOM_MAINLINE_API);
 
         mContext = RuntimeEnvironment.application;
         doReturn(mContext.getTheme()).when(mActivity).getTheme();
@@ -212,6 +212,17 @@ public class WifiCallingSettingsForSubTest {
 
         // Verify that finish() is called
         verify(mFragment).finish();
+    }
+
+    @Test
+    public void onViewCreated_invalidSubId_shouldFinish() {
+        ReflectionHelpers.setField(mFragment, "mSubId",
+              SubscriptionManager.INVALID_SUBSCRIPTION_ID);
+
+        mFragment.onViewCreated(mView, null);
+
+        verify(mFragment).finish();
+        verify(mFragment, never()).getWifiCallingRepository();
     }
 
     @Test
@@ -318,7 +329,7 @@ public class WifiCallingSettingsForSubTest {
     @Test
     public void onSwitchChanged_enableSetting_shouldLaunchWfcDisclaimerFragment() {
         final ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
-
+        mQueryImsState.setIsEnabledByUser(false);
         mFragment.onCheckedChanged(null, true);
 
         // Check the WFC disclaimer fragment is launched.
@@ -327,6 +338,16 @@ public class WifiCallingSettingsForSubTest {
         final Intent intent = intentCaptor.getValue();
         assertThat(intent.getStringExtra(EXTRA_SHOW_FRAGMENT))
                 .isEqualTo(WifiCallingDisclaimerFragment.class.getName());
+    }
+
+    @Test
+    public void onSwitchChanged_enableSettingButAlreadyEnabled_doNothing() {
+        mQueryImsState.setIsEnabledByUser(true);
+        mFragment.onCheckedChanged(null, true);
+
+        // Check the WFC disclaimer fragment is launched.
+        verify(mFragment, times(0)).startActivityForResult(any(),
+                eq(WifiCallingSettingsForSub.REQUEST_CHECK_WFC_DISCLAIMER));
     }
 
     @Test

@@ -20,6 +20,8 @@ import static android.os.UserManager.DISALLOW_ADD_USER;
 import static android.os.UserManager.DISALLOW_REMOVE_USER;
 
 import static com.android.settings.testutils.DevicePolicyUtils.DPC_ADMIN;
+import static com.android.settings.testutils.DevicePolicyUtils.SUPERVISION_SYSTEM_ADMIN;
+import static com.android.settings.testutils.DevicePolicyUtils.SYSTEM_ADMIN;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -34,6 +36,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.SystemProperties;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -166,7 +169,146 @@ public class GuestTelephonyPreferenceControllerTest {
 
     @Test
     @EnableFlags(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @DisableFlags(
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
     public void updateState_removeUserRestricted_shouldDisplayPreference_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setDisabledByAdmin(SUPERVISION_SYSTEM_ADMIN);
+    }
+
+    @Test
+    @EnableFlags({android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES})
+    public void updateState_removeUserRestricted_supervisionEnabled_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setUserRestriction(DISALLOW_REMOVE_USER);
+    }
+
+    @Test
+    @EnableFlags(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @DisableFlags(
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
+    public void updateState_addUserRestricted_shouldDisplayPreference_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(Collections.EMPTY_LIST));
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_ADD_USER,
+                new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setDisabledByAdmin(SUPERVISION_SYSTEM_ADMIN);
+    }
+
+    @Test
+    @EnableFlags({android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES})
+    public void updateState_addUserRestricted_supervisionEnabled_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(Collections.EMPTY_LIST));
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_ADD_USER,
+                new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setUserRestriction(DISALLOW_ADD_USER);
+    }
+
+    @Test
+    @EnableFlags({
+            android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES
+    })
+    public void updateState_removeUserRestrictedByDpc_supervisionEnabled_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(List.of(DPC_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setUserRestriction(DISALLOW_REMOVE_USER);
+    }
+
+    @Test
+    @EnableFlags(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @DisableFlags(android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
+    public void updateState_removeUserRestrictedByDpc_shouldDisplayPreference_disabledByAdmin() {
         assumeTrue("Device does not have telephony feature ",
                 mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
         SystemProperties.set("fw.max_users", Long.toBinaryString(4));
@@ -190,8 +332,11 @@ public class GuestTelephonyPreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
-    public void updateState_addUserRestricted_shouldDisplayPreference_disabledByAdmin() {
+    @EnableFlags({
+            android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED,
+            android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES
+    })
+    public void updateState_removeUserRestrictedBySystem_supervisionEnabled_disabledByAdmin() {
         assumeTrue("Device does not have telephony feature ",
                 mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
         SystemProperties.set("fw.max_users", Long.toBinaryString(4));
@@ -202,9 +347,7 @@ public class GuestTelephonyPreferenceControllerTest {
         mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
         mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
         mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
-                new PolicyEnforcementInfo(Collections.EMPTY_LIST));
-        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_ADD_USER,
-                new PolicyEnforcementInfo(List.of(DPC_ADMIN)));
+                new PolicyEnforcementInfo(List.of(SYSTEM_ADMIN)));
 
         final GuestTelephonyPreferenceController controller =
                 new GuestTelephonyPreferenceController(mContext, "fake_key");
@@ -213,7 +356,33 @@ public class GuestTelephonyPreferenceControllerTest {
         controller.updateState(preference);
 
         verify(preference).setVisible(true);
-        verify(preference).setDisabledByAdmin(DPC_ADMIN);
+        verify(preference).setUserRestriction(DISALLOW_REMOVE_USER);
+    }
+
+    @Test
+    @EnableFlags(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @DisableFlags(android.app.supervision.flags.Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
+    public void updateState_removeUserRestrictedBySystem_shouldDisplayPreference_disabledByAdmin() {
+        assumeTrue("Device does not have telephony feature ",
+                mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        SystemProperties.set("fw.max_users", Long.toBinaryString(4));
+        mUserManager.setIsAdminUser(true);
+        mUserManager.setUserSwitcherEnabled(true);
+        mUserManager.setSupportsMultipleUsers(true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_RESTRICTED, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_SYSTEM, true);
+        mUserManager.setUserTypeSupported(UserManager.USER_TYPE_FULL_GUEST, true);
+        mDpm.setPolicyEnforcementInfoForUserRestriction(DISALLOW_REMOVE_USER,
+                new PolicyEnforcementInfo(List.of(SYSTEM_ADMIN)));
+
+        final GuestTelephonyPreferenceController controller =
+                new GuestTelephonyPreferenceController(mContext, "fake_key");
+        final RestrictedSwitchPreference preference = mock(RestrictedSwitchPreference.class);
+
+        controller.updateState(preference);
+
+        verify(preference).setVisible(true);
+        verify(preference).setDisabledByAdmin(SYSTEM_ADMIN);
     }
 
 }

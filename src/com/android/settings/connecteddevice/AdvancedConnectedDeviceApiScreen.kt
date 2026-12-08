@@ -24,7 +24,9 @@ import com.android.settings.flags.Flags
 import com.android.settings.network.AirplaneModePreference
 import com.android.settings.network.AirplaneModeSettingsScreen
 import com.android.settings.uwb.UwbPreferenceController
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -51,25 +53,30 @@ class AdvancedConnectedDeviceApiScreen :
             key = UWB_KEY,
             type = AnyBoolean,
             purpose = R.string.connection_preferences_uwb_purpose,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.uwb_settings_general_precondition) {
-                if (isUwbUserRestricted(context)) {
-                    EnterpriseRestriction(R.string.uwb_settings_unavailable_user_restriction)
+            precondition(R.string.uwb_policy_precondition) {
+                if (!isUwbUserRestricted(context)) {
+                    Allowed
                 } else {
-                    val uwbController = getUwbController(context)
-                    when (uwbController.availabilityStatus) {
-                        UwbPreferenceController.UNSUPPORTED_ON_DEVICE ->
-                            HardwareUnsupported(R.string.uwb_settings_unavailable_hardware)
-                        UwbPreferenceController.CONDITIONALLY_UNAVAILABLE ->
-                            RegionalRestriction(R.string.uwb_settings_unavailable_regulation)
-                        else -> Allowed
-                    }
+                    EnterpriseRestriction(R.string.uwb_settings_unavailable_user_restriction)
                 }
             }
+            precondition(R.string.uwb_settings_general_precondition) {
+                val uwbController = getUwbController(context)
+                when (uwbController.availabilityStatus) {
+                    UwbPreferenceController.UNSUPPORTED_ON_DEVICE ->
+                        HardwareUnsupported(R.string.uwb_settings_unavailable_hardware)
+                    UwbPreferenceController.CONDITIONALLY_UNAVAILABLE ->
+                        RegionalRestriction(R.string.uwb_settings_unavailable_regulation)
+                    else -> Allowed
+                }
+            }
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get { execute { getUwbController(context).isChecked } }
             set {
                 permissions(permission.UWB_PRIVILEGED)
-                preconditions(R.string.uwb_settings_set_precondition) {
+                precondition(R.string.uwb_settings_set_precondition) {
                     val uwbController = getUwbController(context)
                     when (uwbController.availabilityStatus) {
                         UwbPreferenceController.DISABLED_DEPENDENT_SETTING ->
@@ -88,7 +95,7 @@ class AdvancedConnectedDeviceApiScreen :
 
     companion object {
         const val KEY = "api_connection_preferences"
-        const val UWB_KEY = "uwb_settings"
+        const val UWB_KEY = "prf_ultra_wideband_enabled"
 
         private fun getUwbController(context: Context) = UwbPreferenceController(context, UWB_KEY)
 

@@ -17,6 +17,7 @@
 package com.android.settings.appfunctions.utils
 
 import android.content.Context
+import android.content.res.Resources
 import android.service.settings.preferences.SettingsPreferenceValue
 import android.util.Log
 import com.android.settings.appfunctions.PreferenceServiceClient
@@ -51,13 +52,11 @@ data class PreferenceDetails(
     val isAvailable: Boolean,
     val isEnabled: Boolean,
     val isWriteable: Boolean,
-    val hasError: Boolean
+    val hasError: Boolean,
+    val purpose: String?,
 )
 
-data class SettingsPreferenceValueResult(
-    val value: SettingsPreferenceValue?,
-    val hasError: Boolean
-)
+data class SettingsPreferenceValueResult(val value: SettingsPreferenceValue?, val hasError: Boolean)
 
 /** Helper method to get a preference value using the SettingsPreferenceServiceClient. */
 suspend fun getPreference(
@@ -87,22 +86,37 @@ suspend fun getPreference(
             return null
         }
 
-        val result = preferenceProto.toSettingsPreferenceValue()
-        Log.d(TAG, "Result value: $result")
-
-        val sensitivityLevelString = getSensitivityLevelString(preferenceProto)
-
-        PreferenceDetails(
-            settingsPreferenceValue = result.value,
-            sensitivityLevel = sensitivityLevelString,
-            isAvailable = preferenceProto.available,
-            isEnabled = preferenceProto.enabled,
-            isWriteable = preferenceProto.writable,
-            hasError = result.hasError
-        )
+        return preferenceProto.toPreferenceDetails(context)
     } catch (e: Exception) {
         Log.e(TAG, "Error getting preference value", e)
         null
+    }
+}
+
+/** Helper method to get multiple preferences value using the SettingsPreferenceServiceClient. */
+suspend fun getPreferences(
+    context: Context,
+    coordinates: List<PreferenceCoordinate>,
+): Map<PreferenceCoordinate, PreferenceDetails?> {
+    Log.d(TAG, "getPreferences started for ${coordinates.size} coordinates")
+    val catalystRequest =
+        PreferenceGetterRequest(coordinates.toTypedArray(), PreferenceGetterFlags.ALL)
+
+    return try {
+        val client = PreferenceServiceClient(context)
+        val response: PreferenceGetterResponse = client.use { it.getPreferences(catalystRequest) }
+
+        coordinates.associateWith { coord ->
+            val preferenceProto: PreferenceProto? = response.preferences[coord]
+            if (preferenceProto == null) {
+                null
+            } else {
+                preferenceProto.toPreferenceDetails(context)
+            }
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "Error getting preferences", e)
+        emptyMap()
     }
 }
 
@@ -167,60 +181,58 @@ suspend fun setPreference(
 private fun PreferenceProto.toSettingsPreferenceValue(): SettingsPreferenceValueResult {
     var hasError = false
 
-    val settingsPreferenceValue = if (hasValue()) {
-        val protoValue = value
-        when {
-            protoValue.hasBooleanValue() -> {
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_BOOLEAN)
-                    .setBooleanValue(protoValue.booleanValue)
-                    .build()
-            }
+    val settingsPreferenceValue =
+        if (hasValue()) {
+            val protoValue = value
+            when {
+                protoValue.hasBooleanValue() -> {
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_BOOLEAN)
+                        .setBooleanValue(protoValue.booleanValue)
+                        .build()
+                }
 
-            protoValue.hasIntValue() -> {
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_INT)
-                    .setIntValue(protoValue.intValue)
-                    .build()
-            }
+                protoValue.hasIntValue() -> {
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_INT)
+                        .setIntValue(protoValue.intValue)
+                        .build()
+                }
 
-            protoValue.hasStringValue() -> {
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_STRING)
-                    .setStringValue(protoValue.stringValue)
-                    .build()
-            }
+                protoValue.hasStringValue() -> {
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_STRING)
+                        .setStringValue(protoValue.stringValue)
+                        .build()
+                }
 
-            protoValue.hasLongValue() -> {
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_LONG)
-                    .setLongValue(protoValue.longValue)
-                    .build()
-            }
+                protoValue.hasLongValue() -> {
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_LONG)
+                        .setLongValue(protoValue.longValue)
+                        .build()
+                }
 
-            protoValue.hasFloatValue() -> {
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_DOUBLE)
-                    .setDoubleValue(protoValue.floatValue.toDouble())
-                    .build()
-            }
+                protoValue.hasFloatValue() -> {
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_DOUBLE)
+                        .setDoubleValue(protoValue.floatValue.toDouble())
+                        .build()
+                }
 
-            protoValue.hasError() -> {
-                hasError = true
-                SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_STRING)
-                    .setStringValue("${protoValue.error.error}")
-                    .build()
-            }
+                protoValue.hasError() -> {
+                    hasError = true
+                    SettingsPreferenceValue.Builder(SettingsPreferenceValue.TYPE_STRING)
+                        .setStringValue("${protoValue.error.error}")
+                        .build()
+                }
 
-            else -> {
-                hasError = true
-                null
+                else -> {
+                    hasError = true
+                    null
+                }
             }
+        } else {
+            hasError = true
+            null
         }
-    } else {
-        hasError = true
-        null
-    }
 
-    return SettingsPreferenceValueResult(
-        value = settingsPreferenceValue,
-        hasError = hasError
-    )
+    return SettingsPreferenceValueResult(value = settingsPreferenceValue, hasError = hasError)
 }
 
 /** Helper method to convert a SettingsPreferenceValue to its string representation. */
@@ -275,19 +287,64 @@ fun toSettingsPreferenceValue(value: String, type: Int?): SettingsPreferenceValu
 
 fun determineParamName(screenKey: String): String? {
     val schema = PreferenceScreenRegistry.getScreenParametersSchema(screenKey)
-    if (schema != null) {
-        try {
-            val field = schema.javaClass.getDeclaredField("schema")
-            // TODO b/483316989: get the schema without altering the `isAccessible` field.
-            field.isAccessible = true
-            val map = field.get(schema) as? Map<*, *>
-            if (!map.isNullOrEmpty()) {
-                // TODO b/483316989: handle all parameters.
-                return map.keys.first() as? String
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to determine param name from schema via reflection", e)
-        }
+
+    // TODO b/483316989: handle all parameters.
+    return schema?.getParameters()?.keys?.firstOrNull()
+}
+
+/**
+ * Resolves the screen key and preference key from a raw preference key.
+ *
+ * The supported [rawKey] format can be either "<screenKey>/<preferenceKey>", or "<preferenceKey>".
+ * This utility function checks if [rawKey] contains a slash (`/`) to decide which format was
+ * passed to it.
+ * If [rawKey] is preference key, the screen key is resolved from the [PreferenceScreenRegistry]
+ * mapping.
+ *
+ * @param context The Android context.
+ * @param rawKey The raw key string (e.g. "<screenKey>/<preferenceKey>" or "<preferenceKey>").
+ * @return A [Pair] of `(screenKey, preferenceKey)`.
+ */
+suspend fun resolveScreenAndPreferenceKey(
+    context: Context,
+    rawKey: String,
+): Pair<String?, String> {
+    return if (rawKey.contains("/")) {
+        val keyParts = rawKey.split("/", limit = 2)
+        val screenKey = keyParts[0].ifEmpty { null }
+        val key = keyParts.getOrElse(1) { rawKey }
+
+        Pair(screenKey, key)
+    } else {
+        val screenKey = PreferenceScreenRegistry.getScreenKeyForPreference(context, rawKey)
+
+        Pair(screenKey, rawKey)
     }
-    return null
+}
+
+private fun PreferenceProto.toPreferenceDetails(context: Context): PreferenceDetails {
+    val result = toSettingsPreferenceValue()
+    val sensitivityLevelString = getSensitivityLevelString(this)
+
+    val purposeString =
+        if (hasPurpose() && purpose != 0) {
+            try {
+                context.getString(purpose)
+            } catch (e: Resources.NotFoundException) {
+                Log.w(TAG, "Cannot get purpose for: $key", e)
+                null
+            }
+        } else {
+            null
+        }
+
+    return PreferenceDetails(
+        settingsPreferenceValue = result.value,
+        sensitivityLevel = sensitivityLevelString,
+        isAvailable = available,
+        isEnabled = enabled,
+        isWriteable = writable,
+        hasError = result.hasError,
+        purpose = purposeString,
+    )
 }

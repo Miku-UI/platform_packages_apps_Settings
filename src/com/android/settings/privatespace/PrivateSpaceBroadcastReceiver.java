@@ -38,10 +38,11 @@ public class PrivateSpaceBroadcastReceiver extends BroadcastReceiver {
             // Disable the PrivateSpaceAuthenticationActivity when
             // -Private Profile is not present and
             // -Private Profile cannot be added.
-            final int enableState = privateSpaceMaintainer.doesPrivateSpaceExist()
-                    || context.getSystemService(UserManager.class).canAddPrivateProfile()
+            // LINT.IfChange
+            final int enableState = privateSpaceMaintainer.isPrivateSpaceEntryPointEnabled()
                     ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                     : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            // LINT.ThenChange(PrivateSpaceAuthenticationApiScreen.kt)
             ComponentName privateSpaceAuth = new ComponentName(context,
                     PrivateSpaceAuthenticationActivity.class);
             Log.d(TAG, "Setting component " + privateSpaceAuth + " state: " + enableState);

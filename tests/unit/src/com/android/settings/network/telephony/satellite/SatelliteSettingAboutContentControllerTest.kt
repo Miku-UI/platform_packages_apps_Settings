@@ -44,6 +44,7 @@ class SatelliteSettingAboutContentControllerTest {
 
     @Mock private lateinit var mockTelephonyFeatureProvider: TelephonyFeatureProvider
     @Mock private lateinit var mockTelephonySettingsRepository: TelephonySettingsRepository
+    @Mock private lateinit var mockSatelliteSettingsRepository: SatelliteSettingsRepository
 
     private lateinit var context: Context
     private lateinit var controller: SatelliteSettingAboutContentController
@@ -58,6 +59,8 @@ class SatelliteSettingAboutContentControllerTest {
         val telephonyFeatureProvider = fakeFeatureFactory.mTelephonyFeatureProvider
         whenever(telephonyFeatureProvider.telephonyRepository)
             .thenReturn(mockTelephonySettingsRepository)
+        whenever(telephonyFeatureProvider.satelliteSettingsRepository)
+            .thenReturn(mockSatelliteSettingsRepository)
 
         whenever(mockTelephonySettingsRepository.getSimOperatorName(TEST_SUB_ID))
             .thenReturn(TEST_SIM_OPERATOR_NAME)

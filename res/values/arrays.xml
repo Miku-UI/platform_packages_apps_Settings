@@ -347,12 +347,14 @@
 
     <!-- Phase 2 options for PEAP -->
     <string-array name="wifi_peap_phase2_entries">
+        <item>@string/wifi_eap_phase2_automatic</item>
         <item>MSCHAPV2</item>
         <item>GTC</item>
     </string-array>
 
     <!-- Type of EAP method when EAP SIM, AKA, AKA' are supported -->
     <string-array name="wifi_peap_phase2_entries_with_sim_auth">
+        <item>@string/wifi_eap_phase2_automatic</item>
         <item translatable="false">MSCHAPV2</item>
         <item translatable="false">GTC</item>
         <item translatable="false">SIM</item>
@@ -362,6 +364,7 @@
 
     <!-- Phase 2 options for TTLS -->
     <string-array name="wifi_ttls_phase2_entries">
+        <item>@string/wifi_eap_phase2_automatic</item>
         <item>PAP</item>
         <item>MSCHAP</item>
         <item>MSCHAPV2</item>
@@ -638,33 +641,6 @@
         <item>Accessibility volume</item>
     </string-array>
 
-    <!-- Keys for the list of accessibility timeouts xml. -->
-    <string-array name="accessibility_timeout_control_selector_keys" translatable="false">
-        <item>accessibility_control_timeout_default</item>
-        <item>accessibility_control_timeout_10secs</item>
-        <item>accessibility_control_timeout_30secs</item>
-        <item>accessibility_control_timeout_1min</item>
-        <item>accessibility_control_timeout_2mins</item>
-    </string-array>
-
-    <!-- Values for the list of accessibility timeouts, pairs to Keys . -->
-    <integer-array name="accessibility_timeout_selector_values" translatable="false">
-        <item>0</item>
-        <item>10000</item>
-        <item>30000</item>
-        <item>60000</item>
-        <item>120000</item>
-    </integer-array>
-
-    <!-- Summaries of accessibility timeout, pairs to Values -->
-    <string-array name="accessibility_timeout_summaries" translatable="false">
-        <item>@string/accessibility_timeout_default</item>
-        <item>@string/accessibility_timeout_10secs</item>
-        <item>@string/accessibility_timeout_30secs</item>
-        <item>@string/accessibility_timeout_1min</item>
-        <item>@string/accessibility_timeout_2mins</item>
-    </string-array>
-
     <!-- Ethernet IP settings. -->
     <!-- Note that adding/removing/moving the items will need ethernet settings code change. -->
     <string-array name="ethernet_ip_settings">
@@ -682,13 +658,6 @@
         <item>@string/accessibility_long_press_timeout_option_short</item>
         <item>@string/accessibility_long_press_timeout_option_medium</item>
         <item>@string/accessibility_long_press_timeout_option_long</item>
-    </string-array>
-
-    <!-- Values for the list of long press timeout options. -->
-    <string-array name="long_press_timeout_selector_values" translatable="false">
-        <item>400</item>
-        <item>1000</item>
-        <item>1500</item>
     </string-array>
 
     <!-- Values for the list of long press timeout options. -->
@@ -1114,9 +1083,9 @@
     <!-- LINT.IfChange -->
     <!-- Summary for magnification cursor following modes for accessibility -->
     <string-array name="magnification_cursor_following_mode_summaries" translatable="false">
-        <item>@string/accessibility_magnification_cursor_following_continuous</item>
-        <item>@string/accessibility_magnification_cursor_following_center</item>
-        <item>@string/accessibility_magnification_cursor_following_edge</item>
+        <item>@string/accessibility_magnification_cursor_following_continuous_full_screen</item>
+        <item>@string/accessibility_magnification_cursor_following_center_full_screen</item>
+        <item>@string/accessibility_magnification_cursor_following_edge_full_screen</item>
     </string-array>
 
     <!-- Values for magnification cursor following modes for accessibility -->
@@ -1145,6 +1114,54 @@
         <item>13</item>
         <item>0</item>
     </integer-array>
+
+    <!-- Keys for color filter modes for accessibility -->
+    <string-array name="color_filter_mode_keys" translatable="false">
+        <item>color_filter_mode_red</item>
+        <item>color_filter_mode_orange</item>
+        <item>color_filter_mode_yellow</item>
+        <item>color_filter_mode_chartreuse</item>
+        <item>color_filter_mode_green</item>
+        <item>color_filter_mode_spring_green</item>
+        <item>color_filter_mode_cyan</item>
+        <item>color_filter_mode_azure</item>
+        <item>color_filter_mode_blue</item>
+        <item>color_filter_mode_violet</item>
+        <item>color_filter_mode_magenta</item>
+        <item>color_filter_mode_rose</item>
+    </string-array>
+
+    <!-- Values for display color filter modes for accessibility -->
+    <integer-array name="color_filter_type_values" translatable="false">
+        <item>0xff0000</item>
+        <item>0xff8000</item>
+        <item>0xffff00</item>
+        <item>0x80ff00</item>
+        <item>0x00ff00</item>
+        <item>0x00ff80</item>
+        <item>0x00ffff</item>
+        <item>0x0080ff</item>
+        <item>0x0000ff</item>
+        <item>0x8000ff</item>
+        <item>0xff00ff</item>
+        <item>0xff0080</item>
+    </integer-array>
+
+    <!-- Names for display color filter modes for accessibility -->
+    <string-array name="color_filter_mode_names">
+        <item>@string/color_filter_color_red</item>
+        <item>@string/color_filter_color_orange</item>
+        <item>@string/color_filter_color_yellow</item>
+        <item>@string/color_filter_color_chartreuse</item>
+        <item>@string/color_filter_color_green</item>
+        <item>@string/color_filter_color_spring_green</item>
+        <item>@string/color_filter_color_cyan</item>
+        <item>@string/color_filter_color_azure</item>
+        <item>@string/color_filter_color_blue</item>
+        <item>@string/color_filter_color_violet</item>
+        <item>@string/color_filter_color_magenta</item>
+        <item>@string/color_filter_color_rose</item>
+    </string-array>
 
     <!-- Array of color for sim color for multi-sim in light mode -->
     <integer-array name="sim_color_light">
@@ -1204,20 +1221,6 @@
         <item>while_charging_only</item>
         <item>while_docked_only</item>
         <item>either_charging_or_docked</item>
-    </string-array>
-
-    <string-array name="when_to_start_hubmode_entries" translatable="false">
-        <item>@string/when_to_show_hubmode_never</item>
-        <item>@string/when_to_show_hubmode_charging</item>
-        <item>@string/when_to_show_hubmode_charging_and_upright</item>
-        <item>@string/when_to_show_hubmode_docked</item>
-    </string-array>
-
-    <string-array name="when_to_start_hubmode_values" translatable="false">
-        <item>never</item>
-        <item>while_charging</item>
-        <item>while_charging_and_upright</item>
-        <item>while_docked</item>
     </string-array>
 
     <string-array name="low_light_display_behavior_entries" translatable="false">
@@ -1823,5 +1826,15 @@
         <item>Notifications</item>
         <item>Quick settings</item>
         <item>Lockscreen</item>
+    </string-array>
+
+    <!-- Packages allowlisted for Supervising Profile.
+         Note: Preinstalled (system) input method editors (IMEs) are automatically included at
+         runtime, so they do not need to be explicitly allowlisted here. -->
+    <string-array name="supervising_profile_allowlisted_packages" translatable="false">
+        <item>android</item>
+        <item>com.android.providers.settings</item>
+        <item>com.android.systemui</item>
+        <item>com.android.settings</item>
     </string-array>
 </resources>

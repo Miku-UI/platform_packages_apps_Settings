@@ -17,13 +17,16 @@
 package com.android.settings.appfunctions
 
 import android.app.appsearch.GenericDocument
+import android.util.Log
 import androidx.annotation.Keep
 import com.android.settings.appfunctions.executors.DeviceStateExecutor
 import com.android.settings.appfunctions.executors.DeviceStateExecutorResult
 import com.google.android.appfunctions.schema.common.v1.devicestate.DeviceStateResponse
 import com.google.android.appfunctions.schema.common.v1.devicestate.PerScreenDeviceStates
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.supervisorScope
 
 /**
  * Orchestrates the collection and transformation of device state information.
@@ -53,18 +56,37 @@ class DeviceStateProviderAggregator(private val executors: List<DeviceStateExecu
         params: GenericDocument,
         deviceLocale: String,
     ): DeviceStateResponse {
-        val executorResults = coroutineScope {
+        var lastException: Exception? = null
+        val executorResults = supervisorScope {
             executors
                 .map { executor ->
-                    async { executor.execute(appFunctionType) as DeviceStateProviderExecutorResult }
+                    executor to
+                        async {
+                            executor.execute(appFunctionType) as DeviceStateProviderExecutorResult
+                        }
                 }
-                .map { it.await() }
+                .mapNotNull { (executor, deferred) ->
+                    try {
+                        deferred.await()
+                    } catch (e: Exception) {
+                        if (e is CancellationException && !this@supervisorScope.isActive) throw e
+                        Log.e(TAG, "Failed to execute provider: ${executor::class.simpleName}", e)
+                        lastException = e
+                        null
+                    }
+                }
         }
 
-        val allStates = executorResults.flatMap { it.states }
-        val allHintText = executorResults.mapNotNull { it.hintText }.joinToString(separator = "\n")
+        if (executors.isNotEmpty() && executorResults.isEmpty()) {
+            throw lastException ?: IllegalStateException("All providers failed to execute for $appFunctionType")
+        }
 
-        return DeviceStateResponse(perScreenDeviceStates = allStates, deviceLocale = deviceLocale)
+        val states = executorResults.flatMap { it.states }
+        return DeviceStateResponse(perScreenDeviceStates = states, deviceLocale = deviceLocale)
+    }
+
+    companion object {
+        private const val TAG = "DeviceStateProviderAggregator"
     }
 }
 

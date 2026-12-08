@@ -22,14 +22,15 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.fuelgauge.BatteryUtils
 import com.android.settings.overlay.FeatureFactory
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_BATTERY
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.AnyInt
 import com.android.settingslib.metadata.preferencesapi.types.Date
 import java.util.concurrent.TimeUnit
@@ -48,13 +49,13 @@ class BatteryInfoApiScreen :
         flag { Flags.catalystMigration26q2() }
         tags(APP_FUNCTION_BATTERY)
 
-        preconditions(R.string.battery_info_screen_preconditions) {
+        precondition(R.string.battery_info_screen_preconditions) {
             if (context.isBatteryInfoEnabled()) {
                 Allowed
             } else {
                 Custom(
                     R.string.battery_info_screen_battery_information_feature_disabled,
-                    stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
                 )
             }
         }
@@ -63,6 +64,7 @@ class BatteryInfoApiScreen :
             key = MANUFACTURE_DATE_KEY,
             purpose = R.string.battery_info_manufacture_date_purpose,
             type = Date,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -90,6 +92,7 @@ class BatteryInfoApiScreen :
             key = FIRST_USE_DATE_KEY,
             purpose = R.string.battery_info_first_usage_date_purpose,
             type = Date,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -118,6 +121,7 @@ class BatteryInfoApiScreen :
             key = CYCLE_COUNT_KEY,
             purpose = R.string.battery_info_cycle_count_purpose,
             type = AnyInt,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -143,9 +147,9 @@ class BatteryInfoApiScreen :
 
     companion object {
         const val KEY = "battery_info_screen"
-        const val MANUFACTURE_DATE_KEY = "battery_info_manufacture_date"
-        const val FIRST_USE_DATE_KEY = "battery_info_first_use_date"
-        const val CYCLE_COUNT_KEY = "battery_info_cycle_count"
+        const val MANUFACTURE_DATE_KEY = "prf_battery_info_manufacture_date"
+        const val FIRST_USE_DATE_KEY = "prf_battery_info_first_use_date"
+        const val CYCLE_COUNT_KEY = "prf_battery_info_cycle_count"
 
         const val INVALID_CYCLE_COUNT = -1
 

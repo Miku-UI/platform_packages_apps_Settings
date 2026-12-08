@@ -29,15 +29,15 @@ import com.android.settings.supervision.shared.isSupervisingCredentialSet
 import com.android.settings.supervision.shared.shouldDisplayPinRecoveryReminders
 import com.android.settings.utils.makeLaunchIntent
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceIconProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_NONE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.UntitledPreferenceCategoryMetadata
 import kotlinx.coroutines.CoroutineScope
-import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_NONE
 
 /** Activity to display [SupervisionPinManagementScreen]. */
 class SupervisionPinManagementActivity :
@@ -64,10 +64,7 @@ class SupervisionPinManagementScreen :
         get() = ACTION_SUPERVISION_MANAGE_PIN
 
     override val title: Int
-        get() =
-            if (Flags.enableSupervisionSettingsUiUpdates())
-                R.string.supervision_manage_pin_preference_title
-            else R.string.supervision_pin_management_preference_title
+        get() = R.string.supervision_manage_pin_preference_title
 
     override val screenTitle: Int
         get() = R.string.supervision_pin_management_screen_title
@@ -94,18 +91,16 @@ class SupervisionPinManagementScreen :
             SupervisionDeletePinPreference.KEY,
         )
 
-    override val availabilityDescription =
-        "The device must have a supervising credential."
+    override val availabilityDescription = "The device must have a supervising credential."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) = context.isSupervisingCredentialSet()
 
     override fun getSummary(context: Context): CharSequence? {
         if (
             !Flags.enableSupervisionPinRecoveryScreen() ||
-                (Flags.enableSupervisionSettingsUiUpdates() &&
-                    !context.shouldDisplayPinRecoveryReminders())
+                !context.shouldDisplayPinRecoveryReminders()
         ) {
             return null
         }
@@ -126,21 +121,8 @@ class SupervisionPinManagementScreen :
 
     // TODO(b/409837094): get icon with dynamic color.
     override fun getIcon(context: Context): Int {
-        if (Flags.enableSupervisionSettingsUiUpdates()) {
-            return if (context.shouldDisplayPinRecoveryReminders()) R.drawable.exclamation_icon
-            else R.drawable.ic_pin_outline
-        }
-        if (Flags.enableSupervisionPinRecoveryScreen()) {
-            val recoveryInfo =
-                context
-                    .getSystemService(SupervisionManager::class.java)
-                    ?.getSupervisionRecoveryInfo()
-            if (recoveryInfo == null || recoveryInfo.state == STATE_PENDING) {
-                // if recovery is not fully setup.
-                return R.drawable.exclamation_icon
-            }
-        }
-        return R.drawable.ic_pin_outline
+        return if (context.shouldDisplayPinRecoveryReminders()) R.drawable.exclamation_icon
+        else R.drawable.ic_pin_outline
     }
 
     override fun getPreferenceHierarchy(context: Context, coroutineScope: CoroutineScope) =

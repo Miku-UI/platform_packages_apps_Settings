@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"이 기기의 마이크"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"청각 보조 기기 또는 휴대전화 스피커로 사운드 전달하기"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"청각 보조 기기 또는 기기 스피커로 사운드 전달하기"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"비활성화되어 있으면 휴대전화 또는 헤드셋에서 지원하지 않음을 의미합니다."</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"비활성화되어 있으면 기기 또는 헤드셋에서 지원하지 않음을 의미합니다."</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"휴대전화 암호화됨"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"기기가 암호화됨"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"기기가 암호화됨"</string>
@@ -189,14 +191,14 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"부모와 자녀 모두 언제든지 설정에서 지문 이미지와 모델을 삭제하거나 지문 잠금 해제를 사용 중지할 수 있습니다. 지문 이미지와 모델은 삭제하기 전까지 태블릿에 저장됩니다."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"부모와 자녀 모두 언제든지 설정에서 지문 이미지와 모델을 삭제하거나 지문 잠금 해제를 사용 중지할 수 있습니다. 지문 이미지와 모델은 삭제하기 전까지 기기에 저장됩니다."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"부모와 자녀 모두 언제든지 설정에서 지문 이미지와 모델을 삭제하거나 지문 잠금 해제를 사용 중지할 수 있습니다. 지문 이미지와 모델은 삭제하기 전까지 기기에 저장됩니다."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"다른 사람이 내 손가락에 휴대전화를 가져다 대는 등 내가 의도하지 않은 상황에서 휴대전화 잠금이 해제될 수 있습니다"</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"다른 사람이 내 손가락에 휴대전화를 가져다 대는 등 내가 의도하지 않은 상황에서 휴대전화 잠금이 해제될 수 있습니다."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"다른 사람이 내 손가락에 태블릿을 가져다 대는 등 내가 의도하지 않은 상황에서 태블릿 잠금이 해제될 수 있습니다"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"다른 사람이 내 손가락에 기기를 가져다 대는 등 내가 의도하지 않은 상황에서 기기 잠금이 해제될 수 있습니다"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"다른 사람이 내 손가락에 기기를 가져다 대는 등 내가 의도하지 않은 상황에서 기기 잠금이 해제될 수 있습니다"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"다른 사람이 자녀의 손가락에 휴대전화를 가져다 대는 등 자녀가 의도하지 않은 상황에서 자녀의 휴대전화 잠금을 해제할 수 있습니다."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"다른 사람이 자녀의 손가락에 태블릿을 가져다 대는 등 자녀가 의도하지 않은 상황에서 자녀의 태블릿 잠금을 해제할 수 있습니다."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"다른 사람이 자녀의 손가락에 기기를 가져다 대는 등 자녀가 의도하지 않은 상황에서 자녀의 기기 잠금을 해제할 수 있습니다."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"다른 사람이 자녀의 손가락에 기기를 가져다 대는 등 자녀가 의도하지 않은 상황에서 자녀의 기기 잠금을 해제할 수 있습니다."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"다른 사람이 센서에 자녀의 손가락을 가져다 대는 등 자녀가 의도하지 않은 상황에서 자녀의 기기 잠금을 해제할 수 있습니다.\n\n최상의 결과를 얻으려면 지문 센서가 깨끗하고 이물질이 없는지 확인하세요."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"지문을 사용하여 태블릿을 잠금 해제하거나 앱 로그인 등을 위해 본인을 인증할 수 있습니다."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"지문을 사용하여 기기를 잠금 해제하거나 앱 로그인 등을 위해 본인을 인증할 수 있습니다."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"지문을 사용하여 휴대전화를 잠금 해제하거나 앱 로그인 등을 위해 본인을 인증하세요."</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"기기 잠금 해제하기"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"지문으로 휴대전화를 잠금 해제하도록 설정했습니다. 지금 건너뛰면 나중에 설정해야 합니다. 설정에는 1분 정도 소요됩니다."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"지문으로 기기를 잠금 해제하도록 설정했습니다. 지금 건너뛰면 나중에 설정해야 합니다. 설정에는 1분 정도 소요됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"휴대전화를 분실하거나 도난당한 경우 패턴으로 휴대전화를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"기기를 분실하거나 도난당한 경우 패턴으로 기기를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"휴대전화를 분실하거나 도난당한 경우 패턴으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"기기를 분실하거나 도난당한 경우 패턴으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"휴대전화를 분실하거나 도난당한 경우 패턴으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"기기를 분실하거나 도난당한 경우 패턴으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"휴대전화를 분실하거나 도난당한 경우 패턴으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"기기를 분실하거나 도난당한 경우 패턴으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"휴대전화를 분실하거나 도난당한 경우 PIN으로 휴대전화를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"기기를 분실하거나 도난당한 경우 PIN으로 기기를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"휴대전화를 분실하거나 도난당한 경우 PIN으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"기기를 분실하거나 도난당한 경우 PIN으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"휴대전화를 분실하거나 도난당한 경우 PIN으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"기기를 분실하거나 도난당한 경우 PIN으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"휴대전화를 분실하거나 도난당한 경우 PIN으로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"기기를 분실하거나 도난당한 경우 PIN으로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"휴대전화를 분실하거나 도난당한 경우 비밀번호로 휴대전화를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"기기를 분실하거나 도난당한 경우 비밀번호로 기기를 보호합니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"휴대전화를 분실하거나 도난당한 경우 비밀번호로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"기기를 분실하거나 도난당한 경우 비밀번호로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱 내에서 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"휴대전화를 분실하거나 도난당한 경우 비밀번호로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"기기를 분실하거나 도난당한 경우 비밀번호로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"휴대전화를 분실하거나 도난당한 경우 비밀번호로 휴대전화를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"기기를 분실하거나 도난당한 경우 비밀번호로 기기를 보호합니다.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱 내에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"기기 보호 기능이 사용 설정되지 않습니다. 분실, 도난 또는 재설정되었을 때 다른 사람이 이 태블릿을 사용하는 것을 방지할 수 없습니다."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"기기 보호 기능이 사용 설정되지 않습니다. 분실, 도난 또는 재설정되었을 때 다른 사람이 이 기기를 사용하는 것을 방지할 수 없습니다."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"기기 보호 기능이 사용 설정되지 않습니다. 분실, 도난 또는 재설정되었을 때 다른 사람이 이 휴대전화를 사용하는 것을 방지할 수 없습니다."</string>
@@ -484,13 +426,17 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"이더넷을 통해 태블릿의 인터넷 연결 공유"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"이더넷을 통해 기기의 인터넷 연결 공유"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"이더넷을 통해 기기의 인터넷 연결 공유"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"핫스팟 및 테더링을 사용하면 다른 기기에서 내 데이터와 연결하여 인터넷을 사용할 수 있습니다. 또한 앱을 통해 핫스팟으로 주변 기기와 콘텐츠를 공유할 수 있습니다."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"핫스팟 및 테더링을 사용하면 네트워크 연결을 통해 다른 기기에서 인터넷을 사용할 수 있습니다. 또한 앱을 통해 핫스팟으로 주변 기기와 콘텐츠를 공유할 수 있습니다."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"핫스팟 및 테더링으로 다른 기기에서 내 Wi-Fi 또는 모바일 데이터 연결을 통해 인터넷을 사용할 수 있도록 합니다. 앱에서도 핫스팟을 만들어 주변 기기와 콘텐츠를 공유할 수 있습니다."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"핫스팟 및 테더링을 사용하면 네트워크 연결을 통해 다른 기기에서 인터넷을 사용할 수 있습니다. 또한 앱을 통해 핫스팟으로 주변 기기와 콘텐츠를 공유할 수 있습니다."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"태블릿 정보"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"휴대전화 정보"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"기기 정보"</string>
     <string name="about_settings" product="desktop" msgid="7595574154492383452">"기기 정보"</string>
     <string name="about_settings" product="emulator" msgid="1099246296173401003">"에뮬레이트된 기기 정보"</string>
     <string name="install_all_warning" product="tablet" msgid="1732116924846572063">"태블릿과 개인 데이터는 알 수 없는 앱의 공격에 더욱 취약합니다. 이 소스에서 가져온 앱을 설치하면 앱 사용으로 인해 발생할 수 있는 태블릿의 손상 및 데이터 손실에 책임을 진다는 데 동의하게 됩니다."</string>
-    <string name="install_all_warning" product="default" msgid="4597256179485325694">"휴대전화와 개인 데이터는 알 수 없는 앱의 공격에 더욱 취약합니다. 이 소스에서 가져온 앱을 설치하면 앱 사용으로 인해 발생할 수 있는 휴대전화의 손상 및 데이터 손실에 대해 사용자가 책임을 진다는 데 동의하게 됩니다."</string>
+    <string name="install_all_warning" product="default" msgid="4597256179485325694">"휴대전화 및 개인 정보는 알 수 없는 앱의 공격에 더욱 취약합니다. 이 소스에서 가져온 앱을 설치하면 앱 사용으로 인해 발생할 수 있는 휴대전화의 손상 및 데이터 손실에 대해 사용자가 책임을 진다는 데 동의하게 됩니다."</string>
     <string name="install_all_warning" product="device" msgid="6293002353591632851">"기기와 개인 데이터는 알 수 없는 앱의 공격에 더욱 취약합니다. 이 소스에서 받은 앱을 설치하면 앱 사용으로 인해 발생할 수 있는 기기의 손상 및 데이터 손실에 사용자가 책임을 지는 것에 동의하게 됩니다."</string>
     <string name="install_all_warning" product="desktop" msgid="6293002353591632851">"기기와 개인 데이터는 알 수 없는 앱의 공격에 더욱 취약합니다. 이 소스에서 받은 앱을 설치하면 앱 사용으로 인해 발생할 수 있는 기기의 손상 및 데이터 손실에 사용자가 책임을 지는 것에 동의하게 됩니다."</string>
     <string name="runningservicedetails_stop_dlg_text" product="tablet" msgid="6321057186549848774">"이 서비스를 중지하면 태블릿의 일부 기능이 올바르게 작동되지 않을 수 있으며 전원을 껐다 켜야 합니다."</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"설정한 모바일 데이터 한도에 도달하면 태블릿에서 모바일 데이터를 사용 중지합니다.\n\n데이터 사용량은 태블릿에서 측정되며 이동통신사에서 사용량을 다르게 계산할 수 있으므로 한도를 낮게 설정해 보세요."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"설정한 모바일 데이터 한도에 도달하면 휴대전화에서 모바일 데이터를 사용 중지합니다.\n\n데이터 사용량은 휴대전화에서 측정되며 이동통신사에서 사용량을 다르게 계산할 수 있으므로 한도를 높지 않게 설정하는 것이 좋습니다."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"설정한 모바일 데이터 한도에 도달하면 기기에서 모바일 데이터를 사용 중지합니다.\n\n데이터 사용량은 기기에서 측정되며 이동통신사에서 사용량을 다르게 계산할 수 있으므로 한도를 낮게 설정해 보세요."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"새 사용자를 추가하여 기기를 공유합니다. 사용자마다 기기에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 자신만의 공간을 갖게 됩니다."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"새 사용자를 추가하여 태블릿을 공유합니다. 사용자마다 태블릿에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 자신만의 공간을 갖게 됩니다."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"새 사용자를 추가하여 휴대전화를 공유합니다. 각 사용자는 휴대전화에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 자신만의 프로필을 갖게 됩니다."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"새 사용자를 추가하여 기기를 공유합니다. 사용자마다 기기에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 자신만의 공간을 갖게 됩니다."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"새 사용자를 추가하여 기기를 공유합니다. 각 사용자는 기기에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 개인 프로필을 갖게 됩니다."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"신규 사용자를 추가하여 태블릿을 공유합니다. 각 사용자는 태블릿에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 개인 프로필을 갖게 됩니다."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"신규 사용자를 추가하여 휴대전화를 공유합니다. 각 사용자는 휴대전화에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 개인 프로필을 갖게 됩니다."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"새 사용자를 추가하여 기기를 공유합니다. 각 사용자는 기기에서 맞춤 홈 화면, 계정, 앱, 설정 등을 이용할 수 있는 개인 프로필을 갖게 됩니다."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"태블릿의 소유자만 사용자를 관리할 수 있습니다."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"휴대전화의 소유자만 사용자를 관리할 수 있습니다."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"기기의 소유자만 사용자를 관리할 수 있습니다."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"기기의 소유자만 사용자를 관리할 수 있습니다."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"이 태블릿에 있는 내 저장 공간 및 데이터가 삭제됩니다. 이 작업은 실행취소할 수 없습니다."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"이 휴대전화에 있는 내 저장 공간 및 데이터가 삭제됩니다. 이 작업은 실행취소할 수 없습니다."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"이 기기에 있는 내 저장 공간 및 데이터가 삭제됩니다. 이 작업은 실행취소할 수 없습니다."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"얼굴 인식 잠금 해제"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"얼굴로 잠금 해제"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"직장용 얼굴 인식 잠금 해제"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"얼굴로 잠금 해제 설정"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"접근성 얼굴 인식 잠금 해제가 사용 중지되면 TalkBack 사용 시 일부 설정 단계가 제대로 작동하지 않을 수 있습니다."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"접근성 얼굴로 잠금 해제가 사용 중지되면 TalkBack 사용 시 일부 설정 단계가 제대로 작동하지 않을 수 있습니다."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"얼굴 인식 잠금 해제를 설정할 수 없습니다"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"얼굴로 잠금 해제를 설정할 수 없습니다"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"얼굴 인식 잠금 해제를 설정할 수 없음"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"얼굴로 잠금 해제를 설정할 수 없음"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"얼굴 인식 잠금 해제 성능 개선"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"얼굴로 잠금 해제 성능 개선"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"얼굴 인식 잠금 해제 다시 설정"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"본인 확인은 앱에 대한 무단 액세스를 방지합니다. 이제 지문 또는 얼굴 인식 잠금 해제를 사용하는 모든 앱에서 본인 확인을 사용할 수 있습니다."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"본인 확인은 앱에 대한 무단 액세스를 방지합니다. 이제 얼굴 인식 잠금 해제 및 지문 잠금 해제를 사용하는 모든 앱에서 본인 확인을 사용할 수 있습니다."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"파일 전송"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"무제한 모바일 데이터"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"무제한 모바일 및 데이터 전송량 제한이 있는 Wi-Fi 데이터"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"잠금 해제 후 최근 사용한 화면으로 바로 이동합니다. 잠금 화면에 알림이 표시되지 않습니다. 알림을 보려면 위에서 아래로 스와이프하세요."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"잠금 해제 후 최근 사용한 화면으로 바로 이동합니다. 잠금 화면에 알림이 표시되지 않습니다."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"기기에서 계측 테스트에 가상 모뎀 서비스를 실행하도록 허용합니다. 평소대로 휴대전화를 사용하는 동안에는 이 기능을 사용 설정하지 마세요."</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"기기에서 계측 테스트에 가상 모뎀 서비스를 실행하도록 허용합니다. 평소대로 기기를 사용하는 동안에는 이 기능을 사용 설정하지 마세요."</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있으며 지원되는 앱을 사용할 수 있습니다. 모바일 네트워크가 사용 가능해지면 휴대전화가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있으며 지원되는 앱을 사용할 수 있습니다. 모바일 네트워크가 사용 가능해지면 기기가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있으며 앱에서 데이터를 사용할 수 있습니다. 모바일 네트워크가 사용 가능해지면 휴대전화가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있으며 앱에서 데이터를 사용할 수 있습니다. 모바일 네트워크가 사용 가능해지면 기기가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있습니다. 모바일 네트워크가 사용 가능해지면 휴대전화가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있습니다. 모바일 네트워크가 사용 가능해지면 기기가 네트워크에 다시 연결됩니다."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"휴대전화가 연결되면 응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있습니다."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"기기가 연결되면 응급 서비스를 포함해 누구에게나 문자 메시지를 보낼 수 있습니다."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"휴대전화에 설치된 지원되는 앱"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"기기에 설치된 지원되는 앱"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"휴대전화에 설치된 지원되는 앱"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"기기에 설치된 지원되는 앱"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"기기가 무음으로 설정되어 있으므로 설정이 사용 중지되었습니다."</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"기기가 무음으로 설정되어 있으므로 설정이 사용 중지되었습니다."</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"시간, 알림, 기타 정보를 확인하려면 화면을 두 번 탭하세요."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"시간, 알림, 기타 정보를 확인하려면 화면을 두 번 탭하세요."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"시간, 알림, 기타 정보를 확인하려면 화면을 탭하세요."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"시간, 알림, 기타 정보를 확인하려면 화면을 탭하세요."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"앱을 고정하여 고정 해제할 때까지 계속 화면에 표시되도록 할 수 있습니다. 예를 들어 신뢰할 수 있는 친구가 특정 게임을 하도록 허용할 때 이 기능을 사용해 보세요."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"앱을 고정하여 고정 해제할 때까지 계속 화면에 표시되도록 할 수 있습니다. 예를 들어 신뢰할 수 있는 친구가 특정 게임을 하도록 허용할 때 이 기능을 사용해 보세요."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"지원 앱은 화면에 표시된 정보에 맞게 도움을 줄 수 있습니다. 일부 앱은 통합된 지원을 제공하기 위해 런처와 음성 입력 서비스를 모두 지원합니다."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"지원 앱은 화면에 표시된 정보에 맞게 도움을 줄 수 있습니다. 일부 앱은 통합된 지원을 제공하기 위해 런처와 음성 입력 서비스를 모두 지원합니다."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"호환되는 기기를 연결하세요"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"호환되는 기기를 연결하세요"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"음질을 낮추고 보청기와 같은 일부 기기의 연결을 지원합니다."</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"음질을 낮추고 보청기와 같은 일부 기기의 연결을 지원합니다."</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"남은 배터리 수명은 대략적인 수치이며, 사용량에 따라 바뀔 수 있습니다."</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"남은 배터리 수명은 대략적인 수치이며, 사용량에 따라 바뀔 수 있습니다."</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"배터리가 평소의 다음 충전 시간까지 버티지 못할 가능성이 큰 경우 절전 모드가 사용 설정됩니다."</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"배터리가 평소의 다음 충전 시간까지 버티지 못할 가능성이 큰 경우 절전 모드가 사용 설정됩니다."</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"배터리 충전량이 <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>를 넘어가면 절전 모드가 사용 중지됩니다."</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"배터리 충전량이 <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>를 넘어가면 절전 모드가 사용 중지됩니다."</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"잠금 해제 방법"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"잠금 해제 방법"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"암호화된 네트워크에 연결됨"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"암호화된 네트워크에 연결됨"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"알림을 수신하거나 알람이 울리면 카메라 조명이나 화면을 깜빡입니다."</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"알림을 수신하거나 알람이 울리면 카메라 조명이나 화면을 깜빡입니다."</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, 해상도, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, 해상도, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"화면 잠금 해제 정보를 잊어버린 경우 IT 관리자가 초기화할 수 없습니다."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"화면 잠금 해제 정보를 잊어버린 경우 IT 관리자가 초기화할 수 없습니다."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"화면 잠금을 해제하려면 패턴을 그려야 합니다."</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"화면 잠금을 해제하려면 패턴을 그려야 합니다."</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"기기가 잠금 해제되었을 때 화면 상단에 알림 배너 표시"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"기기가 잠금 해제되었을 때 화면 상단에 알림 배너 표시"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"화면 위쪽 절반을 아래로 내리면 한 손으로 작업하기가 쉬워집니다."</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"화면 위쪽 절반을 아래로 내리면 한 손으로 작업하기가 쉬워집니다."</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"전원 메뉴:\n전원 버튼과 볼륨 업 버튼을 동시에 누릅니다."</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"전원 메뉴:\n전원 버튼과 볼륨 업 버튼을 동시에 누릅니다."</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"잠금 해제 방법"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"잠금 해제 방법"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"무선 사용 중지됨"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"무선 사용 중지됨"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"읽기 편하도록 화면을 더 어둡게 만듭니다."</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"읽기 편하도록 화면을 더 어둡게 만듭니다."</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"요금은 네트워크 제공업체에 문의하세요."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"요금은 네트워크 제공업체에 문의하세요."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"디스플레이 밀도, 화면 확대/축소, 크기, 크기 조정"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"디스플레이 밀도, 화면 확대/축소, 크기, 크기 조정"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"데이터 절약 모드가 켜져 있으면 테더링하거나 휴대용 핫스팟을 사용할 수 없습니다."</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"데이터 절약 모드가 켜져 있으면 테더링하거나 휴대용 핫스팟을 사용할 수 없습니다."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"화면 잠금이 설정되어 있지 않으면 기기 보호 기능이 작동하지 않습니다.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"화면 잠금이 설정되어 있지 않으면 기기 보호 기능이 작동하지 않습니다.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>기기에 저장된 지문 모델이 삭제됩니다. 또한 얼굴 모델이 영구적으로 안전하게 삭제됩니다. 앱에서 얼굴 또는 지문 인증을 사용할 수 없게 됩니다."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"화면 잠금이 설정되어 있지 않으면 기기 보호 기능이 작동하지 않습니다.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱에서 지문 인증을 사용할 수 없게 됩니다."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"화면 잠금이 설정되어 있지 않으면 기기 보호 기능이 작동하지 않습니다.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>또한 기기에 저장된 지문 모델이 삭제됩니다. 앱에서 지문 인증을 사용할 수 없게 됩니다."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"필요에 따라 기기를 맞춤설정할 수 있습니다. 다음 접근성 기능은 언제든지 설정에서 변경할 수 있습니다."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"필요에 따라 기기를 맞춤설정할 수 있습니다. 다음 접근성 기능은 언제든지 설정에서 변경할 수 있습니다."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"음성 입력 및 출력"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"음성 입력 및 출력"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"음성 입력 및 출력 설정"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"음성 입력 및 출력 설정"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"음성 입력 설정"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"음성 입력 설정"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"음성 입력"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"음성 입력"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"이 음성 입력 서비스는 항상 음성을 모니터링하고 사용자를 대신하여 음성 지원 애플리케이션을 제어할 수 있습니다. 이 서비스는 <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> 애플리케이션에서 제공합니다. 서비스를 사용하도록 설정하시겠습니까?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"이 음성 입력 서비스는 항상 음성을 모니터링하고 사용자를 대신하여 음성 지원 애플리케이션을 제어할 수 있습니다. 이 서비스는 <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> 애플리케이션에서 제공합니다. 서비스를 사용하도록 설정하시겠습니까?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"음성 입력 서비스"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"음성 입력 서비스"</string>
 </resources>

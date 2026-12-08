@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"這部裝置的麥克風"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"將聲音轉送至助聽器或手機喇叭"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"將聲音轉送至助聽器或裝置喇叭"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"如果顯示為灰色，表示手機或耳機不支援這項功能"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"如果顯示為灰色，表示裝置或耳機不支援這項功能"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"電話已加密"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"裝置已加密"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"裝置已加密"</string>
@@ -189,14 +191,14 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"你和孩子隨時可以前往「設定」刪除指紋圖像和模型，或關閉指紋解鎖功能。指紋圖像和模型會儲存在平板電腦上，直到你或孩子刪除為止。"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"你和孩子隨時可以前往「設定」刪除指紋圖像和模型，或關閉指紋解鎖功能。指紋圖像和模型會儲存在裝置上，直到你或孩子刪除為止。"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"你和孩子隨時可以前往「設定」刪除指紋圖像和模型，或關閉指紋解鎖功能。指紋圖像和模型會儲存在裝置上，直到你或孩子刪除為止。"</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"手機有可能會在你未預期的狀況下解鎖，例如有人讓你的手指觸碰到手機"</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"手機有可能會在你未預期的狀況下解鎖，例如有人讓你的手指觸碰到手機。"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"平板電腦有可能會意外解鎖，例如有人讓你的手指觸碰到平板電腦"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"裝置有可能會意外解鎖，例如有人讓你的手指觸碰到裝置"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"裝置有可能會意外解鎖，例如有人讓你的手指觸碰到裝置"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"孩子的手機有可能會意外解鎖，例如有人讓他們的手指觸碰到手機。"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"孩子的平板電腦有可能會意外解鎖。舉例來說，有心人士可以讓孩子用手指觸碰，藉此解鎖平板電腦。"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"孩子的裝置有可能會意外解鎖。舉例來說，有心人士可以讓孩子用手指觸碰，藉此解鎖裝置。"</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"孩子的裝置有可能會意外解鎖。舉例來說，有心人士可以讓孩子用手指觸碰，藉此解鎖裝置。"</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"孩子的裝置有可能意外解鎖，例如有人引導孩子觸碰感應器。\n\n請保持指紋感應器清潔，確保辨識效果最佳。"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"指紋可用於解鎖平板電腦或驗證身分，以便執行特定操作，例如登入應用程式"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"指紋可用於解鎖裝置或驗證身分，以便執行特定操作，例如登入應用程式"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"指紋可用於解鎖手機或驗證身分，以便執行特定操作，例如登入應用程式"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"解鎖裝置"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"你已選擇將指紋加到手機解鎖方式。如果現在跳過，之後仍必須完成設定。設定程序只需要一分鐘左右。"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"你已選擇將指紋加到裝置解鎖方式。如果現在跳過，之後仍必須完成設定。設定程序只需要一分鐘左右。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"手機遺失或遭竊時，解鎖圖案可保護手機資料"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"裝置遺失或遭竊時，解鎖圖案可保護裝置資料"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"手機遺失或遭竊時，解鎖圖案可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"裝置遺失或遭竊時，解鎖圖案可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"手機遺失或遭竊時，解鎖圖案可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除，你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"裝置遺失或遭竊時，解鎖圖案可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除，你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"手機遺失或遭竊時，解鎖圖案可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"裝置遺失或遭竊時，解鎖圖案可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"手機遺失或遭竊時，PIN 碼可保護手機資料"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"裝置遺失或遭竊時，PIN 碼可保護裝置資料"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"手機遺失或遭竊時，PIN 碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"裝置遺失或遭竊時，PIN 碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"手機遺失或遭竊時，PIN 碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除，你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"裝置遺失或遭竊時，PIN 碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除，你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"手機遺失或遭竊時，PIN 碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"裝置遺失或遭竊時，PIN 碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"手機遺失或遭竊時，密碼可保護手機資料"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"裝置遺失或遭竊時，密碼可保護裝置資料"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"手機遺失或遭竊時，密碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"裝置遺失或遭竊時，密碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做也會刪除裝置上儲存的指紋模型，你將無法用指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"手機遺失或遭竊時，密碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除。你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"裝置遺失或遭竊時，密碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>系統也會安全地將你的臉部模型永久刪除，你將無法用臉孔在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"手機遺失或遭竊時，密碼可保護手機資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"裝置遺失或遭竊時，密碼可保護裝置資料。<xliff:g id="EMPTY_LINE">
-
-</xliff:g>這麼做會刪除裝置上儲存的指紋模型，也會安全地將你的臉部模型永久刪除，你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"裝置保護功能將不會開啟。在這種情況下，你無法在這部平板電腦遺失、遭竊或重設時，防止其他人使用平板電腦。"</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"裝置保護功能將不會開啟。在這種情況下，你無法在這個裝置遺失、遭竊或重設時，防止其他人使用裝置。"</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"裝置保護功能將不會開啟。在這種情況下，你無法在這支手機遺失、遭竊或重設時，防止其他人使用手機。"</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"透過乙太網路分享平板電腦的網際網路連線"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"透過乙太網路分享裝置的網際網路連線"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"透過乙太網路分享裝置的網際網路連線"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"使用無線基地台和網路共用功能分享行動數據連線，讓其他裝置連上網際網路。應用程式也能建立無線基地台，與鄰近裝置分享內容。"</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"使用熱點和網路共用功能分享網路連線，讓其他裝置連上網際網路。應用程式也能建立熱點，與鄰近裝置分享內容。"</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"使用熱點和網路共用功能，讓其他裝置能夠透過你的 Wi-Fi 或行動數據連線連上網際網路。應用程式也可以建立熱點，與鄰近的裝置分享內容。"</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"使用熱點和網路共用功能分享網路連線，讓其他裝置連上網際網路。應用程式也能建立熱點，與鄰近裝置分享內容。"</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"關於平板電腦"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"關於手機"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"關於裝置"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"當行動數據用量達到你設定的上限時，平板電腦將關閉行動數據功能。\n\n由於數據用量是由平板電腦自動計算，而電信業者對用量的計算方式可能有所不同，因此建議你設定保守的上限值。"</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"當行動數據用量達到你設定的上限時，手機將關閉行動數據功能。\n\n由於數據用量是由手機自動計算，而電信業者對用量的計算方式可能有所不同，因此建議你設定保守的上限值。"</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"當用量達到設定上限時，裝置就會關閉行動數據。\n\n由於數據用量是由裝置估算，可能與電信業者計算用量不同，建議保守設定上限。"</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"新增使用者來共用你的裝置。每位使用者在裝置上都享有個人空間，並可自訂主畫面、帳戶、應用程式和設定等。"</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"新增可共用平板電腦的使用者。每位使用者在平板電腦上都享有個人空間，並可自訂主畫面、帳戶、應用程式和設定等。"</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"你可以新增其他使用者，與他們共用同一支手機。每位使用者在你的手機上都有自己的個人空間，並可自訂主畫面、帳戶、應用程式和設定等等。"</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"新增使用者來共用你的裝置。每位使用者在裝置上都享有個人空間，並可自訂主畫面、帳戶、應用程式和設定等。"</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"新增可共用裝置的使用者。每位使用者在裝置上都享有個人空間，可自訂主畫面、帳戶、應用程式和設定等。"</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"新增可共用平板電腦的使用者。每位使用者在平板電腦上都享有個人空間，可自訂主畫面、帳戶、應用程式和設定等。"</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"新增可共用手機的使用者。每位使用者在手機上都享有個人空間，可自訂主畫面、帳戶、應用程式和設定等。"</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"新增可共用裝置的使用者。每位使用者在裝置上都享有個人空間，可自訂主畫面、帳戶、應用程式和設定等。"</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"只有平板電腦的擁有者可以管理使用者。"</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"只有手機的擁有者可以管理使用者。"</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"只有裝置的擁有者可以管理使用者。"</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"只有裝置的擁有者可以管理使用者。"</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"你在這台平板電腦上的可用空間和資料將會消失，這個動作無法復原。"</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"你在這支手機上的可用空間和資料將會消失，這個動作無法復原。"</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"你在這個裝置上的可用空間和資料將會消失，這個動作無法復原。"</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"人臉解鎖"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"人臉解鎖"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"使用人臉解鎖工作資料夾"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"設定人臉解鎖"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"如果關閉無障礙版人臉解鎖功能，某些設定步驟可能無法透過 TalkBack 完成。"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"如果關閉無障礙版人臉解鎖功能，某些設定步驟可能無法透過 TalkBack 完成。"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"無法設定人臉解鎖"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"無法設定人臉解鎖"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"目前無法設定人臉解鎖"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"目前無法設定人臉解鎖"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"提升人臉解鎖識別效果"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"提升人臉解鎖識別效果"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"重新設定人臉解鎖"</string>
@@ -806,9 +754,103 @@
     <string name="lockpassword_choose_your_pin_header_for_face" product="desktop" msgid="2581974088529231135">"如要使用人臉解鎖，請設定 PIN 碼"</string>
     <string name="identity_check_issue_card_summary" product="default" msgid="4376934098421152876">"「身分驗證」可防止他人擅自使用你的應用程式，使用指紋或人臉解鎖的應用程式皆可使用此功能。"</string>
     <string name="identity_check_issue_card_summary" product="desktop" msgid="5618480959570778444">"「身分驗證」可防止他人擅自使用你的應用程式，使用人臉或指紋解鎖的應用程式皆可使用此功能。"</string>
-    <string name="identity_check_promo_card_summary" product="default" msgid="7603823818908679600">"最新消息：\n"<ul><li>"「身分驗證」可保護所有使用指紋或人臉解鎖的應用程式"</li>\n<li>"「身分驗證」日後會逐步新增更多驗證方式，保護裝置上的應用程式。"<a href="https://support.google.com/android?p=identity_check">"進一步瞭解啟動保護機制的場合與時機"</a></li></ul></string>
-    <string name="identity_check_promo_card_summary" product="desktop" msgid="1541590147680628039">"最新消息：\n"<ul><li>"「身分驗證」可保護所有使用人臉或指紋解鎖的應用程式。"</li>\n<li>"「身分驗證」日後會逐步新增更多驗證方式，保護裝置上的應用程式。"<a href="https://support.google.com/android?p=identity_check">"進一步瞭解啟動保護機制的場合與時機"</a></li></ul></string>
+    <string name="identity_check_promo_card_summary" product="default" msgid="7603823818908679600">"最新消息：\n"<ul><li>"「身分驗證」可保護所有使用指紋或人臉解鎖的應用程式"</li>\n<li>"「身分驗證」日後會逐步新增更多驗證方式，保護裝置上的應用程式。"<a href="https://support.google.com/android?p=identity_check">"進一步瞭解保護機制的啟動時機與地點"</a></li></ul></string>
+    <string name="identity_check_promo_card_summary" product="desktop" msgid="1541590147680628039">"最新消息：\n"<ul><li>"「身分驗證」可保護所有使用人臉或指紋解鎖的應用程式。"</li>\n<li>"「身分驗證」日後會逐步新增更多驗證方式，保護裝置上的應用程式。"<a href="https://support.google.com/android?p=identity_check">"進一步瞭解保護機制的啟動時機與地點"</a></li></ul></string>
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"「身分驗證」可防止他人擅自使用你的應用程式，使用指紋或人臉解鎖的應用程式皆可使用此功能。"</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"「身分驗證」可防止他人擅自使用你的應用程式，使用人臉或指紋解鎖的應用程式皆可使用此功能。"</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"檔案傳輸"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"不限制行動數據用量"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"不限制行動數據和計量付費 Wi-Fi 數據用量"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"解鎖成功後顯示上次離開的畫面。螢幕鎖定畫面不會顯示通知，如要查看，請從螢幕頂端向下滑動。"</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"解鎖成功後顯示上次離開的畫面。螢幕鎖定畫面不會顯示通知。"</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"允許這部裝置執行模擬數據機服務，以進行檢測設備測試。正常使用手機時，請勿啟用這項服務"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"允許這部裝置執行模擬數據機服務，以進行檢測設備測試。正常使用裝置時，請勿啟用這項服務"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"你可以傳送訊息給任何人 (包括緊急救援服務)，也可以使用支援的應用程式。如果有可用的行動網路，手機就會重新連線。"</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"你可以傳送訊息給任何人 (包括緊急救援服務)，也可以使用支援的應用程式。如果有可用的行動網路，裝置就會重新連線。"</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"你可以傳送訊息給任何人 (包括緊急救援服務)，也可以在應用程式中使用衛星數據連線。如果有可用的行動網路，手機就會重新連線。"</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"你可以傳送訊息給任何人 (包括緊急救援服務)，也可以在應用程式中使用衛星數據連線。如果有可用的行動網路，裝置就會重新連線。"</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"你可以傳送訊息給任何人，包括緊急救援服務。如果有可用的行動網路，手機就會重新連線。"</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"你可以傳送訊息給任何人，包括緊急救援服務。如果有可用的行動網路，裝置就會重新連線。"</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"手機連線後，你可以傳送訊息給任何人，包括緊急救援服務。"</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"裝置連線後，你可以傳送訊息給任何人，包括緊急救援服務。"</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"手機支援的應用程式"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"裝置支援的應用程式"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"手機支援的應用程式"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"裝置支援的應用程式"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"裝置已設為靜音，因此設定已停用"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"裝置已設為靜音，因此設定已停用"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"輕觸兩下螢幕即可查看時間、通知和其他資訊。"</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"輕觸兩下螢幕即可查看時間、通知和其他資訊。"</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"輕觸螢幕即可查看時間、通知和其他資訊。"</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"輕觸螢幕即可查看時間、通知和其他資訊。"</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"你可以使用應用程式固定功能，讓目前使用的應用程式持續顯示在螢幕上，直到你取消固定為止。如果想讓信任的好友用你的手機玩遊戲，就可以使用這個功能。"</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"你可以使用應用程式固定功能，讓目前使用的應用程式持續顯示在螢幕上，直到你取消固定為止。如果想讓信任的好友用你的手機玩遊戲，就可以使用這個功能。"</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"小幫手應用程式可根據你目前瀏覽的畫面資訊提供協助。部分應用程式同時支援啟動器和語音輸入服務，能夠提供更完善的協助。"</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"小幫手應用程式可根據你目前瀏覽的畫面資訊提供協助。部分應用程式同時支援啟動器和語音輸入服務，能夠提供更完善的協助。"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"連線到相容裝置"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"連線到相容裝置"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"降低音質，有助於與部分裝置 (例如助聽器) 連線"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"降低音質，有助於與部分裝置 (例如助聽器) 連線"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"剩餘電量為概略值，且會隨使用情形變化"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"剩餘電量為概略值，且會隨使用情形變化"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"如果電池電量可能會在你下次的例行充電時間前耗盡，系統就會開啟省電模式"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"如果電池電量可能會在你下次的例行充電時間前耗盡，系統就會開啟省電模式"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"充電量達 <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> 時關閉省電模式"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"充電量達 <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> 時關閉省電模式"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"解鎖方式"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"解鎖方式"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"已連上加密網路"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"已連上加密網路"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"收到通知或鬧鐘響起時閃爍相機閃光燈或螢幕"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"收到通知或鬧鐘響起時閃爍相機閃光燈或螢幕"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, 解析度, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, 解析度, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"如果你忘記如何解除螢幕鎖定，IT 管理員也無法重設。"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"如果你忘記如何解除螢幕鎖定，IT 管理員也無法重設。"</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"必須畫出解鎖圖案以解鎖螢幕"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"必須畫出解鎖圖案以解鎖螢幕"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"裝置處於解鎖狀態時，在螢幕頂端以橫幅形式顯示通知"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"裝置處於解鎖狀態時，在螢幕頂端以橫幅形式顯示通知"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"將螢幕畫面上半部往下拉，方便單手操作"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"將螢幕畫面上半部往下拉，方便單手操作"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"電源鍵選單：\n同時按下電源鍵和調高音量鍵"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"電源鍵選單：\n同時按下電源鍵和調高音量鍵"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"解鎖方式"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"解鎖方式"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"無線電已關閉"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"無線電已關閉"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"調暗螢幕，閱讀時更舒適"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"調暗螢幕，閱讀時更舒適"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"請向你的網路供應商洽詢定價。"</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"請向你的網路供應商洽詢定價。"</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"螢幕密度, 畫面縮放, 縮放, 縮放比例"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"螢幕密度, 畫面縮放, 縮放, 縮放比例"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"數據節省模式開啟時，無法使用網路共用功能或可攜式無線基地台"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"數據節省模式開啟時，無法使用網路共用功能或可攜式無線基地台"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"如果停用螢幕鎖定，裝置保護功能將無法運作。<xliff:g id="EMPTY_LINE">
+
+</xliff:g>這項操作會刪除裝置儲存的指紋模型，也會安全地將你的臉部模型永久刪除。你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"如果停用螢幕鎖定，裝置保護功能將無法運作。<xliff:g id="EMPTY_LINE">
+
+</xliff:g>這項操作會刪除裝置儲存的指紋模型，也會安全地將你的臉部模型永久刪除。你將無法用臉孔或指紋在應用程式中驗證身分。"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"如果停用螢幕鎖定，裝置保護功能將無法運作。<xliff:g id="EMPTY_LINE">
+
+</xliff:g>這項操作也會刪除裝置儲存的指紋模型。你將無法用指紋在應用程式中驗證身分。"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"如果停用螢幕鎖定，裝置保護功能將無法運作。<xliff:g id="EMPTY_LINE">
+
+</xliff:g>這項操作也會刪除裝置儲存的指紋模型。你將無法用指紋在應用程式中驗證身分。"</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"你可以根據個人需求自訂這部裝置，日後也可前往「設定」變更這些無障礙功能。"</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"你可以根據個人需求自訂這部裝置，日後也可前往「設定」變更這些無障礙功能。"</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"語音輸入與輸出"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"語音輸入與輸出"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"語音輸入與輸出設定"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"語音輸入與輸出設定"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"語音輸入設定"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"語音輸入設定"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"語音輸入"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"語音輸入"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"這項語音輸入服務由「<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>」應用程式提供，可隨時監控語音輸入，並替你控管支援語音指令的應用程式。要啟用這項服務嗎？"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"這項語音輸入服務由「<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>」應用程式提供，可隨時監控語音輸入，並替你控管支援語音指令的應用程式。要啟用這項服務嗎？"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"語音輸入服務"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"語音輸入服務"</string>
 </resources>

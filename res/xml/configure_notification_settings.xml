@@ -45,20 +45,28 @@
         </Preference>
 
         <Preference
-            android:fragment="com.android.settings.notification.SummarizationPreferenceFragment"
-            android:key="summarization_notifications_preference"
+            android:fragment="com.android.settings.notification.IntelligencePreferenceFragment"
+            android:key="intelligence_notifications_preference"
             android:order="3"
             android:persistent="false"
+            android:title="@string/notification_intelligence_title"
+            settings:controller="com.android.settings.notification.IntelligencePreferenceController"/>
+
+        <Preference
+            android:fragment="com.android.settings.notification.SummarizationPreferenceFragment"
+            android:key="summarization_notifications_preference"
+            android:order="4"
+            android:persistent="false"
             android:title="@string/notification_summarization_title"
-            settings:controller="com.android.settings.notification.SummarizationPreferenceController" />
+            settings:controller="com.android.settings.notification.SummarizationPreferenceController"/>
 
         <Preference
             android:fragment="com.android.settings.notification.BundlePreferenceFragment"
             android:key="bundle_notifications_preference"
             android:persistent="false"
-            android:order="4"
+            android:order="5"
             android:title="@string/notification_bundle_title"
-            settings:controller="com.android.settings.notification.BundlePreferenceController" />
+            settings:controller="com.android.settings.notification.BundlePreferenceController"/>
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -175,11 +183,20 @@
             settings:searchable="false"
             settings:controller="com.android.settings.accessibility.FlashNotificationsPreferenceController" />
 
+        <Preference
+            android:key="status_bar_settings"
+            android:order="23"
+            android:title="@string/status_bar_settings_title"
+            android:fragment="com.android.settings.notification.StatusBarSettings"
+            settings:controller="com.android.settings.notification.StatusBarSettingsPreferenceController" />
+
+
         <com.android.settingslib.RestrictedPreference
             android:key="app_and_notif_cell_broadcast_settings"
-            android:order="23"
+            android:order="24"
             android:title="@string/cell_broadcast_settings"
             settings:useAdminDisabledSummary="true">
+
             <intent
                 android:action="android.intent.action.MAIN"
                 android:targetPackage="@string/config_cell_broadcast_receiver_package"

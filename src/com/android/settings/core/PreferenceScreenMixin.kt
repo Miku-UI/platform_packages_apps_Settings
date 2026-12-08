@@ -25,10 +25,13 @@ import com.android.settings.utils.makeLaunchpadIntent
 import com.android.settingslib.core.instrumentation.Instrumentable
 import com.android.settingslib.metadata.CatalystFlagProviderFactory
 import com.android.settingslib.metadata.PreferenceMetadata
+import com.android.settingslib.metadata.PreferenceScreenMetadata.Companion.EXTRA_LAUNCH_SCREEN
 import com.android.settingslib.preference.PreferenceScreenCreator
+import com.android.settingslib.metadata.HighlightMenuKeyProvider
 
 /** Mixin for settings preference screen. */
-interface PreferenceScreenMixin : PreferenceScreenCreator, Instrumentable {
+@Deprecated("This is the legacy way of declaring a screen. Use the modern API-first way via PreferencesApiScreen instead.")
+interface PreferenceScreenMixin : PreferenceScreenCreator, Instrumentable, HighlightMenuKeyProvider {
 
     override val indexable
         get() = false
@@ -36,8 +39,12 @@ interface PreferenceScreenMixin : PreferenceScreenCreator, Instrumentable {
     override fun fragmentClass(): Class<out Fragment>? = CatalystFragment::class.java
 
     override fun getLaunchIntent(context: Context, metadata: PreferenceMetadata?): Intent? {
-        return if (CatalystFlagProviderFactory.catalystUseKeyParameters() && keyParameters != null) {
-            makeLaunchpadIntent(context, key, keyParameters!!, metadata?.key)
+        return if (
+            CatalystFlagProviderFactory.catalystUseKeyParameters() && keyParameters != null
+        ) {
+            makeLaunchpadIntent(context, key, keyParameters!!, metadata?.key).apply {
+                getLaunchScreenExtra(context)?.let { putExtra(EXTRA_LAUNCH_SCREEN, it) }
+            }
         } else if (arguments != null) {
             makeLaunchpadIntent(context, key, arguments!!, metadata?.key)
         } else {
@@ -45,8 +52,5 @@ interface PreferenceScreenMixin : PreferenceScreenCreator, Instrumentable {
         }
     }
 
-    /**
-     * A string resource indicates the menu item that should be highlighted on settings home menu.
-     */
-    @get:StringRes val highlightMenuKey: Int
+    @get:StringRes override val highlightMenuKey: Int
 }

@@ -24,72 +24,83 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.android.settings.EmptySetupWizardActivity
 import com.android.settings.R
 import com.android.settings.accessibility.data.AccessibilityRepositoryProvider
+import com.android.settings.accessibility.setupwizard.data.ServiceData
+import com.android.settings.accessibility.setupwizard.items.RestrictedItem
 import com.android.settings.testutils.shadow.ShadowAccessibilityManager
-import com.google.android.setupdesign.items.Item
+import com.android.settings.testutils.shadow.ShadowRestrictedLockUtilsInternal
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.argThat
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.stub
-import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowLooper
 
 /** Tests for [AccessibilityServiceItemController]. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowRestrictedLockUtilsInternal::class])
 class AccessibilityServiceItemControllerTest {
 
     @get:Rule val activityScenarioRule = ActivityScenarioRule(EmptySetupWizardActivity::class.java)
 
-    private val mockItem = mock<Item>()
     private val appContext: Context = ApplicationProvider.getApplicationContext()
-    private val a11yManager: ShadowAccessibilityManager =
-        Shadow.extract(appContext.getSystemService(AccessibilityManager::class.java))
+    private val item = RestrictedItem(appContext, null)
+    private val serviceDataFlow = MutableStateFlow<ServiceData?>(null)
     private val controller: AccessibilityServiceItemController =
-        AccessibilityServiceItemController(appContext, mockItem, TEST_COMPONENT_NAME)
-
-    @Before
-    fun setUp() {
-        a11yManager.setInstalledAccessibilityServiceList(emptyList())
-    }
+        object :
+            AccessibilityServiceItemController(
+                appContext,
+                item,
+                TEST_COMPONENT_NAME,
+                serviceDataFlow,
+            ) {}
 
     @After
     fun cleanUp() {
         AccessibilityRepositoryProvider.resetInstanceForTesting()
+        ShadowRestrictedLockUtilsInternal.reset()
     }
 
     @Test
     fun bindData_serviceInstalled_setsTitleAndIcon() {
-        val serviceInfo =
-            createMockServiceInfo(
-                appContext,
-                ComponentName.unflattenFromString(TEST_COMPONENT_NAME)!!,
-                TEST_LABEL,
-                TEST_SUMMARY,
-            )
-        a11yManager.setInstalledAccessibilityServiceList(listOf(serviceInfo))
-
-        controller.bindData(mockItem)
+        controller.bindData(item)
+        serviceDataFlow.value = ServiceData(isVisible = true, title = TEST_LABEL, iconBitmap = null)
         ShadowLooper.idleMainLooper()
 
-        verify(mockItem).title = argThat { this.toString() == TEST_LABEL }
-        verify(mockItem).isVisible = true
-        verify(mockItem).notifyItemChanged()
+        assertThat(item.title.toString()).isEqualTo(TEST_LABEL)
+        assertThat(item.isVisible).isTrue()
     }
 
     @Test
     fun bindData_noServicesInstalled_hidesItems() {
-        controller.bindData(mockItem)
+        controller.bindData(item)
+        serviceDataFlow.value = ServiceData(isVisible = false)
         ShadowLooper.idleMainLooper()
 
-        verify(mockItem).isVisible = false
-        verify(mockItem).notifyItemChanged()
+        assertThat(item.isVisible).isFalse()
+    }
+
+    @Test
+    fun onStart_restrictedByAdmin_itemIsDisabled() {
+        ShadowRestrictedLockUtilsInternal.setAccessibilityServiceRestricted(true)
+
+        controller.onStart()
+
+        assertThat(item.isRestricted).isTrue()
+        assertThat(item.isEnabled).isFalse()
+    }
+
+    @Test
+    fun onStart_restrictedByEcm_itemIsDisabled() {
+        ShadowRestrictedLockUtilsInternal.setEcmRestrictedPkgs("com.test")
+
+        controller.onStart()
+
+        assertThat(item.isRestricted).isTrue()
+        assertThat(item.isEnabled).isFalse()
     }
 
     @Test
@@ -97,9 +108,11 @@ class AccessibilityServiceItemControllerTest {
         val testComponentName = ComponentName.unflattenFromString(TEST_COMPONENT_NAME)!!
         val serviceInfo =
             createMockServiceInfo(appContext, testComponentName, TEST_LABEL, TEST_SUMMARY)
+        val a11yManager: ShadowAccessibilityManager =
+            Shadow.extract(appContext.getSystemService(AccessibilityManager::class.java))
         a11yManager.setInstalledAccessibilityServiceList(listOf(serviceInfo))
-        mockItem.stub { on { summary } doReturn TEST_SUMMARY }
-        controller.bindData(mockItem)
+        item.summary = TEST_SUMMARY
+        controller.bindData(item)
         ShadowLooper.idleMainLooper()
         activityScenarioRule.scenario.onActivity { activity ->
             activity.setContentView(R.layout.accessibility_suw_activity)
@@ -121,6 +134,8 @@ class AccessibilityServiceItemControllerTest {
                 .isEqualTo(testComponentName)
             assertThat(args?.getString(AccessibilityServiceSetupWizardFragment.ARG_DESCRIPTION))
                 .isEqualTo(TEST_SUMMARY)
+            assertThat(args?.getInt(AccessibilityServiceSetupWizardFragment.ARG_METRICS_CATEGORY))
+                .isEqualTo(controller.metricsCategory)
         }
     }
 

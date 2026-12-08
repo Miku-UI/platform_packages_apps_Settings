@@ -22,24 +22,21 @@ import androidx.fragment.app.Fragment
 import com.android.settings.R
 import com.android.settings.Settings.ScreenTimeoutActivity
 import com.android.settings.core.PreferenceScreenMixin
-import com.android.settings.flags.Flags
 import com.android.settings.utils.makeLaunchIntent
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferenceHierarchy
-import kotlinx.coroutines.CoroutineScope
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
+import kotlinx.coroutines.CoroutineScope
 
-// TODO(b/368359967): The entry point logic is not yet migrated
+// LINT.IfChange
 @ProvidePreferenceScreen(ScreenTimeoutScreen.KEY)
 open class ScreenTimeoutScreen : PreferenceScreenMixin {
     override fun tags(context: Context) = arrayOf(APP_FUNCTION_UNCATEGORIZED)
 
-
     override val key: String
         get() = KEY
 
-    //TODO(b/462618020) Catalyst-purpose: replace default purpose with 2 line description
     override val purpose: Int
         get() = R.string.screen_timeout_purpose
 
@@ -50,8 +47,6 @@ open class ScreenTimeoutScreen : PreferenceScreenMixin {
         get() = R.string.menu_key_display
 
     override fun getMetricsCategory() = SettingsEnums.SCREEN_TIMEOUT
-
-    override fun isFlagEnabled(context: Context) = Flags.catalystScreenTimeout()
 
     override fun fragmentClass(): Class<out Fragment>? = ScreenTimeoutSettings::class.java
 
@@ -67,3 +62,4 @@ open class ScreenTimeoutScreen : PreferenceScreenMixin {
         const val KEY = "screen_timeout"
     }
 }
+// LINT.ThenChange(ScreenTimeoutApiScreen.kt)

@@ -17,6 +17,7 @@
 package com.android.settings.system
 
 import android.app.settings.SettingsEnums
+import android.app.supervision.flags.Flags
 import android.content.Context
 import android.os.UserManager
 import androidx.fragment.app.Fragment
@@ -29,14 +30,14 @@ import com.android.settingslib.RestrictedPreference
 import com.android.settingslib.datastore.HandlerExecutor
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferenceHierarchy
-import kotlinx.coroutines.CoroutineScope
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
+import com.android.settingslib.metadata.preferencesapi.Stability
+import kotlinx.coroutines.CoroutineScope
 
 // LINT.IfChange
 @ProvidePreferenceScreen(ResetDashboardScreen.KEY)
@@ -68,7 +69,7 @@ open class ResetDashboardScreen :
 
     override val availabilityDescription = "The device must support the reset dashboard."
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context) =
         context.resources.getBoolean(R.bool.config_show_reset_dashboard)
@@ -83,6 +84,7 @@ open class ResetDashboardScreen :
 
     override fun onCreate(context: PreferenceLifecycleContext) {
         super.onCreate(context)
+        if (Flags.enableSupervisionSettingsSessionUpdates()) return
         val restrictedPreference: RestrictedPreference =
             context.findPreference(FACTORY_RESET_KEY) ?: return
         factoryResetRestrictionObserver = KeyedObserver { _, _ ->
@@ -99,6 +101,7 @@ open class ResetDashboardScreen :
 
     override fun onDestroy(context: PreferenceLifecycleContext) {
         super.onDestroy(context)
+        if (Flags.enableSupervisionSettingsSessionUpdates()) return
         if (factoryResetRestrictionObserver != null) {
             val userRestrictions = UserRestrictions.get(context)
             userRestrictions.removeObserver(

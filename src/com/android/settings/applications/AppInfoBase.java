@@ -122,21 +122,15 @@ public abstract class AppInfoBase extends SettingsPreferenceFragment
         super.onResume();
         if (Flags.policyTransparencyRefactorEnabled()) {
             DevicePolicyManager dpm = getActivity().getSystemService(DevicePolicyManager.class);
-            PolicyEnforcementInfo appsControlEnforcementInfo;
-            if (Flags.userControlDisabledPackagesSettingsFix()) {
-                PolicyEnforcementInfo userRestrictionEnforcement = dpm.getEnforcingAdminsForPolicy(
-                        DevicePolicyIdentifiers.getIdentifierForUserRestriction(
-                                UserManager.DISALLOW_APPS_CONTROL), mUserId);
-                PolicyEnforcementInfo policyEnforcement = getUserControlDisabledPolicyForPackage();
-                List<EnforcingAdmin> combinedAdmins = new ArrayList<>(
-                        userRestrictionEnforcement.getAllAdmins());
-                combinedAdmins.addAll(policyEnforcement.getAllAdmins());
-                appsControlEnforcementInfo = new PolicyEnforcementInfo(combinedAdmins);
-            } else {
-                appsControlEnforcementInfo = dpm.getEnforcingAdminsForPolicy(
-                        DevicePolicyIdentifiers.getIdentifierForUserRestriction(
-                                UserManager.DISALLOW_APPS_CONTROL), mUserId);
-            }
+            PolicyEnforcementInfo userRestrictionEnforcement = dpm.getEnforcingAdminsForPolicy(
+                    DevicePolicyIdentifiers.getIdentifierForUserRestriction(
+                            UserManager.DISALLOW_APPS_CONTROL), mUserId);
+            PolicyEnforcementInfo policyEnforcement = getUserControlDisabledPolicyForPackage();
+            List<EnforcingAdmin> combinedAdmins = new ArrayList<>(
+                    userRestrictionEnforcement.getAllAdmins());
+            combinedAdmins.addAll(policyEnforcement.getAllAdmins());
+            PolicyEnforcementInfo appsControlEnforcementInfo = new PolicyEnforcementInfo(
+                    combinedAdmins);
             mAppsControlEnforcingAdmin =
                     appsControlEnforcementInfo.getMostImportantEnforcingAdmin();
             mAppsControlDisallowedBySystem = appsControlEnforcementInfo.isEnforcedBySystem();
@@ -145,12 +139,11 @@ public abstract class AppInfoBase extends SettingsPreferenceFragment
                     getActivity(), UserManager.DISALLOW_APPS_CONTROL, mUserId);
             mAppsControlDisallowedAdmin = RestrictedLockUtilsInternal.checkIfRestrictionEnforced(
                     getActivity(), UserManager.DISALLOW_APPS_CONTROL, mUserId);
-            if (Flags.userControlDisabledPackagesSettingsFix()
-                    // If the admin is not null, it means the user restriction
-                    // DISALLOW_APPS_CONTROL is already enforced by an admin. This will show up
-                    // in as restricted by admin already so we don't need to do check for user
-                    // control disabled packages policy.
-                    && mAppsControlDisallowedAdmin == null) {
+            // If the admin is not null, it means the user restriction
+            // DISALLOW_APPS_CONTROL is already enforced by an admin. This will show up
+            // in as restricted by admin already so we don't need to do check for user
+            // control disabled packages policy.
+            if (mAppsControlDisallowedAdmin == null) {
                 if (getUserControlDisabledPolicyForPackage().isEnforced()) {
                     mAppsControlDisallowedAdmin = new EnforcedAdmin();
                 }
@@ -345,14 +338,20 @@ public abstract class AppInfoBase extends SettingsPreferenceFragment
         args.putString(AppInfoBase.ARG_PACKAGE_NAME, pkg);
         args.putInt(AppInfoBase.ARG_PACKAGE_UID, uid);
 
-        new SubSettingLauncher(source.getContext())
+        SubSettingLauncher launcher = new SubSettingLauncher(source.getContext())
                 .setDestination(fragment.getName())
                 .setSourceMetricsCategory(sourceMetricsCategory)
                 .setTitleText(title)
                 .setArguments(args)
-                .setUserHandle(new UserHandle(UserHandle.getUserId(uid)))
-                .setResultListener(source, request)
-                .launch();
+                .setResultListener(source, request);
+
+        // For HSU apps, launch the activity in the current user's context (e.g. user 10)
+        // because user 0 (system user) is headless and cannot display UI.
+        if (!android.multiuser.Flags.hsuAppManagement()
+                || !HsuUtils.isHsuApp(source.getContext(), uid)) {
+            launcher.setUserHandle(UserHandle.getUserHandleForUid(uid));
+        }
+        launcher.launch();
     }
 
     /** Starts app info fragment from SPA pages. */
@@ -362,13 +361,19 @@ public abstract class AppInfoBase extends SettingsPreferenceFragment
         args.putString(AppInfoBase.ARG_PACKAGE_NAME, app.packageName);
         args.putInt(AppInfoBase.ARG_PACKAGE_UID, app.uid);
 
-        new SubSettingLauncher(context)
+        SubSettingLauncher launcher = new SubSettingLauncher(context)
                 .setDestination(fragment.getName())
                 .setSourceMetricsCategory(sourceMetricsCategory)
                 .setTitleText(title)
-                .setArguments(args)
-                .setUserHandle(UserHandle.getUserHandleForUid(app.uid))
-                .launch();
+                .setArguments(args);
+
+        // For HSU apps, launch the activity in the current user's context (e.g. user 10)
+        // because user 0 (system user) is headless and cannot display UI.
+        if (!android.multiuser.Flags.hsuAppManagement()
+                || !HsuUtils.isHsuApp(context, app)) {
+            launcher.setUserHandle(UserHandle.getUserHandleForUid(app.uid));
+        }
+        launcher.launch();
     }
 
     public static class MyAlertDialogFragment extends InstrumentedDialogFragment {

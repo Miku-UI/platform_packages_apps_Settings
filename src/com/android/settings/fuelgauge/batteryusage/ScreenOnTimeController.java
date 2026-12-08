@@ -55,7 +55,8 @@ public class ScreenOnTimeController extends BasePreferenceController {
 
     @Override
     public int getAvailabilityStatus() {
-        return AVAILABLE;
+        return mContext.getResources().getBoolean(R.bool.config_enable_screen_time_on_battery_usage)
+                ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
     }
 
     @Override
@@ -63,6 +64,7 @@ public class ScreenOnTimeController extends BasePreferenceController {
         super.displayPreference(screen);
         mPrefContext = screen.getContext();
         mRootPreference = screen.findPreference(ROOT_PREFERENCE_KEY);
+        mRootPreference.setVisible(false);
         mScreenOnTimeTextPreference = screen.findPreference(SCREEN_ON_TIME_TEXT_PREFERENCE_KEY);
         mScreenTimeCategoryLastFullChargeText =
                 mPrefContext.getString(R.string.screen_time_category_last_full_charge);
@@ -70,7 +72,7 @@ public class ScreenOnTimeController extends BasePreferenceController {
 
     void handleScreenOnTimeUpdated(
             Long screenOnTime, String slotTimestamp, String accessibilitySlotTimestamp) {
-        if (screenOnTime == null) {
+        if (screenOnTime == null || !isAvailable()) {
             mRootPreference.setVisible(false);
             mScreenOnTimeTextPreference.setVisible(false);
             return;

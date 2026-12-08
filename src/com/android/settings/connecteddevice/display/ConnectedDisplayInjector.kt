@@ -127,20 +127,29 @@ open class ConnectedDisplayInjector(open val context: Context) {
         display: Display,
         isEnabled: DisplayIsEnabled,
         isConnectedDisplay: Boolean,
-    ): DisplayDevice =
-        DisplayDevice(
+    ): DisplayDevice {
+        val displayInfo = DisplayInfo()
+        display.getDisplayInfo(displayInfo)
+        val supportedModes = displayInfo.supportedModes.asList()
+        return DisplayDevice(
             display.displayId,
-            display.uniqueId ?: "",
-            display.name,
-            getDisplayMode(display),
-            display.supportedModes.asList(),
+            displayInfo.uniqueId ?: "",
+            displayInfo.name ?: "",
+            getDisplayMode(display, displayInfo, supportedModes),
+            supportedModes,
             isEnabled,
             isConnectedDisplay,
-            display.rotation,
-            display.supportedModes.any { !it.supportedHdrTypes.isEmpty() },
+            displayInfo.rotation,
+            supportedModes.any { !it.supportedHdrTypes.isEmpty() },
+            PhysicalDpi(displayInfo.physicalXDpi, displayInfo.physicalYDpi),
         )
+    }
 
-    private fun getDisplayMode(display: Display): Display.Mode {
+    private fun getDisplayMode(
+        display: Display,
+        displayInfo: DisplayInfo,
+        supportedModes: List<Display.Mode>,
+    ): Display.Mode {
         val userPreferredMode = display.userPreferredDisplayMode
         if (userPreferredMode != null && (userPreferredMode.flags and FLAG_SIZE_OVERRIDE) != 0) {
             return userPreferredMode
@@ -149,17 +158,18 @@ open class ConnectedDisplayInjector(open val context: Context) {
             userPreferredMode != null &&
                 (userPreferredMode.flags and FLAG_ANISOTROPY_CORRECTION) != 0
         ) {
-            val parentMode =
-                display.supportedModes.find { it.modeId == userPreferredMode.parentModeId }
+            val parentMode = supportedModes.find { it.modeId == userPreferredMode.parentModeId }
             // active mode size matches with parent mode size
             if (
                 parentMode != null &&
-                    display.mode.matches(parentMode.physicalWidth, parentMode.physicalHeight)
+                    displayInfo
+                        .getMode()
+                        .matches(parentMode.physicalWidth, parentMode.physicalHeight)
             ) {
                 return userPreferredMode
             }
         }
-        return display.mode
+        return displayInfo.getMode()
     }
 
     /**
@@ -211,27 +221,27 @@ open class ConnectedDisplayInjector(open val context: Context) {
     open suspend fun getDisplaysWithAdditionalInfo(): List<DisplayDeviceAdditionalInfo> =
         coroutineScope {
             val baseDisplayDevices = getDisplays()
-            val deferredInfo =
-                baseDisplayDevices.map { display ->
-                    // Fetch concurrently
-                    async(Dispatchers.IO) {
-                        val connectionPreference = getDisplayConnectionPreference(display.uniqueId)
-                        val hdrPreference = getUserHdrPreference(display.id)
-                        DisplayDeviceAdditionalInfo(
-                            display.id,
-                            display.uniqueId,
-                            display.name,
-                            display.mode,
-                            display.supportedModes,
-                            display.isEnabled,
-                            display.isConnectedDisplay,
-                            display.rotation,
-                            display.isHdrSupported,
-                            connectionPreference,
-                            hdrPreference,
-                        )
-                    }
+            val deferredInfo = baseDisplayDevices.map { display ->
+                // Fetch concurrently
+                async(Dispatchers.IO) {
+                    val connectionPreference = getDisplayConnectionPreference(display.uniqueId)
+                    val hdrPreference = getUserHdrPreference(display.id)
+                    DisplayDeviceAdditionalInfo(
+                        display.id,
+                        display.uniqueId,
+                        display.name,
+                        display.mode,
+                        display.supportedModes,
+                        display.isEnabled,
+                        display.isConnectedDisplay,
+                        display.rotation,
+                        display.isHdrSupported,
+                        display.physicalDpi,
+                        connectionPreference,
+                        hdrPreference,
+                    )
                 }
+            }
             deferredInfo.awaitAll()
         }
 
@@ -379,13 +389,6 @@ open class ConnectedDisplayInjector(open val context: Context) {
         return Size(displayInfo.logicalWidth, displayInfo.logicalHeight)
     }
 
-    open fun getPhysicalDpi(displayId: Int): Pair<Float, Float> {
-        val display = displayManager?.getDisplay(displayId) ?: return Pair(0f, 0f)
-        val displayInfo = DisplayInfo()
-        display.getDisplayInfo(displayInfo)
-        return Pair(displayInfo.physicalXDpi, displayInfo.physicalYDpi)
-    }
-
     open fun registerTopologyListener(listener: Consumer<DisplayTopology>) {
         val executor = context.mainExecutor
         if (executor != null) displayManager?.registerTopologyListener(executor, listener)
@@ -405,9 +408,8 @@ open class ConnectedDisplayInjector(open val context: Context) {
         private const val TAG = "ConnectedDisplayInjector"
 
         fun isRefreshRateFlagsEnabled() =
-            com.android.settings.flags.Flags.enableResolutionRefreshRateSetting() &&
-                com.android.graphics.surfaceflinger.flags.Flags
-                    .followerArbitraryRefreshRateSelectionPlatform() &&
+            com.android.graphics.surfaceflinger.flags.Flags
+                .followerArbitraryRefreshRateSelectionPlatform() &&
                 com.android.graphics.surfaceflinger.flags.Flags
                     .forceSlowerFollowerGpuCompositionPlatform() &&
                 com.android.graphics.surfaceflinger.flags.Flags
@@ -415,7 +417,6 @@ open class ConnectedDisplayInjector(open val context: Context) {
                 com.android.graphics.surfaceflinger.flags.Flags.syncedResolutionSwitch()
 
         fun isUserPreferredHdrModeEnabled() =
-            com.android.window.flags.Flags.enableUserPreferredHdrMode() &&
-                SystemProperties.getBoolean(SYSPROP_ENABLE_HDR_MODE_SPLITTING, false)
+            SystemProperties.getBoolean(SYSPROP_ENABLE_HDR_MODE_SPLITTING, false)
     }
 }

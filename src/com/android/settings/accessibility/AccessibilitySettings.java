@@ -69,6 +69,8 @@ public class AccessibilitySettings extends DashboardFragment implements
     private static final String CATEGORY_CAPTIONS = "captions_category";
     private static final String CATEGORY_AUDIO = "audio_category";
     private static final String CATEGORY_SPEECH = "speech_category";
+    @VisibleForTesting
+    static final String CATEGORY_CAMERA = "camera_category";
     private static final String CATEGORY_DISPLAY = "display_category";
     @VisibleForTesting
     static final String CATEGORY_DOWNLOADED_SERVICES = "user_installed_services_category";
@@ -77,7 +79,8 @@ public class AccessibilitySettings extends DashboardFragment implements
 
     private static final String[] CATEGORIES = new String[]{
             CATEGORY_SCREEN_READER, CATEGORY_CAPTIONS, CATEGORY_AUDIO, CATEGORY_DISPLAY,
-            CATEGORY_SPEECH, CATEGORY_INTERACTION_CONTROL, CATEGORY_DOWNLOADED_SERVICES
+            CATEGORY_SPEECH, CATEGORY_CAMERA, CATEGORY_INTERACTION_CONTROL,
+            CATEGORY_DOWNLOADED_SERVICES
     };
 
     // Extras passed to sub-fragments.
@@ -110,7 +113,8 @@ public class AccessibilitySettings extends DashboardFragment implements
         }
     };
 
-    private final PackageMonitor mSettingsPackageMonitor = new PackageMonitor() {
+    @VisibleForTesting
+    final PackageMonitor mSettingsPackageMonitor = new PackageMonitor() {
         @Override
         public void onPackageAdded(String packageName, int uid) {
             sendUpdate();
@@ -384,6 +388,10 @@ public class AccessibilitySettings extends DashboardFragment implements
                 R.array.config_preinstalled_speech_services);
         initializePreBundledServicesMapFromArray(CATEGORY_INTERACTION_CONTROL,
                 R.array.config_preinstalled_interaction_control_services);
+        if (Flags.enableCameraCategory()) {
+            initializePreBundledServicesMapFromArray(CATEGORY_CAMERA,
+                    R.array.config_preinstalled_camera_services);
+        }
 
         // ACCESSIBILITY_MENU_IN_SYSTEM is a default pre-bundled interaction control service.
         // If the device opts out of including this service then this is a no-op.
@@ -431,6 +439,8 @@ public class AccessibilitySettings extends DashboardFragment implements
                 R.array.config_order_display_services);
         updateCategoryOrderFromArray(CATEGORY_SPEECH,
                 R.array.config_order_speech_services);
+        updateCategoryOrderFromArray(CATEGORY_CAMERA,
+                R.array.config_order_camera_services);
 
         // Need to check each time when updateServicePreferences() called.
         if (downloadedServicesCategory.getPreferenceCount() == 0) {
@@ -442,6 +452,7 @@ public class AccessibilitySettings extends DashboardFragment implements
         // Hide category if it is empty.
         updatePreferenceCategoryVisibility(CATEGORY_SCREEN_READER);
         updatePreferenceCategoryVisibility(CATEGORY_SPEECH);
+        updatePreferenceCategoryVisibility(CATEGORY_CAMERA);
     }
 
     /**
@@ -524,9 +535,19 @@ public class AccessibilitySettings extends DashboardFragment implements
      *
      * @param categoryKey The key of the category which needs to check
      */
-    private void updatePreferenceCategoryVisibility(String categoryKey) {
+    @VisibleForTesting
+    void updatePreferenceCategoryVisibility(String categoryKey) {
         final PreferenceCategory category = mCategoryToPrefCategoryMap.get(categoryKey);
-        category.setVisible(category.getPreferenceCount() != 0);
+        final int preferenceCount = category.getPreferenceCount();
+
+        // Check if at least one child preference is visible
+        for (int i = 0; i < preferenceCount; i++) {
+            if (category.getPreference(i).isVisible()) {
+                category.setVisible(true);
+                return;
+            }
+        }
+        category.setVisible(false);
     }
 
     /**

@@ -16,19 +16,31 @@
 
 package com.android.settings.accessibility;
 
+import static com.android.settings.accessibility.AccessibilityUtil.State.OFF;
+import static com.android.settings.accessibility.AccessibilityUtil.State.ON;
+
+import android.app.settings.SettingsEnums;
+import android.content.ContentResolver;
 import android.content.Context;
+import android.os.Vibrator;
 import android.os.vibrator.Flags;
+import android.provider.Settings;
 
 import com.android.settings.accessibility.KeyboardVibrationIntensitySliderPreferenceController.KeyboardVibrationPreferenceConfig;
+import com.android.settings.overlay.FeatureFactory;
+import com.android.settingslib.core.instrumentation.MetricsFeatureProvider;
 
 /** Preference controller for keyboard vibration with only a switch for on/off states. */
 // LINT.IfChange
 public class KeyboardVibrationIntensitySwitchPreferenceController
         extends VibrationTogglePreferenceController {
 
+    private final MetricsFeatureProvider mMetricsFeatureProvider;
+
     public KeyboardVibrationIntensitySwitchPreferenceController(Context context,
             String preferenceKey) {
         super(context, preferenceKey, new KeyboardVibrationPreferenceConfig(context));
+        mMetricsFeatureProvider = FeatureFactory.getFeatureFactory().getMetricsFeatureProvider();
     }
 
     @Override
@@ -39,6 +51,26 @@ public class KeyboardVibrationIntensitySwitchPreferenceController
                 com.android.internal.R.bool.config_keyboardVibrationSettingsIntensitySupported)
                 && Flags.keyboardIntensitySliderEnabled();
         return (isVibrationSupported && isIntensitySupported) ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
+    }
+
+    @Override
+    public boolean setChecked(boolean isChecked) {
+        final boolean success = super.setChecked(isChecked);
+        if (success) {
+            final int enabled = isChecked ? ON : OFF;
+            Settings.System.putInt(mContext.getContentResolver(),
+                    Settings.System.KEYBOARD_VIBRATION_ENABLED, enabled);
+            mContext.getContentResolver().notifyChange(
+                    Settings.System.getUriFor(Settings.System.KEYBOARD_VIBRATION_ENABLED),
+                    null /* observer */, ContentResolver.NOTIFY_NO_DELAY);
+
+            final int intensity = isChecked
+                    ? mPreferenceConfig.getDefaultIntensity()
+                    : Vibrator.VIBRATION_INTENSITY_OFF;
+            mMetricsFeatureProvider.action(mContext,
+                    SettingsEnums.ACTION_KEYBOARD_VIBRATION_INTENSITY_CHANGED, intensity);
+        }
+        return success;
     }
 }
 // LINT.ThenChange(KeyboardVibrationIntensitySwitchPreference.kt)

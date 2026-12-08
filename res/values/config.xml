@@ -19,6 +19,9 @@
     <!-- If false, MIN is displayed. If true, MSID is displayed. -->
     <bool name="config_msid_enable" translatable="false">false</bool>
 
+    <!-- Whether to show the ringer status bar icon toggles (vibrate and mute) in settings. -->
+    <bool name="config_statusbar_ringer_icon_supported" translatable="false">true</bool>
+
     <string name="additional_system_update" translatable="false"></string>
     <string name="additional_system_update_menu" translatable="false"></string>
 
@@ -115,6 +118,14 @@
         -->
     </string-array>
 
+    <!-- List containing the component names of pre-installed camera services. -->
+    <string-array name="config_preinstalled_camera_services" translatable="false">
+        <!--
+        <item>com.example.package.first/com.example.class.FirstService</item>
+        <item>com.example.package.second/com.example.class.SecondService</item>
+        -->
+    </string-array>
+
     <!-- List containing the component names of pre-installed interaction control services. -->
     <string-array name="config_preinstalled_interaction_control_services" translatable="false">
         <!--
@@ -185,6 +196,19 @@
         -->
     </string-array>
 
+    <!-- List containing the order of services in camera experience category by preference key or
+      {@link ComponentName}. All preference keys in a category need to be specified to guarantee
+      correct behavior.-->
+    <string-array name="config_order_camera_services" translatable="false">
+        <!--
+        <item>com.example.package.first/com.example.class.FirstService</item>
+        <item>com.example.package.second/com.example.class.SecondService</item>
+        <item>font_size_preference_screen</item>
+        <item>dark_ui_mode_accessibility</item>
+        <item>...</item>
+        -->
+    </string-array>
+
     <!-- List containing the order of services in interaction control category by preference key or
          {@link ComponentName}. All preference keys in a category need to be specified to guarantee
          correct behavior.-->
@@ -203,6 +227,9 @@
 
     <!-- List of packages that should be allowlisted for slice uri access for debugging purpose. Do not translate -->
     <string-array name="slice_allowlist_package_names_for_dev" translatable="false"/>
+
+    <!-- Whether to hide lockscreen shortcuts settings page -->
+    <bool name="config_hide_lockscreen_shortcuts_settings_page">false</bool>
 
     <!-- Whether to hide the skip buttons on lskf screens during SetupWizard -->
     <bool name="config_hide_skip_security_options_in_suw">false</bool>
@@ -746,6 +773,10 @@
          should be used. -->
     <integer name="config_activity_embed_split_min_sw_dp">600</integer>
 
+    <!-- The maximum width of the primary pane of the activity embedding split in dp. If 0, this is
+         ignored. -->
+    <integer name="config_activity_embed_primary_pane_max_width_dp">0</integer>
+
     <!-- The number of visible app icons while entering app list related pages for preloading.
          Take the "Unrestricted data" page as the example, the visible app icons could be 15
          on 6.4 inches screen size whether the font size and display size are both small. -->
@@ -975,7 +1006,7 @@
     <string name="config_safety_center_advanced_protection_source_id" translatable="false"></string>
 
     <!-- Comma separated list of Safety Center safety source IDs to show in the same task as Safety Center -->
-    <string name="config_same_task_safety_source_ids" translatable="false">AndroidAccessibility,AndroidAppFunctionAccess,AndroidBackgroundLocation,AndroidBiometrics,AndroidFaceUnlock,AndroidFingerprintUnlock,AndroidHealthConnect,AndroidLockScreen,AndroidPrivateSpace,AndroidNotificationListener,AndroidPermissionAutoRevoke,AndroidPrivacyAppDataSharingUpdates,AndroidWearUnlock,AndroidWorkPolicyInfo</string>
+    <string name="config_same_task_safety_source_ids" translatable="false">AndroidAccessibility,AndroidBackgroundLocation,AndroidBiometrics,AndroidFaceUnlock,AndroidFingerprintUnlock,AndroidHealthConnect,AndroidLockScreen,AndroidPrivateSpace,AndroidNotificationListener,AndroidPermissionAutoRevoke,AndroidPrivacyAppDataSharingUpdates,AndroidWearUnlock,AndroidWorkPolicyInfo</string>
 
     <!-- Safety Center subpage ID for the app security subpage. -->
     <string name="config_safety_center_app_security_subpage_id" translatable="false"></string>
@@ -1017,6 +1048,9 @@
 
     <!-- The class name of the activity that provides the satellite settings gateway. -->
     <string name="config_satellite_settings_gateway_class" translatable="false">com.google.android.apps.scone.satellite.settings.gateway.SettingsGatewayActivity</string>
+
+    <!-- Package name of the default Google Assistant application -->
+    <string name="config_google_assistant_package" translatable="false">com.google.android.googlequicksearchbox</string>
 
     <!-- Whether to show the satellite tile in quick settings. This is true by default for all OEMs. -->
     <bool name="config_show_satellite_tile">true</bool>
@@ -1094,6 +1128,52 @@
     <!-- Whether to enable the device state app functions. -->
     <bool name="config_device_state_app_functions_enabled">false</bool>
 
-    <!-- TODO(b/496286136): Whether to force showing the icon on the locale picker screen. -->
-    <bool name="config_force_showing_icon_on_locale_picker_screen">false</bool>
+
+    <!-- Whether to make the embedded page header fixed-size (non-collapsing) in two-pane split screen. -->
+    <bool name="config_fixed_embedded_header_size">false</bool>
+
+    <!-- Fragment to be displayed for running services preference -->
+    <string name="config_running_services_fragment" translatable="false">com.android.settings.applications.RunningServices</string>
+
+    <!-- Package to be launched for running services preference. Only effective when config_running_services_fragment is unset. -->
+    <string name="config_running_services_package" translatable="false">@null</string>
+
+    <!-- Activity to be launched for running services preference. Only effective when config_running_services_fragment is unset. -->
+    <string name="config_running_services_activity" translatable="false">@null</string>
+
+    <!-- Whether to show the satellite connectivity toggle. This is false by default. -->
+    <bool name="config_show_satellite_connectivity_toggle">false</bool>
+
+    <!-- Whether to show the PIN pad UI on the LSKF screens. -->
+    <bool name="config_show_pin_pad_ui_in_settings">false</bool>
+
+    <!-- Whether to show the reorganized Connected Devices and Device & accessories categories. -->
+    <bool name="config_show_desktop_settings_reorg">false</bool>
+
+    <!-- The feedback category tag for the device feedback reporter. -->
+    <string name="config_feedback_category_tag" translatable="false"></string>
+
+    <!-- Whether to show option to remove animations in Setup Wizard. Disabled by default. -->
+    <bool name="config_allow_remove_animations_in_setup_wizard">false</bool>
+
+    <!-- Whether to show the Firmware updates category and Available updates preference on desktop devices. -->
+    <bool name="config_enable_desktop_firmware_updates">true</bool>
+
+    <!-- Whether to show the total screen time in Battery Usage. Enabled by default. -->
+    <bool name="config_enable_screen_time_on_battery_usage">true</bool>
+
+    <!-- Package name for the firmware update activity. Overlaid by OEM/Google builds. -->
+    <string name="config_firmware_update_package" translatable="false">com.google.android.desktop.fwupd</string>
+
+    <!-- Fully-qualified class name for the firmware update activity. Overlaid by OEM/Google builds. -->
+    <string name="config_firmware_update_class" translatable="false">com.google.android.desktop.fwupd.MainActivity</string>
+
+    <!-- Action name for the firmware update activity -->
+    <string name="config_firmware_update_action" translatable="false">com.google.android.desktop.fwupd.SETTINGS_ENTRY</string>
+    <!-- Whether to hide Network & internet menu in retail demo mode. -->
+    <bool name="config_hide_network_and_internet_in_demo_mode">false</bool>
+
+    <!-- Whether Personal Context system settings are enabled on this device -->
+    <bool name="config_personalContextSystemSettings">true</bool>
+
 </resources>

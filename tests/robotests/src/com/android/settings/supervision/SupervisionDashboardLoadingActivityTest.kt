@@ -18,10 +18,21 @@ package com.android.settings.supervision
 
 import android.app.Activity
 import android.app.role.RoleManager
+import android.app.supervision.flags.Flags
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.Bundle
 import android.os.Process
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
+import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,6 +43,7 @@ import com.android.settings.supervision.shared.SupervisionHelper.INSTALL_SUPERVI
 import com.android.settings.testutils.FakeFeatureFactory
 import com.android.settings.testutils.shadow.SettingsShadowResources
 import com.android.settingslib.drawer.DashboardCategory
+import com.android.settingslib.drawer.TileUtils
 import com.android.settingslib.ipc.MessengerService
 import com.android.settingslib.ipc.MessengerServiceRule
 import com.android.settingslib.ipc.PermissionChecker
@@ -62,9 +74,13 @@ import org.robolectric.shadows.ShadowPackageManager
 import org.robolectric.shadows.ShadowRoleManager
 
 private val fakePreferenceDataApi = TestPreferenceDataApiImp()
+private val fakeIsSupervisorAccountApi = TestIsSupervisorAccountApiImp()
 
 class FakeSupervisionMessengerService :
-    MessengerService(listOf(fakePreferenceDataApi), PermissionChecker { _, _, _ -> true })
+    MessengerService(
+        listOf(fakePreferenceDataApi, fakeIsSupervisorAccountApi),
+        PermissionChecker { _, _, _ -> true },
+    )
 
 @Config(shadows = [SettingsShadowResources::class])
 @ExperimentalCoroutinesApi
@@ -79,6 +95,8 @@ class SupervisionDashboardLoadingActivityTest {
     private val testSupervisionPackage = "com.google.android.test.supervision"
     private val testDispatcher = UnconfinedTestDispatcher()
     private val testScope = TestScope(testDispatcher)
+
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @get:Rule
     val serviceRule =
@@ -111,6 +129,7 @@ class SupervisionDashboardLoadingActivityTest {
                 SupervisionAocFooterPreference.KEY to
                     PreferenceData(icon = 2, title = "Title 2", summary = "Summary 2"),
             )
+        fakeIsSupervisorAccountApi.isSupervisorAccount = false
         ShadowRoleManager.addRoleHolder(
             RoleManager.ROLE_SYSTEM_SUPERVISION,
             testSupervisionPackage,
@@ -121,13 +140,50 @@ class SupervisionDashboardLoadingActivityTest {
     @After
     fun tearDown() {
         ShadowRoleManager.reset()
-        activityScenario.close()
+        if (::activityScenario.isInitialized) {
+            activityScenario.close()
+        }
         Dispatchers.resetMain()
     }
 
     @Test
-    fun enableSupervisionApp_success_startDashboardActivity() =
+    fun onCreate_addsHideNonSystemOverlayMixin() {
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        activityScenario.onActivity { activity ->
+            val windowFlags = activity.window.attributes.privateFlags
+            assertThat(windowFlags and SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+                .isEqualTo(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+        }
+    }
+
+    @Test
+    fun enableSupervisionApp_success_startDashboardActivity() = testScope.runTest {
+        setUpMessengerComponent()
+
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        advanceUntilIdle()
+
+        activityScenario.onActivity { activity ->
+            runBlocking { delay(2000L) }
+            advanceUntilIdle()
+            val nextActivity = shadowOf(activity).nextStartedActivity
+            assertThat(nextActivity.component?.className)
+                .isEqualTo(SupervisionDashboardActivity::class.java.name)
+            assertThat(activity.isFinishing).isTrue()
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS)
+    fun enableSupervisionApp_supervisorAccount_success_startDashboardActivity() =
         testScope.runTest {
+            fakeIsSupervisorAccountApi.isSupervisorAccount = true
+            fakePreferenceDataApi.preferenceData =
+                mapOf(
+                    SupervisionParentAppPreference.KEY to
+                        PreferenceData(icon = 1, title = "Title 1", summary = "Summary 1")
+                )
+
             setUpMessengerComponent()
 
             activityScenario =
@@ -145,69 +201,297 @@ class SupervisionDashboardLoadingActivityTest {
         }
 
     @Test
-    fun enableSupervisionApp_finishBeforeResolved_resultCanceled() =
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS)
+    fun enableSupervisionApp_notASupervisorAccount_success_startDashboardActivity() =
         testScope.runTest {
-            activityScenario =
-                ActivityScenario.launchActivityForResult(
-                    SupervisionDashboardLoadingActivity::class.java
+            fakeIsSupervisorAccountApi.isSupervisorAccount = false
+            fakePreferenceDataApi.preferenceData =
+                mapOf(
+                    SupervisionPromoFooterPreference.KEY to
+                        PreferenceData(icon = 1, title = "Title 1", summary = "Summary 1"),
+                    SupervisionAocFooterPreference.KEY to
+                        PreferenceData(icon = 2, title = "Title 2", summary = "Summary 2"),
                 )
 
-            activityScenario.onActivity { activity ->
-                activity.finish()
-                val nextActivity = shadowOf(activity).nextStartedActivity
-                assertThat(nextActivity).isNull()
-            }
-
-            assertThat(activityScenario.result.resultCode).isEqualTo(Activity.RESULT_CANCELED)
-        }
-
-    @Test
-    fun enableSupervisionApp_noSupervisionComponent_startInstallActivity() =
-        testScope.runTest {
-            val activityComponentName = ComponentName(testSupervisionPackage, "FakeClassName")
-            val intentFilter = IntentFilter(INSTALL_SUPERVISION_APP_ACTION)
-
-            shadowPackageManager.addActivityIfNotPresent(activityComponentName)
-            shadowPackageManager.addIntentFilterForActivity(activityComponentName, intentFilter)
+            setUpMessengerComponent()
 
             activityScenario =
                 ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
             advanceUntilIdle()
 
             activityScenario.onActivity { activity ->
+                runBlocking { delay(2000L) }
+                advanceUntilIdle()
                 val nextActivity = shadowOf(activity).nextStartedActivity
-                assertThat(nextActivity.action).isEqualTo(INSTALL_SUPERVISION_APP_ACTION)
+                assertThat(nextActivity.component?.className)
+                    .isEqualTo(SupervisionDashboardActivity::class.java.name)
                 assertThat(activity.isFinishing).isTrue()
             }
         }
 
     @Test
-    fun enableSupervisionApp_alreadyEnabled_doesNotThrow() =
-        testScope.runTest {
-            ShadowRoleManager.addRoleHolder(
-                RoleManager.ROLE_SUPERVISION,
-                testSupervisionPackage,
-                Process.myUserHandle(),
+    fun enableSupervisionApp_finishBeforeResolved_resultCanceled() = testScope.runTest {
+        activityScenario =
+            ActivityScenario.launchActivityForResult(
+                SupervisionDashboardLoadingActivity::class.java
             )
-            setUpMessengerComponent()
 
-            try {
-                activityScenario =
-                    ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
-                advanceUntilIdle()
-
-                activityScenario.onActivity { activity ->
-                    runBlocking { delay(2000L) }
-                    advanceUntilIdle()
-                    val nextActivity = shadowOf(activity).nextStartedActivity
-                    assertThat(nextActivity.component?.className)
-                        .isEqualTo(SupervisionDashboardActivity::class.java.name)
-                    assertThat(activity.isFinishing).isTrue()
-                }
-            } catch (e: SecurityException) {
-                fail("Should not have thrown $e")
-            }
+        activityScenario.onActivity { activity ->
+            activity.finish()
+            val nextActivity = shadowOf(activity).nextStartedActivity
+            assertThat(nextActivity).isNull()
         }
+
+        assertThat(activityScenario.result.resultCode).isEqualTo(Activity.RESULT_CANCELED)
+    }
+
+    @Test
+    fun enableSupervisionApp_noSupervisionComponent_startInstallActivity() = testScope.runTest {
+        val activityComponentName = ComponentName(testSupervisionPackage, "FakeClassName")
+        val intentFilter = IntentFilter(INSTALL_SUPERVISION_APP_ACTION)
+
+        shadowPackageManager.addActivityIfNotPresent(activityComponentName)
+        shadowPackageManager.addIntentFilterForActivity(activityComponentName, intentFilter)
+
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        advanceUntilIdle()
+
+        activityScenario.onActivity { activity ->
+            val nextActivity = shadowOf(activity).nextStartedActivity
+            assertThat(nextActivity.action).isEqualTo(INSTALL_SUPERVISION_APP_ACTION)
+            assertThat(activity.isFinishing).isTrue()
+        }
+    }
+
+    @Test
+    fun enableSupervisionApp_alreadyEnabled_doesNotThrow() = testScope.runTest {
+        ShadowRoleManager.addRoleHolder(
+            RoleManager.ROLE_SUPERVISION,
+            testSupervisionPackage,
+            Process.myUserHandle(),
+        )
+        setUpMessengerComponent()
+
+        try {
+            activityScenario =
+                ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+            advanceUntilIdle()
+
+            activityScenario.onActivity { activity ->
+                runBlocking { delay(2000L) }
+                advanceUntilIdle()
+                val nextActivity = shadowOf(activity).nextStartedActivity
+                assertThat(nextActivity.component?.className)
+                    .isEqualTo(SupervisionDashboardActivity::class.java.name)
+                assertThat(activity.isFinishing).isTrue()
+            }
+        } catch (e: SecurityException) {
+            fail("Should not have thrown $e")
+        }
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS,
+        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES,
+    )
+    fun onResume_packageUsageApiFlagEnabled_settingsSessionUpdatesFlagEnabled_disablesInjectedAppLimitsComponent() =
+        testScope.runTest {
+            installSupervisionPackage(testSupervisionPackage)
+
+            val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+            addInjectedAppLimitsActivity(activityComponentName)
+
+            activityScenario =
+                ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+            advanceUntilIdle()
+
+            val componentEnabledSetting =
+                applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+            assertThat(componentEnabledSetting)
+                .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS)
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
+    fun onResume_packageUsageApiFlagDisabled_doesNotDisableInjectedAppLimitsComponent() =
+        testScope.runTest {
+            installSupervisionPackage(testSupervisionPackage)
+
+            val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+            addInjectedAppLimitsActivity(activityComponentName)
+
+            activityScenario =
+                ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+            advanceUntilIdle()
+
+            val componentEnabledSetting =
+                applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+            assertThat(componentEnabledSetting)
+                .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS)
+    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES)
+    fun onResume_settingsSessionUpdatesFlagDisabled_doesNotDisableInjectedAppLimitsComponent() =
+        testScope.runTest {
+            installSupervisionPackage(testSupervisionPackage)
+
+            val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+            addInjectedAppLimitsActivity(activityComponentName)
+
+            activityScenario =
+                ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+            advanceUntilIdle()
+
+            val componentEnabledSetting =
+                applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+            assertThat(componentEnabledSetting)
+                .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        }
+
+    @Test
+    @DisableFlags(
+        Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS,
+        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES,
+    )
+    fun onResume_bothFlagsDisabled_doesNotDisableInjectedAppLimitsComponent() = testScope.runTest {
+        installSupervisionPackage(testSupervisionPackage)
+
+        val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+        addInjectedAppLimitsActivity(activityComponentName)
+
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        advanceUntilIdle()
+
+        val componentEnabledSetting =
+            applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+        assertThat(componentEnabledSetting)
+            .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS,
+        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES,
+    )
+    fun onResume_flagsEnabled_otherInjectedActivity_doesNotDisableComponent() = testScope.runTest {
+        installSupervisionPackage(testSupervisionPackage)
+
+        val activityComponentName = ComponentName(testSupervisionPackage, "OtherFeatureActivity")
+        addInjectedAppLimitsActivity(
+            activityComponentName,
+            keyhint = "supervision.features.other_feature",
+        )
+
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        advanceUntilIdle()
+
+        val componentEnabledSetting =
+            applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+        assertThat(componentEnabledSetting)
+            .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS,
+        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES,
+    )
+    fun onResume_flagsEnabled_noInjectedAppLimitsActivity_doesNotThrow() = testScope.runTest {
+        installSupervisionPackage(testSupervisionPackage)
+
+        activityScenario = ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+        advanceUntilIdle()
+
+        activityScenario.onActivity { activity -> assertThat(activity.isFinishing).isFalse() }
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_ENABLE_SUPERVISION_PACKAGE_USAGE_APIS,
+        Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_SESSION_UPDATES,
+    )
+    fun onResume_supervisionPackageInitiallyDisabled_disablesInjectedAppLimitsComponent() =
+        testScope.runTest {
+            installSupervisionPackage(testSupervisionPackage, enabled = false)
+
+            val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+            addInjectedAppLimitsActivity(activityComponentName)
+
+            activityScenario =
+                ActivityScenario.launch(SupervisionDashboardLoadingActivity::class.java)
+            advanceUntilIdle()
+
+            val componentEnabledSetting =
+                applicationContext.packageManager.getComponentEnabledSetting(activityComponentName)
+            assertThat(componentEnabledSetting)
+                .isEqualTo(PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        }
+
+    @Test
+    fun queryIntentActivities_packageDisabled_withoutMatchDisabledComponents_returnsEmpty() {
+        installSupervisionPackage(testSupervisionPackage, enabled = false)
+
+        val activityComponentName = ComponentName(testSupervisionPackage, "AppLimitsActivity")
+        addInjectedAppLimitsActivity(activityComponentName)
+
+        val intent =
+            Intent(TileUtils.IA_SETTINGS_ACTION).apply { setPackage(testSupervisionPackage) }
+
+        // Without MATCH_DISABLED_COMPONENTS, queryIntentActivities cannot find components in a
+        // disabled package.
+        val resolveInfosWithoutFlag =
+            applicationContext.packageManager.queryIntentActivities(
+                intent,
+                PackageManager.GET_META_DATA,
+            )
+        assertThat(resolveInfosWithoutFlag).isEmpty()
+
+        // With MATCH_DISABLED_COMPONENTS, queryIntentActivities discovers the component even
+        // when its package is disabled.
+        val resolveInfosWithFlag =
+            applicationContext.packageManager.queryIntentActivities(
+                intent,
+                PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.GET_META_DATA,
+            )
+        assertThat(resolveInfosWithFlag).isNotEmpty()
+    }
+
+    private fun installSupervisionPackage(packageName: String, enabled: Boolean = true) {
+        val packageInfo =
+            PackageInfo().apply {
+                this.packageName = packageName
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        this.packageName = packageName
+                        this.enabled = enabled
+                    }
+            }
+        shadowPackageManager.installPackage(packageInfo)
+    }
+
+    private fun addInjectedAppLimitsActivity(
+        componentName: ComponentName,
+        keyhint: String? = "supervision.features.app_limits",
+    ) {
+        val activityInfo =
+            ActivityInfo().apply {
+                packageName = componentName.packageName
+                name = componentName.className
+                if (keyhint != null) {
+                    metaData =
+                        Bundle().apply {
+                            putString(TileUtils.META_DATA_PREFERENCE_KEYHINT, keyhint)
+                        }
+                }
+            }
+        val intentFilter = IntentFilter(TileUtils.IA_SETTINGS_ACTION)
+        shadowPackageManager.addOrUpdateActivity(activityInfo)
+        shadowPackageManager.addIntentFilterForActivity(componentName, intentFilter)
+    }
 
     private fun setUpMessengerComponent() {
         val serviceIntentAction =

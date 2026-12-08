@@ -30,12 +30,12 @@ import com.android.settings.accounts.AccountDetailDashboardFragment.KEY_USER_HAN
 import com.android.settings.flags.Flags
 import com.android.settings.overlay.FeatureFactory
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import kotlin.time.measureTimedValue
 
 // LINT.IfChange
@@ -50,6 +50,7 @@ class AccountDetailApiScreen :
 
     init {
         flag { Flags.catalystMigration26q2() }
+        sensitivityLevel(SensitivityLevel.DO_NOT_EXPOSE)
 
         parameters {
             parameter(
@@ -59,8 +60,8 @@ class AccountDetailApiScreen :
                 type = Accounts,
             )
 
-            prepareScreenExtras { keyParameters, extras ->
-                val accountName = keyParameters[ACCOUNT_NAME]
+            prepareScreenExtras { extras ->
+                val accountName = parameters[ACCOUNT_NAME]
                 val accounts = getAccountsAsUser(Process.myUserHandle())
                 accounts
                     .find { it.name == accountName }
@@ -69,24 +70,31 @@ class AccountDetailApiScreen :
                         extras.putString(KEY_ACCOUNT_TYPE, it.type)
                         extras.putParcelable(KEY_USER_HANDLE, Process.myUserHandle())
                         extras.putParcelable(EXTRA_USER, Process.myUserHandle())
-                    } ?: Custom("Can't find account with name $accountName", stability = PreconditionStability.UNSTABLE)
+                    }
+                    ?: Custom(
+                        "Can't find account with name $accountName",
+                        stability = Stability.UNSTABLE,
+                    )
             }
         }
 
-        preconditions(R.string.account_detail_screen_preconditions) {
+        precondition(R.string.user_profile_enabled_precondition) {
             val userManager: UserManager =
                 context.getSystemService(UserManager::class.java)
                     ?: error("UserManager is not available.")
             // TODO(b/479499461): Add support for multiple users.
             val userInfo = userManager.getUserInfo(Process.myUserHandle().identifier)
             if (!userInfo.isEnabled) {
-                Custom(PRECONDITIONS_USER_DISABLED, stability = PreconditionStability.UNSTABLE)
+                Custom(PRECONDITIONS_USER_DISABLED, stability = Stability.UNSTABLE)
             } else {
-                if (getAccountsAsUser(Process.myUserHandle()).isNotEmpty()) {
-                    Allowed
-                } else {
-                    Custom(PRECONDITIONS_NO_ACCOUNT, stability = PreconditionStability.UNSTABLE)
-                }
+                Allowed
+            }
+        }
+        precondition(R.string.has_account_precondition) {
+            if (getAccountsAsUser(Process.myUserHandle()).isNotEmpty()) {
+                Allowed
+            } else {
+                Custom(PRECONDITIONS_NO_ACCOUNT, stability = Stability.UNSTABLE)
             }
         }
     }

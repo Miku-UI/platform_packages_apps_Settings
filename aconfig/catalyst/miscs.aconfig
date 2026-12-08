@@ -2,14 +2,6 @@ package: "com.android.settings.flags"
 container: "system_ext"
 
 flag {
-  name: "device_state"
-  namespace: "android_settings"
-  description: "Flag for Settings screen of device state"
-  bug: "405344827"
-}
-
-
-flag {
   name: "catalyst_migration_26q2"
   namespace: "android_settings"
   description: "Flag for core migrations in 26Q2"
@@ -21,4 +13,36 @@ flag {
   namespace: "android_settings"
   description: "Flag for core migrations in 26Q3"
   bug: "491062278"
+}
+
+
+flag {
+  name: "catalyst_migration_26q4"
+  namespace: "android_settings"
+  description: "Flag for core migrations in 26Q4"
+  bug: "483615178"
+}
+
+
+flag {
+  name: "catalyst_schema_26q4"
+  namespace: "android_settings"
+  description: "Flag for enabling 26Q4 schema"
+  bug: "505638004"
+}
+
+
+flag {
+  name: "catalyst_migration_27q1"
+  namespace: "android_settings"
+  description: "Flag for Settings API migration for 27Q1"
+  bug: "553380576"
+}
+
+
+flag {
+  name: "catalyst_migration_27q2"
+  namespace: "android_settings"
+  description: "Flag for core migrations in 27Q2"
+  bug: "536801552"
 }

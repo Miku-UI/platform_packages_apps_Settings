@@ -54,6 +54,8 @@
     <!-- Dashboard/homepage icon colors -->
     <color name="homepage_network_foreground">@color/homepage_blue_variant_fg</color>
     <color name="homepage_network_background">@color/homepage_blue_variant_bg</color>
+    <color name="homepage_bluetooth_foreground">@color/homepage_blue_variant_fg</color>
+    <color name="homepage_bluetooth_background">@color/homepage_blue_variant_bg</color>
     <color name="homepage_connected_device_foreground">@color/homepage_blue_variant_fg</color>
     <color name="homepage_connected_device_background">@color/homepage_blue_variant_bg</color>
     <color name="homepage_device_foreground">@color/homepage_blue_fg</color>
@@ -72,6 +74,8 @@
     <color name="homepage_display_background">@color/homepage_orange_bg</color>
     <color name="homepage_wallpaper_foreground">@color/homepage_orange_fg</color>
     <color name="homepage_wallpaper_background">@color/homepage_orange_bg</color>
+    <color name="homepage_personal_context_foreground">@color/homepage_cyan_fg</color>
+    <color name="homepage_personal_context_background">@color/homepage_cyan_bg</color>
     <color name="homepage_storage_foreground">@color/homepage_yellow_fg</color>
     <color name="homepage_storage_background">@color/homepage_yellow_bg</color>
     <color name="homepage_battery_foreground">@color/homepage_green_fg</color>
@@ -140,7 +144,7 @@
     <color name="notification_importance_button_unselected">#DADCE0</color>
 
     <!-- launcher icon color -->
-    <color name="icon_launcher_setting_color">@*android:color/accent_device_default_light</color>
+    <color name="icon_launcher_setting_color">@android:color/white</color>
 
     <color name="face_enroll_icon_color">#42a5f5</color> <!-- Blue 400 -->
 
@@ -190,6 +194,7 @@
     <color name="accessibility_magnification_background">#F50D60</color>
     <color name="accessibility_daltonizer_background">#00BCD4</color>
     <color name="accessibility_color_inversion_background">#546E7A</color>
+    <color name="accessibility_color_filter_background">#2A95A7</color>
 
     <color name="battery_info_error_color_red">#fce8e6</color> <!-- Material Red 50 -->
     <!-- Dialog error color. -->
@@ -328,4 +333,5 @@
     <color name="sc_materialColorSurfaceContainer">@android:color/system_surface_container_light</color>
     <color name="sc_materialColorOutline">@android:color/system_outline_light</color>
     <color name="sc_materialColorOutlineVariant">@android:color/system_outline_variant_light</color>
+    <color name="computer_control_double_icon_background_color">@android:color/system_surface_dim_light</color>
 </resources>

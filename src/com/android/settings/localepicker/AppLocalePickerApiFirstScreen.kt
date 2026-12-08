@@ -25,21 +25,20 @@ import com.android.settings.applications.InstalledPackageName
 import com.android.settings.flags.Flags
 import com.android.settings.localepicker.AppLocalePickerFragment.ARG_PACKAGE_NAME
 import com.android.settings.localepicker.LocaleUtils.canDisplayLocaleUi
-import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
+import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 import java.util.Locale
-import com.android.settingslib.metadata.preferencesapi.unsafe
-import com.android.settingslib.metadata.preferencesapi.safe
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
-@ProvidePreferenceScreen(AppLocalePickerApiFirstScreen.KEY, parameterized = true)
+// @ProvidePreferenceScreen(AppLocalePickerApiFirstScreen.KEY, parameterized = true)
 class AppLocalePickerApiFirstScreen :
     PreferencesApiScreen(
         key = KEY,
@@ -55,20 +54,23 @@ class AppLocalePickerApiFirstScreen :
             parameter(
                 name = ARG_PACKAGE_NAME,
                 purpose = R.string.app_locale_picker_parameter_purpose,
-                type = InstalledPackageName
+                type = InstalledPackageName,
             )
 
-            prepareScreenExtras { parameters, extras ->
+            prepareScreenExtras { extras ->
                 extras.putString(ARG_PACKAGE_NAME, parameters[ARG_PACKAGE_NAME])
             }
         }
 
-        preconditions(R.string.app_locale_picker_screen_preconditions) {
+        precondition(R.string.app_locale_picker_screen_preconditions) {
             val packageName = keyParameters?.get(ARG_PACKAGE_NAME) ?: ""
             if (!TextUtils.isEmpty(packageName) && canDisplayLocaleUi(context, packageName)) {
                 Allowed
             } else {
-                Custom(R.string.app_locale_picker_screen_unavailable, stability = PreconditionStability.UNSTABLE)
+                Custom(
+                    R.string.app_locale_picker_screen_unavailable,
+                    stability = Stability.UNSTABLE,
+                )
             }
         }
 
@@ -86,7 +88,9 @@ class AppLocalePickerApiFirstScreen :
                         GeneratedValue(it.locale.toLanguageTag().safe(), it.fullNameNative.safe())
                     }
                 },
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
             get {
                 execute {
                     val localeInfoList =
@@ -102,7 +106,7 @@ class AppLocalePickerApiFirstScreen :
                     LocaleUtils.onLocaleSelected(
                         context,
                         localeInfo,
-                        keyParameters?.get(ARG_PACKAGE_NAME) ?: ""
+                        keyParameters?.get(ARG_PACKAGE_NAME) ?: "",
                     )
                 }
             }
@@ -136,7 +140,7 @@ class AppLocalePickerApiFirstScreen :
 
     companion object {
         const val KEY = "key_app_language_picker_page"
-        const val KEY_PREFERENCE = "app_language_picker_preference"
+        const val KEY_PREFERENCE = "prf_app_language_selector"
     }
 }
 // LINT.ThenChange(AppLocalePickerFragment.java)

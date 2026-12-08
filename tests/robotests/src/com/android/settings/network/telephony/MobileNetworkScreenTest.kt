@@ -56,7 +56,8 @@ class MobileNetworkScreenTest {
     @Before
     fun setUp() {
         originalProvider = CatalystFlagProviderFactory.getInstance()
-        preferenceScreenCreator = createScreen(Bundle().apply { putSubId(Settings.EXTRA_SUB_ID, subId) })
+        preferenceScreenCreator =
+            createScreen(Bundle().apply { putSubId(Settings.EXTRA_SUB_ID, subId) })
     }
 
     @After
@@ -154,9 +155,11 @@ class MobileNetworkScreenTest {
     }
 
     private fun setCatalystUseKeyParameters(value: Boolean) {
-        CatalystFlagProviderFactory.setProvider(object : CatalystFlagProvider {
-            override fun catalystUseKeyParameters() = value
-        })
+        CatalystFlagProviderFactory.setProvider(
+            object : CatalystFlagProvider {
+                override fun catalystUseKeyParameters() = value
+            }
+        )
     }
 
     private fun MobileNetworkScreen.getSubId(): Int {

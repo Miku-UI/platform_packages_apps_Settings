@@ -19,8 +19,11 @@ package com.android.settings.applications.specialaccess
 import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.CrossProfileApps
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.UserHandle
 import android.os.UserManager
 import android.provider.Settings.ACTION_MANAGE_CROSS_PROFILE_ACCESS
 import androidx.core.net.toUri
@@ -32,7 +35,6 @@ import com.android.settings.applications.specialaccess.interactacrossprofiles.In
 import com.android.settings.contract.TAG_DEVICE_STATE_PREFERENCE
 import com.android.settings.contract.TAG_DEVICE_STATE_SCREEN
 import com.android.settings.core.PreferenceScreenMixin
-import com.android.settings.flags.Flags
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.NoOpKeyedObservable
 import com.android.settingslib.metadata.BooleanValuePreference
@@ -40,13 +42,13 @@ import com.android.settingslib.metadata.CatalystFlagProviderFactory
 import com.android.settingslib.metadata.KeyParametersSchema
 import com.android.settingslib.metadata.ParameterizedPreferenceScreenArgumentsFactory
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.PreferenceTitleProvider
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.MainSwitchPreferenceBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -95,7 +97,7 @@ private constructor(
     override val keyParametersSchema: KeyParametersSchema
         get() = parametersSchema
 
-    //TODO(b/462618020) Catalyst-purpose: replace default purpose with 2 line description
+    // TODO(b/462618020) Catalyst-purpose: replace default purpose with 2 line description
     override val purpose: Int
         get() = R.string.special_access_interact_across_profiles_app_detail_purpose
 
@@ -127,13 +129,21 @@ private constructor(
             // Only one switch so no need to highlight it with [IntentUtils.highlightPreference].
         }
 
-    override fun isFlagEnabled(context: Context) = Flags.deeplinkApps25q4()
+    override val availabilityDescription = "Work profile must be enabled and app needs " +
+            "to be installed and able to configure across profiles settings."
 
-    override val availabilityDescription = "The app must be enabled."
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
-
-    override fun isAvailable(context: Context) = appInfo != null
+    override fun isAvailable(context: Context): Boolean {
+        val userManager = context.getSystemService(UserManager::class.java)
+        val workProfile: UserHandle = InteractAcrossProfilesSettings.getWorkProfile(userManager) ?: return false
+        userManager.getProfileParent(workProfile) ?: return false
+        appInfo ?: return false
+        val crossProfileApps = context.getSystemService(CrossProfileApps::class.java)
+        return crossProfileApps.canUserAttemptToConfigureInteractAcrossProfiles(
+            appInfo.packageName
+        )
+    }
 
     override fun extras(context: Context): Bundle? =
         Bundle(1).apply {
@@ -157,7 +167,12 @@ private constructor(
 
         @JvmStatic
         override val parametersSchema = KeyParametersSchema {
-            parameter(KEY_APP_PACKAGE_NAME, "The package name of the app", required = false, type = InstalledPackageName)
+            parameter(
+                KEY_APP_PACKAGE_NAME,
+                "The package name of the app",
+                required = false,
+                type = InstalledPackageName,
+            )
         }
 
         @JvmStatic

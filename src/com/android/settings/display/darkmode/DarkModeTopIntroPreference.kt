@@ -17,7 +17,6 @@
 package com.android.settings.display.darkmode
 
 import android.content.Context
-import android.view.accessibility.Flags
 import com.android.settings.R
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceTitleProvider
@@ -25,7 +24,6 @@ import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.preference.PreferenceBinding
 import com.android.settingslib.widget.TopIntroPreference
 
-// LINT.IfChange
 internal class DarkModeTopIntroPreference :
     PreferenceMetadata, PreferenceBinding, PreferenceTitleProvider {
 
@@ -43,16 +41,9 @@ internal class DarkModeTopIntroPreference :
     override fun createWidget(context: Context) = TopIntroPreference(context)
 
     override fun getTitle(context: Context): CharSequence? =
-        context.getText(
-            if (Flags.forceInvertColor()) {
-                R.string.dark_ui_text_force_invert
-            } else {
-                R.string.dark_ui_text
-            }
-        )
+        context.getText(R.string.dark_ui_text_force_invert)
 
     companion object {
         const val KEY = "dark_ui_top_intro"
     }
 }
-// LINT.ThenChange(DarkModeTopIntroPreferenceController.java)

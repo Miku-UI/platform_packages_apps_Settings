@@ -33,15 +33,19 @@ import com.android.settings.spa.app.specialaccess.AlarmsAndRemindersAppListProvi
 import com.android.settings.spa.app.specialaccess.AllFilesAccessAppListProvider
 import com.android.settings.spa.app.specialaccess.ComputerControlAppInfoPageProvider
 import com.android.settings.spa.app.specialaccess.ComputerControlAutomationAppListProvider
+import com.android.settings.spa.app.specialaccess.ComputerControlTargetAppConsentPageProvider
 import com.android.settings.spa.app.specialaccess.ComputerControlTargetAppPageProvider
 import com.android.settings.spa.app.specialaccess.DisplayOverOtherAppsAppListProvider
 import com.android.settings.spa.app.specialaccess.HidAccessAppListProvider
 import com.android.settings.spa.app.specialaccess.InstallUnknownAppsListProvider
 import com.android.settings.spa.app.specialaccess.LongBackgroundTasksAppListProvider
+import com.android.settings.spa.app.specialaccess.ManageAssistantAudioAppListProvider
+import com.android.settings.spa.app.specialaccess.ManageContactsAppListProvider
 import com.android.settings.spa.app.specialaccess.MediaManagementAppsAppListProvider
 import com.android.settings.spa.app.specialaccess.MediaRoutingControlAppListProvider
 import com.android.settings.spa.app.specialaccess.ModifySystemSettingsAppListProvider
 import com.android.settings.spa.app.specialaccess.NfcTagAppsSettingsProvider
+import com.android.settings.spa.app.specialaccess.PeripheralCustomizationAppListProvider
 import com.android.settings.spa.app.specialaccess.PictureInPictureListProvider
 import com.android.settings.spa.app.specialaccess.SpecialAppAccessPageProvider
 import com.android.settings.spa.app.specialaccess.TurnScreenOnAppsAppListProvider
@@ -51,7 +55,11 @@ import com.android.settings.spa.app.specialaccess.WifiControlAppListProvider
 import com.android.settings.spa.app.specialaccess.WriteSystemPreferencesAppListProvider
 import com.android.settings.spa.app.specialaccess.runIfComputerControlEnabled
 import com.android.settings.spa.app.specialaccess.runIfHidAccessEnabled
+import com.android.settings.spa.app.specialaccess.runIfManageAssistantAudioEnabled
+import com.android.settings.spa.app.specialaccess.runIfManageContactsEnabled
+import com.android.settings.spa.app.specialaccess.runIfPeripheralCustomizationEnabled
 import com.android.settings.spa.app.storage.StorageAppListPageProvider
+import com.android.settings.spa.applock.AppLockPageProvider
 import com.android.settings.spa.core.instrumentation.SpaLogMetricsProvider
 import com.android.settings.spa.development.UsageStatsPageProvider
 import com.android.settings.spa.development.compat.PlatformCompatAppListPageProvider
@@ -91,8 +99,12 @@ open class SettingsSpaEnvironment(context: Context) : SpaEnvironment(context) {
                 TurnScreenOnAppsAppListProvider,
                 WriteSystemPreferencesAppListProvider,
                 UsageDataAppListProvider,
+                PeripheralCustomizationAppListProvider,
             )
             .runIfHidAccessEnabled { plus(HidAccessAppListProvider) }
+            .runIfPeripheralCustomizationEnabled { plus(PeripheralCustomizationAppListProvider) }
+            .runIfManageAssistantAudioEnabled { plus(ManageAssistantAudioAppListProvider) }
+            .runIfManageContactsEnabled { plus(ManageContactsAppListProvider) }
     }
 
     override val pageProviderRepository = lazy {
@@ -111,11 +123,13 @@ open class SettingsSpaEnvironment(context: Context) : SpaEnvironment(context) {
                 AppsMainPageProvider,
                 AllAppListPageProvider,
                 AppInfoSettingsProvider,
+                AppLockPageProvider,
                 SpecialAppAccessPageProvider,
                 NotificationMainPageProvider,
                 AppListNotificationsPageProvider.AllApps,
                 AppListNotificationsPageProvider.ExcludeClassification,
                 AppListNotificationsPageProvider.ExcludeSummarization,
+                AppListNotificationsPageProvider.ExcludeSystemHighlight,
                 SystemMainPageProvider,
                 LanguageAndInputPageProvider,
                 AppLanguagesPageProvider,
@@ -141,6 +155,7 @@ open class SettingsSpaEnvironment(context: Context) : SpaEnvironment(context) {
                     arrayOf(
                         ComputerControlAutomationAppListProvider,
                         ComputerControlAppInfoPageProvider,
+                        ComputerControlTargetAppConsentPageProvider,
                         ComputerControlTargetAppPageProvider,
                     )
                 )

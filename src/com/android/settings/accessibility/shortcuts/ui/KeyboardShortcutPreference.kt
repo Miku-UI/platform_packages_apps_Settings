@@ -24,8 +24,8 @@ import com.android.internal.accessibility.AccessibilityShortcutController.COLOR_
 import com.android.internal.accessibility.AccessibilityShortcutController.MAGNIFICATION_CONTROLLER_NAME
 import com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType
 import com.android.internal.accessibility.util.ShortcutUtils
-import com.android.server.accessibility.Flags
 import com.android.settings.R
+import com.android.settings.accessibility.AccessibilityUtil
 import com.android.settings.accessibility.shared.utils.getAccessibilityFeatureName
 import com.android.settings.accessibility.shortcuts.ShortcutOptionPreference as ShortcutOptionWidget
 import com.android.settings.inputmethod.InputPeripheralsSettingsUtils
@@ -33,11 +33,11 @@ import com.android.settingslib.datastore.HandlerExecutor
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
+import com.android.settingslib.metadata.preferencesapi.Stability
 
 class KeyboardShortcutPreference(context: Context, targets: Set<String>) :
     ShortcutOptionPreference(context, UserShortcutType.KEY_GESTURE, targets),
@@ -93,24 +93,23 @@ class KeyboardShortcutPreference(context: Context, targets: Set<String>) :
     override val availabilityDescription =
         "There must be a keyboard connected. There must be exactly one target configured for this shortcut. The device must support Key gesture shortcut settings. The target must be Magnification, Voice Access, TalkBack, Color Inversion, or Select to Speak. "
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean {
         if (
-            !Flags.enableKeyGestureShortcutSettings() ||
-                targets.size > 1 ||
-                !InputPeripheralsSettingsUtils.isHardKeyboard()
+            !AccessibilityUtil.isKeyGestureShortcutSettingsEnabled() ||
+                targets.size != 1 ||
+                !isKeyboardShortcutAvailable(context)
         ) {
             return false
         }
 
         // Keyboard shortcut is only currently available for Magnification, Voice Access, TalkBack,
-        // and Select to Speak.
+        // Select to Speak, and Color Inversion.
         return targetsContainsMagnification() ||
             targetsContainsVoiceAccess(context) ||
             targetsContainsScreenReader(context) ||
-            (com.android.hardware.input.Flags.enableColorInversionKeyGestures() &&
-                targetsContainsColorInversion()) ||
+            targetsContainsColorInversion() ||
             (com.android.hardware.input.Flags.enableSelectToSpeakKeyGestures() &&
                 targetsContainsSelectToSpeak(context))
     }
@@ -152,6 +151,14 @@ class KeyboardShortcutPreference(context: Context, targets: Set<String>) :
                 R.drawable.accessibility_shortcut_type_keyboard_voiceaccess
             else -> 0
         }
+
+    private fun isKeyboardShortcutAvailable(context: Context): Boolean {
+        // Keyboard shortcut should be available if either the keyboard is attached OR the keyboard
+        // shortcut setting is enabled for this target so that users can disable the setting if
+        // desired.
+        return InputPeripheralsSettingsUtils.isHardKeyboard() ||
+            storage(context).getBoolean(key) ?: false
+    }
 
     private fun targetsContainsColorInversion(): Boolean {
         return targets.contains(COLOR_INVERSION_COMPONENT_NAME.flattenToString())

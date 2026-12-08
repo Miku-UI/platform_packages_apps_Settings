@@ -26,21 +26,41 @@
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="-130"
+        android:key="top_level_device_category">
+        <com.android.settings.widget.HomepagePreference
+            android:fragment="com.android.settings.device.DeviceDashboardFragment"
+            android:icon="@drawable/ic_homepage_device"
+            android:key="top_level_device_desktop"
+            android:order="-10"
+            android:title="@string/device_dashboard_title"
+            android:summary="@string/device_dashboard_summary"
+            settings:highlightableMenuKey="@string/menu_key_device"
+            settings:controller="com.android.settings.device.TopLevelDevicePreferenceController"/>
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:order="-125"
         android:key="top_level_connectivity_category">
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.network.NetworkDashboardFragment"
             android:icon="@drawable/ic_homepage_network"
             android:key="top_level_network"
-            android:order="-20"
+            android:order="-30"
             android:title="@string/network_dashboard_title"
             android:summary="@string/summary_placeholder"
             settings:highlightableMenuKey="@string/menu_key_network"
             settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
 
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-125"
-        android:key="top_level_device_category">
+        <com.android.settings.widget.HomepagePreference
+            android:fragment="com.android.settings.bluetooth.TopLevelBluetoothDashboardFragment"
+            android:icon="@drawable/ic_homepage_bluetooth"
+            android:key="top_level_bluetooth"
+            android:order="-20"
+            android:title="@string/bluetooth_settings_title"
+            android:summary="@string/summary_placeholder"
+            settings:highlightableMenuKey="@string/menu_key_bluetooth"
+            settings:controller="com.android.settings.bluetooth.TopLevelBluetoothDashboardController"/>
+
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
             android:icon="@drawable/ic_homepage_connected_device"
@@ -50,16 +70,6 @@
             android:summary="@string/connected_devices_dashboard_default_summary"
             settings:highlightableMenuKey="@string/menu_key_connected_devices"
             settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
-
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.device.DeviceDashboardFragment"
-            android:icon="@drawable/ic_homepage_device"
-            android:key="top_level_device_desktop"
-            android:order="-5"
-            android:title="@string/device_dashboard_title"
-            android:summary="@string/device_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_device"
-            settings:controller="com.android.settings.device.TopLevelDevicePreferenceController"/>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
@@ -148,7 +158,7 @@
 
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment"
-            android:icon="@drawable/ic_homepage_about"
+            android:icon="@drawable/ic_homepage_about_desktop"
             android:key="top_level_about_device"
             android:order="-10"
             android:title="@string/about_settings"
@@ -231,6 +241,16 @@
             settings:controller="com.android.settings.supervision.TopLevelSupervisionPreferenceController"/>
 
         <com.android.settings.widget.HomepagePreference
+            android:fragment="com.android.settings.personalcontext.PersonalContextSettings"
+            android:icon="@drawable/ic_homepage_personal_context"
+            android:key="top_level_personal_context"
+            android:order="7"
+            android:title="@string/personal_context_dashboard_title"
+            android:summary="@string/personal_context_dashboard_summary"
+            settings:highlightableMenuKey="@string/menu_key_personal_context"
+            settings:controller="com.android.settings.personalcontext.TopLevelPersonalContextPreferenceController"/>
+
+        <com.android.settings.widget.HomepagePreference
             android:key="top_level_emergency"
             android:title="@string/emergency_settings_preference_title"
             android:summary="@string/emergency_dashboard_summary"
@@ -266,4 +286,3 @@
             settings:controller="com.android.settings.support.SupportPreferenceController"/>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 </PreferenceScreen>
-

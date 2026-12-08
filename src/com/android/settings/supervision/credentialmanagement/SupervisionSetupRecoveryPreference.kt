@@ -36,14 +36,13 @@ import com.android.settings.supervision.shared.shouldDisplayPinRecoveryReminders
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceIconProvider
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.PreferenceTitleProvider
-import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 
 /**
@@ -91,10 +90,7 @@ class SupervisionSetupRecoveryPreference :
 
     @DrawableRes
     override fun getIcon(context: Context): Int {
-        if (
-            Flags.enableSupervisionSettingsUiUpdates() &&
-                !context.shouldDisplayPinRecoveryReminders()
-        ) {
+        if (!context.shouldDisplayPinRecoveryReminders()) {
             return 0
         }
         return R.drawable.exclamation_icon
@@ -103,7 +99,7 @@ class SupervisionSetupRecoveryPreference :
     override val availabilityDescription =
         "The device must support the PIN recovery screen and the recovery email must be pending."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean {
         if (!Flags.enableSupervisionPinRecoveryScreen()) {

@@ -25,7 +25,6 @@ import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.android.server.display.feature.flags.Flags.FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT
 import com.android.settings.display.NightDisplayApiScreen.Companion.NIGHT_DISPLAY_ACTIVATED_KEY
 import com.android.settings.display.NightDisplayApiScreen.Companion.NIGHT_DISPLAY_AUTO_MODE_KEY
 import com.android.settings.display.NightDisplayApiScreen.Companion.NIGHT_DISPLAY_CUSTOM_END_TIME_KEY
@@ -77,13 +76,13 @@ class NightDisplayApiScreenTest {
     }
 
     @Test
-    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_isNotNull() {
         assertThat(tester.getScreen()).isNotNull()
     }
 
     @Test
-    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_flagDisabled_isNull() {
         assertThat(tester.getScreen()).isNull()
     }
@@ -97,14 +96,14 @@ class NightDisplayApiScreenTest {
     fun getLaunchIntent_nightDisplayNotAvailable_fails() {
         NightDisplayTestUtils.setNightDisplayAvailable(false)
         val failure = assertFailsWith<HardwareUnsupportedException> { tester.getLaunchIntent() }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
     }
 
     @Test
     fun getLaunchIntent_nightDisplaySettingsBlocked_fails() {
         NightDisplayTestUtils.setNightDisplaySettingsBlocked(true)
         val failure = assertFailsWith<HardwareUnsupportedException> { tester.getLaunchIntent() }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
     }
 
     @Test
@@ -174,7 +173,7 @@ class NightDisplayApiScreenTest {
             assertFailsWith<InvalidPreferenceException> {
                 tester.get<Int>(NIGHT_DISPLAY_TEMPERATURE_KEY)
             }
-        assertThat(failure.reason).contains("is disabled")
+        assertThat(failure).hasMessageThat().contains("is disabled")
     }
 
     @Test

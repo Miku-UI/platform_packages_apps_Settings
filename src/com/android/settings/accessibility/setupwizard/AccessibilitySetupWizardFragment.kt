@@ -16,45 +16,65 @@
 
 package com.android.settings.accessibility.setupwizard
 
+import androidx.annotation.VisibleForTesting
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.android.settings.R
+import com.android.settings.accessibility.setupwizard.items.RestrictedItem
+import com.android.settings.accessibility.setupwizard.items.RestrictedSwitchItem
+import com.google.android.setupdesign.items.Item
 import com.google.android.setupdesign.items.RecyclerItemAdapter
+import com.google.android.setupdesign.items.SwitchItem
 
 /** Accessibility Vision Settings for Setup Wizard. */
 class AccessibilitySetupWizardFragment : BaseSetupWizardFragment() {
 
-    override fun createControllers(adapter: RecyclerItemAdapter): Map<Int, BaseItemController> =
+    /**
+     * Set a custom [ViewModelProvider.Factory] for testing purposes. If null, the default factory
+     * is used.
+     */
+    @VisibleForTesting var testFactory: ViewModelProvider.Factory? = null
+
+    private val viewModel: AccessibilitySetupWizardViewModel by viewModels {
+        testFactory
+            ?: AccessibilitySetupWizardViewModel.provideFactory(requireActivity().application)
+    }
+
+    override fun createControllers(adapter: RecyclerItemAdapter): Map<Int, BaseItemController<*>> =
         buildMap {
             val context = requireContext()
-            val screenReaderComp =
-                context.getString(com.android.internal.R.string.config_defaultAccessibilityService)
-            findItem(adapter, R.id.screen_reader_in_suw)?.let {
+            findItem<RestrictedItem>(adapter, R.id.screen_reader_in_suw)?.let {
                 put(
                     R.id.screen_reader_in_suw,
-                    AccessibilityServiceItemController(context, it, screenReaderComp),
+                    ScreenReaderServiceItemController(context, it, viewModel),
                 )
             }
-            val selectToSpeakComponent =
-                context.getString(com.android.internal.R.string.config_defaultSelectToSpeakService)
-            findItem(adapter, R.id.select_to_speak_in_suw)?.let {
+            findItem<RestrictedItem>(adapter, R.id.select_to_speak_in_suw)?.let {
                 put(
                     R.id.select_to_speak_in_suw,
-                    AccessibilityServiceItemController(context, it, selectToSpeakComponent),
+                    SelectToSpeakServiceItemController(context, it, viewModel),
                 )
             }
-            findItem(adapter, R.id.text_reading_options_in_suw)?.let {
+            findItem<Item>(adapter, R.id.text_reading_options_in_suw)?.let {
                 put(R.id.text_reading_options_in_suw, TextReadingItemController(it))
             }
-            findItem(adapter, R.id.color_inversion_in_suw)?.let {
+            findItem<Item>(adapter, R.id.color_inversion_in_suw)?.let {
                 put(R.id.color_inversion_in_suw, ColorInversionItemController(context, it))
             }
-            findItem(adapter, R.id.screen_magnification_in_suw)?.let {
+            findItem<Item>(adapter, R.id.screen_magnification_in_suw)?.let {
                 put(R.id.screen_magnification_in_suw, MagnificationItemController(it))
             }
-            findItem(adapter, R.id.auto_brightness_in_suw)?.let {
+            findItem<RestrictedSwitchItem>(adapter, R.id.auto_brightness_in_suw)?.let {
                 put(R.id.auto_brightness_in_suw, AutoBrightnessSwitchItemController(context, it))
             }
-            findItem(adapter, R.id.brightness_level_in_suw)?.let {
+            findItem<RestrictedItem>(adapter, R.id.brightness_level_in_suw)?.let {
                 put(R.id.brightness_level_in_suw, BrightnessLevelItemController(context, it))
+            }
+            findItem<SwitchItem>(adapter, R.id.remove_animations_in_suw)?.let {
+                put(
+                    R.id.remove_animations_in_suw,
+                    RemoveAnimationsSwitchItemController(context, it),
+                )
             }
         }
 

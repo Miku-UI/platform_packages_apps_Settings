@@ -19,9 +19,11 @@ package com.android.settings.homepage;
 import static com.android.settings.search.actionbar.SearchMenuController.NEED_SEARCH_ICON_IN_ACTION_BAR;
 import static com.android.settingslib.search.SearchIndexable.MOBILE;
 
-import android.app.ActivityManager;
+import android.app.Activity;
+import android.app.Application;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.provider.SearchIndexableResource;
@@ -34,6 +36,7 @@ import android.view.WindowInsets;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
@@ -45,6 +48,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.window.embedding.ActivityEmbeddingController;
 
 import com.android.settings.R;
+import com.android.settings.SettingsActivity;
 import com.android.settings.utils.RandomResUtils;
 import com.android.settings.activityembedding.ActivityEmbeddingRulesController;
 import com.android.settings.activityembedding.ActivityEmbeddingUtils;
@@ -52,8 +56,10 @@ import com.android.settings.core.RoundCornerPreferenceAdapter;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.overlay.FeatureFactory;
+import com.android.settings.overlay.SupportFeatureProvider;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.support.SupportPreferenceController;
+import com.android.settings.utils.ContextUtilsKt;
 import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settings.widget.HomepagePreference;
 import com.android.settings.widget.HomepagePreferenceLayoutHelper.HomepagePreferenceLayout;
@@ -70,8 +76,10 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
 
     private static final String TAG = "TopLevelSettings";
     private static final String SAVED_HIGHLIGHT_MIXIN = "highlight_mixin";
-    private static final String PREF_KEY_SUPPORT = "top_level_support";
     private static final int MIKU_TIPS_COUNT = 25;
+
+    @VisibleForTesting
+    static final String PREF_KEY_SUPPORT = "top_level_support";
 
     private boolean mIsEmbeddingActivityEnabled;
     private TopLevelHighlightMixin mHighlightMixin;
@@ -79,6 +87,48 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     private boolean mScrollNeeded = true;
     private boolean mFirstStarted = true;
     private ActivityEmbeddingController mActivityEmbeddingController;
+
+    @Nullable
+    private Activity mCurrentSecondaryPaneActivity;
+
+    private final Application.ActivityLifecycleCallbacks mActivityLifecycleCallbacks =
+            new Application.ActivityLifecycleCallbacks() {
+                @Override
+                public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                    if (activity == getActivity() || activity == null) {
+                        return;
+                    }
+
+                    // In a multi-window environment, multiple Settings instances can exist.
+                    // We only want to track secondary pane activities that belong to the same
+                    // task (taskId) as this TopLevelSettings fragment, avoiding cross-talk.
+                    if (activity.getTaskId() == getActivity().getTaskId()) {
+                        mCurrentSecondaryPaneActivity = activity;
+                    }
+                }
+
+                @Override
+                public void onActivityStarted(Activity activity) {}
+
+                @Override
+                public void onActivityResumed(Activity activity) {}
+
+                @Override
+                public void onActivityPaused(Activity activity) {}
+
+                @Override
+                public void onActivityStopped(Activity activity) {}
+
+                @Override
+                public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
+
+                @Override
+                public void onActivityDestroyed(Activity activity) {
+                    if (mCurrentSecondaryPaneActivity == activity) {
+                        mCurrentSecondaryPaneActivity = null;
+                    }
+                }
+            };
 
     public TopLevelSettings() {
         final Bundle args = new Bundle();
@@ -114,6 +164,31 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         super.onAttach(context);
         HighlightableMenu.fromXml(context, getPreferenceScreenResId());
         use(SupportPreferenceController.class).setActivity(getActivity());
+
+        // We register the lifecycle callback here in onAttach() rather than onCreate()
+        // to securely grab the application context before any early returns. Unregistering
+        // in onDetach() (instead of onDestroy()) ensures complete cleanup, avoiding a known
+        // issue where getActivity() might return null if the fragment is already detached
+        // during fragment destruction.
+        if (ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(context)) {
+            Context appContext = context.getApplicationContext();
+            if (appContext instanceof Application) {
+                ((Application) appContext)
+                        .registerActivityLifecycleCallbacks(mActivityLifecycleCallbacks);
+            }
+        }
+    }
+
+    @Override
+    public void onDetach() {
+        super.onDetach();
+        if (ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(getContext())) {
+            Context appContext = getContext().getApplicationContext();
+            if (appContext instanceof Application) {
+                ((Application) appContext)
+                        .unregisterActivityLifecycleCallbacks(mActivityLifecycleCallbacks);
+            }
+        }
     }
 
     @Override
@@ -214,9 +289,7 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     private boolean isOnlyOneActivityInTask() {
-        final ActivityManager.RunningTaskInfo taskInfo = getSystemService(ActivityManager.class)
-                .getRunningTasks(1).get(0);
-        return taskInfo.numActivities == 1;
+        return ContextUtilsKt.isOnlyOneActivityInTask(getContext());
     }
 
     @Override
@@ -303,22 +376,81 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     /** Highlight a preference with specified preference key */
-    public void setHighlightPreferenceKey(String prefKey) {
-        // Skip Tips & support since it's full screen
-        if (mHighlightMixin != null && !TextUtils.equals(prefKey, PREF_KEY_SUPPORT)) {
-            mHighlightMixin.setHighlightPreferenceKey(prefKey);
+    public void setHighlightPreferenceKey(@Nullable String prefKey) {
+        SupportFeatureProvider supportFeatureProvider =
+                FeatureFactory.getFeatureFactory().getSupportFeatureProvider();
+        if (mHighlightMixin != null) {
+            // Skip Support unless it is two-pane.
+            boolean shouldClearHighlight = TextUtils.equals(prefKey, PREF_KEY_SUPPORT)
+                    && (supportFeatureProvider == null
+                            || !supportFeatureProvider.isSupportTwoPane(getContext()));
+
+            mHighlightMixin.setHighlightPreferenceKey(shouldClearHighlight ? null : prefKey);
         }
     }
 
     /** Returns whether clicking the specified preference is considered as a duplicate click. */
     public boolean isDuplicateClick(Preference pref) {
-        /* Return true if
-         * 1. the device supports activity embedding, and
-         * 2. the target preference is highlighted, and
-         * 3. the current activity is embedded */
-        return mHighlightMixin != null
+        /*
+         * A click is considered a "duplicate" and will be ignored (returning true) IF:
+         * 1. The device supports Activity Embedding (two-pane layout), AND
+         * 2. The newly clicked preference is already the globally marked
+         *    highlighted preference, AND
+         * 3. The current activity is currently embedded, AND
+         * 4. (If the search in primary pane flag is enabled) The secondary pane is actively
+         *    displaying the exact Fragment or Intent targeted by this preference. If the user
+         *    navigated deeper into the secondary pane (e.g. from an L2 page to an L3 page), this
+         *    returns false so the click is treated as a new action that relaunches the base L2
+         *    page.
+         */
+        boolean isAlreadyHighlighted = mHighlightMixin != null
                 && TextUtils.equals(pref.getKey(), mHighlightMixin.getHighlightPreferenceKey())
                 && isActivityEmbedded();
+
+        if (isAlreadyHighlighted
+                && ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(getContext())) {
+            return isSecondaryPaneCurrent(pref);
+        }
+
+        return isAlreadyHighlighted;
+    }
+
+    /**
+     * Returns whether the secondary pane is currently showing the page that the preference would
+     * launch.
+     */
+    @VisibleForTesting
+    public boolean isSecondaryPaneCurrent(Preference pref) {
+        // Liveness check: if there is no secondary pane, it isn't "current"
+        if (mCurrentSecondaryPaneActivity == null || mCurrentSecondaryPaneActivity.isFinishing()
+                || mCurrentSecondaryPaneActivity.isDestroyed()) {
+            return false;
+        }
+
+        Intent secondaryPaneIntent = mCurrentSecondaryPaneActivity.getIntent();
+        if (secondaryPaneIntent == null) {
+            return false;
+        }
+
+        // Internal Settings pages are defined as Fragments. When launched, the Fragment class name
+        // is wrapped inside a SubSettings Intent as an extra. Thus, to determine if the
+        // secondary pane is displaying the user's clicked preference, we check if the fragment
+        // names match.
+        if (pref.getFragment() != null) {
+            if (secondaryPaneIntent.hasExtra(SettingsActivity.EXTRA_SHOW_FRAGMENT)) {
+                return TextUtils.equals(pref.getFragment(),
+                        secondaryPaneIntent.getStringExtra(SettingsActivity.EXTRA_SHOW_FRAGMENT));
+            }
+            return false;
+        }
+
+        // External or special Settings pages are defined as explicit Intents rather than Fragments.
+        // For these, we rigorously compare the clicked intent against the secondary pane's Intent.
+        if (pref.getIntent() != null) {
+            return pref.getIntent().filterEquals(secondaryPaneIntent);
+        }
+
+        return false;
     }
 
     /** Show/hide the highlight on the menu entry for the search page presence */

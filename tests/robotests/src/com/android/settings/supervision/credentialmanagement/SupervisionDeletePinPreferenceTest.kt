@@ -41,6 +41,8 @@ import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import android.provider.Settings.Global
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.result.ActivityResult
@@ -54,6 +56,7 @@ import com.android.settings.supervision.shared.SupervisionHelper.KEY_RECOVERY_BA
 import com.android.settings.supervision.shared.SupervisionHelper.SHARED_PREFS_NAME
 import com.android.settings.testutils.MetricsRule
 import com.android.settings.testutils.shadow.ShadowAlertDialogCompat
+import com.android.settingslib.Utils
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
@@ -143,14 +146,7 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun getTitle() {
-        assertThat(preference.getTitle(context))
-            .isEqualTo(context.getString(R.string.supervision_delete_pin_preference_title))
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
+    @EnableFlags(Flags.FLAG_UPDATE_SUPERVISION_DELETE_PIN_COLOR)
     fun getTitle_platformSupervision() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -159,14 +155,24 @@ class SupervisionDeletePinPreferenceTest {
             on { getRoleHolders(RoleManager.ROLE_SUPERVISION) } doReturn emptyList<String>()
         }
 
-        assertThat(preference.getTitle(context))
-            .isEqualTo(
-                context.getString(R.string.supervision_delete_pin_turn_off_controls_button_label)
-            )
+        val title = preference.getTitle(context)
+        val expectedText =
+            context.getString(R.string.supervision_delete_pin_turn_off_controls_button_label)
+
+        assertThat(title.toString()).isEqualTo(expectedText)
+        assertThat(title).isInstanceOf(SpannableString::class.java)
+
+        val spannableTitle = title as SpannableString
+        val colorSpans =
+            spannableTitle.getSpans(0, spannableTitle.length, ForegroundColorSpan::class.java)
+
+        assertThat(colorSpans).isNotEmpty()
+
+        val expectedColor = Utils.getColorErrorDefaultColor(context)
+        assertThat(colorSpans[0].foregroundColor).isEqualTo(expectedColor)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun getTitle_hasSupervisionRoleHolder() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -181,23 +187,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun showDeletionDialog_currentUserSupervised_showsConfirmation() {
-        mockUserManager.stub {
-            on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
-        }
-        mockSupervisionManager.stub {
-            on { isSupervisionEnabledForUser(MAIN_USER_ID) } doReturn true
-            on { isSupervisionEnabledForUser(SECONDARY_USER_ID) } doReturn false
-            on { isSupervisionEnabledForUser(SUPERVISING_USER_ID) } doReturn false
-        }
-
-        preference.showDeletionDialog(context)
-        assertAlertDialogHasMessage(R.string.supervision_delete_pin_confirm_message)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_platformSupervision_noUsersRequirePin_showsDeletePinAndTurnOffControlsConfirmation() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -216,23 +205,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun showDeletionDialog_secondaryUserSupervised_showsSupervisionEnabledWarning() {
-        mockUserManager.stub {
-            on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
-        }
-        mockSupervisionManager.stub {
-            on { isSupervisionEnabledForUser(MAIN_USER_ID) } doReturn true
-            on { isSupervisionEnabledForUser(SECONDARY_USER_ID) } doReturn true
-            on { isSupervisionEnabledForUser(SUPERVISING_USER_ID) } doReturn false
-        }
-
-        preference.showDeletionDialog(context)
-        assertAlertDialogHasMessage(R.string.supervision_delete_pin_supervision_enabled_message)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_platformSupervision_onlyCurrentUserRequiresPin_showsDeletePinConfirmation() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -251,7 +223,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_platformSupervision_anotherUserRequiresPin_showsTurnOffSupervisionControlsConfirmation() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -268,40 +239,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun showDeletionDialog_secondaryUserSupervised_showsSupervisionEnabledWarning_clicksLearnMore() {
-        mockUserManager.stub {
-            on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
-        }
-        mockISupervisionManager.stub {
-            on { usersThatRequirePlatformCredential } doReturn listOf(MAIN_USER, SECONDARY_USER)
-        }
-        mockRoleManager.stub {
-            on { getRoleHolders(RoleManager.ROLE_SUPERVISION) } doReturn emptyList<String>()
-        }
-
-        val learnMoreLink = context.getString(R.string.supervision_pin_learn_more_link)
-        Global.putInt(context.contentResolver, Global.DEVICE_PROVISIONED, 1)
-        shadowOf(context.packageManager).apply {
-            val componentName = ComponentName(context, "browser")
-            val intentFilter =
-                IntentFilter(Intent.ACTION_VIEW).apply {
-                    addCategory(Intent.CATEGORY_DEFAULT)
-                    addDataScheme(Uri.parse(learnMoreLink).scheme)
-                }
-            addActivityIfNotPresent(componentName)
-            addIntentFilterForActivity(componentName, intentFilter)
-        }
-
-        preference.showDeletionDialog(context)
-        preference.onLearnMore()
-
-        assertThat(startedIntent?.dataString).isEqualTo(learnMoreLink)
-        assertThat(startedIntent?.action).isEqualTo(Intent.ACTION_VIEW)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_currentUserNotRequiringPin_pinRequiredByAnotherUser_showsCantDeletePinDialog() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -325,7 +262,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_multipleRoleHolders_multipleUsersRequiringPin_showsCantDeletePinDialog() {
         val supervisionApp = "com.android.app.supervisionapp"
         mockUserManager.stub {
@@ -352,7 +288,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun showDeletionDialog_multipleRoleHolders_noUsersRequiringPin_showsDeletePinDialog() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -373,27 +308,6 @@ class SupervisionDeletePinPreferenceTest {
     fun onConfirmDeleteClick_startsConfirmPinActivity() {
         preference.onConfirmDeleteClick()
         verifyConfirmPinActivityStarted()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
-    fun onPinConfirmed_removeUserFails_doesNotDeleteSupervisionRecoveryData() {
-        mockUserManager.stub {
-            on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
-            on { removeUserEvenWhenDisallowed(SUPERVISING_USER_ID) } doReturn false
-        }
-        mockSupervisionManager.stub {
-            on { isSupervisionEnabledForUser(MAIN_USER_ID) } doReturn true
-            on { isSupervisionEnabledForUser(SECONDARY_USER_ID) } doReturn true
-            on { isSupervisionEnabledForUser(SUPERVISING_USER_ID) } doReturn false
-        }
-
-        onActivityResult(ActivityResult(Activity.RESULT_OK, null))
-        // Don't disable supervision if we can't delete data, even though we could.
-        verify(mockSupervisionManager, never()).setSupervisionEnabled(any())
-        verify(mockSupervisionManager, never()).setSupervisionRecoveryInfo(any())
-        assertThat(startedIntent).isNull()
-        assertAlertDialogHasMessage(R.string.supervision_delete_pin_error_message)
     }
 
     @Test
@@ -434,7 +348,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onPinConfirmed_platformSupervision_multipleUsersRequiringPin_disablesSupervision() {
         mockUserManager.stub {
             on { users } doReturn listOf(MAIN_USER, SECONDARY_USER, SUPERVISING_PROFILE)
@@ -455,7 +368,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onPinConfirmed_platformSupervision_onlyCurrentUserRequiresPin_deletesSupervisionData() {
         val expectedToastMessage = context.getString(R.string.supervision_pin_deleted)
         mockUserManager.stub {
@@ -484,7 +396,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onPinConfirmed_multipleRoleHolders_noUserRequiresPin_deletesPin() {
         val expectedToastMessage = context.getString(R.string.supervision_pin_deleted)
         mockUserManager.stub {
@@ -517,7 +428,6 @@ class SupervisionDeletePinPreferenceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun deleteSupervisionData_clearsBannerDismissalState() {
         mockUserManager.stub {
             on { users } doReturn listOf(SUPERVISING_PROFILE)

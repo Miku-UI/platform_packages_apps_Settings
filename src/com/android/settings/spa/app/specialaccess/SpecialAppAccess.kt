@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:Suppress("ktlint:standard:filename")
+
 package com.android.settings.spa.app.specialaccess
 
 import android.os.Bundle
@@ -83,6 +85,27 @@ object SpecialAppAccessPageProvider : SettingsPageProvider {
             .runIfComputerControlEnabled {
                 plus(
                     ComputerControlAutomationAppListProvider.buildAppListInjectEntry()
+                        .setLink(fromPage = owner)
+                        .build()
+                )
+            }
+            .runIfPeripheralCustomizationEnabled {
+                plus(
+                    PeripheralCustomizationAppListProvider.buildAppListInjectEntry()
+                        .setLink(fromPage = owner)
+                        .build()
+                )
+            }
+            .runIfManageAssistantAudioEnabled {
+                plus(
+                    ManageAssistantAudioAppListProvider.buildAppListInjectEntry()
+                        .setLink(fromPage = owner)
+                        .build()
+                )
+            }
+            .runIfManageContactsEnabled {
+                plus(
+                    ManageContactsAppListProvider.buildAppListInjectEntry()
                         .setLink(fromPage = owner)
                         .build()
                 )

@@ -268,7 +268,6 @@ public class SystemNavigationGestureSettings extends RadioButtonPickerFragment i
         }
     }
 
-    @VisibleForTesting
     static void setCurrentSystemNavigationMode(IOverlayManager overlayManager, String key) {
         String overlayPackage = NAV_BAR_MODE_GESTURAL_OVERLAY;
         switch (key) {
@@ -355,4 +354,4 @@ public class SystemNavigationGestureSettings extends RadioButtonPickerFragment i
         return R.string.help_uri_default;
     }
 }
-// LINT.ThenChange(SystemNavigationGestureScreen.kt)
+// LINT.ThenChange(SystemNavigationGestureScreen.kt, SystemNavigationGestureSettingsApiScreen.kt)

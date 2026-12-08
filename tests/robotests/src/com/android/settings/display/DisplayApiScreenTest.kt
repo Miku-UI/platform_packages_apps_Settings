@@ -25,7 +25,6 @@ import android.platform.test.flag.junit.SetFlagsRule
 import android.view.Display
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.android.server.display.feature.flags.Flags.FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT
 import com.android.settings.R
 import com.android.settings.display.DisplayApiScreen.Companion.BRIGHTNESS_LEVEL_KEY
 import com.android.settings.flags.Flags.FLAG_CATALYST_MIGRATION_26Q2
@@ -64,13 +63,13 @@ class DisplayApiScreenTest {
     }
 
     @Test
-    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_isNotNull() {
         assertThat(tester.getScreen()).isNotNull()
     }
 
     @Test
-    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_flagDisabled_isNull() {
         assertThat(tester.getScreen()).isNull()
     }
@@ -84,7 +83,7 @@ class DisplayApiScreenTest {
     fun getLaunchIntent_topLevelDisplayNotAvailable_fails() {
         setShowTopLevelDisplaySettings(false)
         val failure = assertFailsWith<HardwareUnsupportedException> { tester.getLaunchIntent() }
-        assertThat(failure.reason).contains("does not support")
+        assertThat(failure).hasMessageThat().contains("does not support")
     }
 
     @Test
@@ -139,5 +138,4 @@ class DisplayApiScreenTest {
         )
     }
 }
-// LINT.ThenChange(com.android.settings.DisplaySettingsTest.java, DisplayScreen.kt,
-// BrightnessLevelPreferenceControllerTest.java, BrightnessLevelPreferenceTest.kt)
+// LINT.ThenChange(../DisplaySettingsTest.java, DisplayScreenTest.kt, BrightnessLevelPreferenceControllerTest.java, BrightnessLevelPreferenceTest.kt)

@@ -20,10 +20,10 @@ import com.android.settings.applications.appcompat.UserAspectRatioManager
 import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(UserAspectRatioAppsApiScreen.KEY)
@@ -37,11 +37,11 @@ class UserAspectRatioAppsApiScreen :
     init {
         flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.user_aspect_ratio_apps_screen_preconditions) {
+        precondition(R.string.user_aspect_ratio_apps_screen_preconditions) {
             if (!UserAspectRatioManager.isFeatureEnabled(context)) {
                 Custom(
                     R.string.user_aspect_ratio_screen_unavailable,
-                    stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
                 )
             } else {
                 Allowed

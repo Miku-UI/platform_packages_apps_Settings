@@ -44,9 +44,9 @@ import com.android.graphics.surfaceflinger.flags.Flags.FLAG_FORCE_SLOWER_FOLLOWE
 import com.android.graphics.surfaceflinger.flags.Flags.FLAG_SYNCED_RESOLUTION_SWITCH
 import com.android.settings.RestrictedListPreference
 import com.android.settings.connecteddevice.display.SelectedDisplayPreferenceFragment.PrefInfo
-import com.android.settings.flags.Flags.FLAG_ENABLE_RESOLUTION_REFRESH_RATE_SETTING
 import com.android.settings.testutils.InstantTaskExecutorRule
-import com.android.window.flags.Flags.FLAG_ENABLE_USER_PREFERRED_HDR_MODE
+import com.android.settingslib.RestrictedSwitchPreference
+import com.android.window.flags.Flags.FLAG_HIDE_3BUTTON_NAV_ON_EXTERNAL_DISPLAY
 import com.google.common.truth.Truth.assertThat
 import kotlin.test.assertNull
 import org.junit.Assert.assertFalse
@@ -161,12 +161,14 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
         setMirroringMode(true)
 
         val category = mPreferenceScreen.getPreference(0) as PreferenceCategory
-        var preference = category.findPreference<MirrorPreference>(PrefInfo.DISPLAY_MIRRORING.key)!!
+        var preference =
+            category.findPreference<RestrictedSwitchPreference>(PrefInfo.DISPLAY_MIRRORING.key)!!
         assertTrue(preference.isEnabled)
         assertTrue(preference.isChecked)
 
         setMirroringMode(false)
-        preference = category.findPreference(PrefInfo.DISPLAY_MIRRORING.key)!!
+        preference =
+            category.findPreference<RestrictedSwitchPreference>(PrefInfo.DISPLAY_MIRRORING.key)!!
         assertTrue(preference.isEnabled)
         assertFalse(preference.isChecked)
     }
@@ -207,7 +209,8 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
         mHandler.flush()
 
         val category = mPreferenceScreen.getPreference(0) as PreferenceCategory
-        val preference = category.findPreference<MirrorPreference>(PrefInfo.DISPLAY_MIRRORING.key)!!
+        val preference =
+            category.findPreference<RestrictedSwitchPreference>(PrefInfo.DISPLAY_MIRRORING.key)!!
         assertTrue(preference.isChecked)
         assertFalse(preference.isEnabled)
     }
@@ -227,7 +230,6 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
     }
 
     @Test
-    @EnableFlags(FLAG_ENABLE_USER_PREFERRED_HDR_MODE)
     fun testExternalDisplaySelected_showsExternalPreferences() {
         fragment = initFragment()
         val display = mDisplays.first { it.id == EXTERNAL_DISPLAY_ID }
@@ -279,7 +281,6 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
 
     @Test
     @EnableFlags(
-        FLAG_ENABLE_RESOLUTION_REFRESH_RATE_SETTING,
         FLAG_FOLLOWER_ARBITRARY_REFRESH_RATE_SELECTION_PLATFORM,
         FLAG_FOLLOWER_DISPLAY_BACKPRESSURE_PLATFORM,
         FLAG_FORCE_SLOWER_FOLLOWER_GPU_COMPOSITION_PLATFORM,
@@ -392,7 +393,6 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
     }
 
     @Test
-    @EnableFlags(FLAG_ENABLE_USER_PREFERRED_HDR_MODE)
     fun testExternalDisplaySelected_hdrNotSupported() {
         fragment = initFragment()
         val displayId = 123
@@ -408,6 +408,7 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
                 isConnectedDisplay = true,
                 rotation = 0,
                 isHdrSupported = false,
+                physicalDpi = PhysicalDpi(40.0f, 40.0f),
             )
         )
         updateDisplaysAndTopology(updatedEnabledDisplays)
@@ -419,7 +420,6 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
     }
 
     @Test
-    @EnableFlags(FLAG_ENABLE_USER_PREFERRED_HDR_MODE)
     fun testHdrPreference_onToggle_updatesHdrPreference() {
         fragment = initFragment()
         val display = mDisplays.first { it.id == EXTERNAL_DISPLAY_ID }
@@ -462,7 +462,7 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
         val valueAfterToggleOn =
             Settings.Secure.getInt(
                 application.contentResolver,
-                Settings.Secure.INCLUDE_DEFAULT_DISPLAY_IN_TOPOLOGY
+                Settings.Secure.INCLUDE_DEFAULT_DISPLAY_IN_TOPOLOGY,
             )
         assertThat(valueAfterToggleOn).isEqualTo(1)
 
@@ -474,25 +474,105 @@ class SelectedDisplayPreferenceFragmentTest : ExternalDisplayTestBase() {
         val valueAfterToggleOff =
             Settings.Secure.getInt(
                 application.contentResolver,
-                Settings.Secure.INCLUDE_DEFAULT_DISPLAY_IN_TOPOLOGY
+                Settings.Secure.INCLUDE_DEFAULT_DISPLAY_IN_TOPOLOGY,
             )
         assertThat(valueAfterToggleOff).isEqualTo(0)
     }
 
     @Test
-    @DisableFlags(FLAG_ENABLE_RESOLUTION_REFRESH_RATE_SETTING)
-    fun testExternalDisplaySelected_resolutionRefreshRateFlagDisabled_showsOnlyResolution() {
-        // Setup: Do NOT enable FLAG_ENABLE_RESOLUTION_REFRESH_RATE_SETTING
+    @DisableFlags(FLAG_HIDE_3BUTTON_NAV_ON_EXTERNAL_DISPLAY)
+    fun testExternalDisplaySelected_flagDisabled_navbarModePreferenceNotShown() {
         fragment = initFragment()
         val display = mDisplays.first { it.id == EXTERNAL_DISPLAY_ID }
         viewModel.updateSelectedDisplay(display.id)
 
         val category = mPreferenceScreen.getPreference(0) as PreferenceCategory
-        val resolutionPref = category.findPreference<Preference>(PrefInfo.DISPLAY_RESOLUTION.key)!!
+        val subCategory =
+            category.findPreference<PreferenceCategory>(
+                PrefInfo.EXTERNAL_DISPLAY_NAVBAR_SUB_CATEGORY.key
+            )
+        assertNull(subCategory)
+    }
 
-        val expectedSummary = "${display.mode?.physicalWidth} x ${display.mode?.physicalHeight}"
-        assertThat(resolutionPref.summary.toString()).isEqualTo(expectedSummary)
-        assertThat(resolutionPref.summary.toString()).doesNotContain("Hz")
+    @Test
+    @EnableFlags(FLAG_HIDE_3BUTTON_NAV_ON_EXTERNAL_DISPLAY)
+    fun testExternalDisplaySelected_flagEnabled_navbarModePreferenceShown() {
+        fragment = initFragment()
+        val display = mDisplays.first { it.id == EXTERNAL_DISPLAY_ID }
+        viewModel.updateSelectedDisplay(display.id)
+
+        val category = mPreferenceScreen.getPreference(0) as PreferenceCategory
+        val subCategory =
+            category.findPreference<PreferenceCategory>(
+                PrefInfo.EXTERNAL_DISPLAY_NAVBAR_SUB_CATEGORY.key
+            )!!
+        assertThat(subCategory.isVisible).isTrue()
+
+        val modePref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_MODE.key)!!
+        assertThat(modePref.isVisible).isTrue()
+
+        // By default, the list options (Never, Always, Auto) should not be visible initially
+        val neverPref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_NEVER.key)!!
+        val alwaysPref =
+            subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_ALWAYS.key)!!
+        val autoPref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_AUTO.key)!!
+        assertThat(neverPref.isVisible).isFalse()
+        assertThat(alwaysPref.isVisible).isFalse()
+        assertThat(autoPref.isVisible).isFalse()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HIDE_3BUTTON_NAV_ON_EXTERNAL_DISPLAY)
+    fun testExternalDisplaySelected_flagEnabled_expandCollapseAndSelectNavbarMode() {
+        fragment = initFragment()
+        val display = mDisplays.first { it.id == EXTERNAL_DISPLAY_ID }
+        viewModel.updateSelectedDisplay(display.id)
+
+        val category = mPreferenceScreen.getPreference(0) as PreferenceCategory
+        val subCategory =
+            category.findPreference<PreferenceCategory>(
+                PrefInfo.EXTERNAL_DISPLAY_NAVBAR_SUB_CATEGORY.key
+            )!!
+        val modePref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_MODE.key)!!
+
+        // Action: Tap the main preference to expand it
+        modePref.onPreferenceClickListener!!.onPreferenceClick(modePref)
+
+        // Verification: The sub-preferences (Never, Always, Auto) should now be visible!
+        val neverPref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_NEVER.key)!!
+        val alwaysPref =
+            subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_ALWAYS.key)!!
+        val autoPref = subCategory.findPreference<Preference>(PrefInfo.DISPLAY_NAVBAR_AUTO.key)!!
+        assertThat(neverPref.isVisible).isTrue()
+        assertThat(alwaysPref.isVisible).isTrue()
+        assertThat(autoPref.isVisible).isTrue()
+
+        // Action: Click Never and verify value written to Settings.Secure
+        neverPref.onPreferenceClickListener!!.onPreferenceClick(neverPref)
+        var modeValue =
+            Settings.Secure.getInt(
+                application.contentResolver,
+                Settings.Secure.EXTERNAL_DISPLAY_NAVBAR_MODE,
+            )
+        assertThat(modeValue).isEqualTo(2) // Never
+
+        // Action: Click Always and verify value
+        alwaysPref.onPreferenceClickListener!!.onPreferenceClick(alwaysPref)
+        modeValue =
+            Settings.Secure.getInt(
+                application.contentResolver,
+                Settings.Secure.EXTERNAL_DISPLAY_NAVBAR_MODE,
+            )
+        assertThat(modeValue).isEqualTo(1) // Always
+
+        // Action: Click Auto and verify value
+        autoPref.onPreferenceClickListener!!.onPreferenceClick(autoPref)
+        modeValue =
+            Settings.Secure.getInt(
+                application.contentResolver,
+                Settings.Secure.EXTERNAL_DISPLAY_NAVBAR_MODE,
+            )
+        assertThat(modeValue).isEqualTo(0) // Auto
     }
 
     private fun setMirroringMode(enable: Boolean) {

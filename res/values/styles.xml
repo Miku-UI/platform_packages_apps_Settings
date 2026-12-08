@@ -78,7 +78,7 @@
         <item name="android:dropDownVerticalOffset">@dimen/min_tap_target_size</item>
     </style>
 
-    <style name="Theme.Network" parent="@style/Theme.Material3.DynamicColors.DayNight">
+    <style name="Theme.Network" parent="@style/Theme.Material3.DynamicColors.DayNight.FocusRings">
         <item name="textInputStyle">@style/Widget.Network.TextInputLayout</item>
     </style>
 
@@ -239,6 +239,10 @@
         <item name="android:textAlignment">viewStart</item>
         <item name="android:textAppearance">@android:style/TextAppearance.Material.Body1</item>
         <item name="android:textColor">@color/materialColorOnSurface</item>
+    </style>
+
+    <style name="adb_wireless_address_label" parent="adb_wireless_item_label">
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="adb_wireless_section">
@@ -424,6 +428,7 @@
         <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
         <item name="android:textColor">@color/materialColorOnSurface</item>
         <item name="android:textSize">20sp</item>
+        <item name="android:accessibilityHeading">true</item>
     </style>
 
     <style name="BiometricEnrollIntroMessage">
@@ -441,7 +446,15 @@
         <item name="android:progressDrawable">@drawable/ring_progress</item>
     </style>
 
-    <style name="ActionPrimaryButton" parent="android:Widget.DeviceDefault.Button.Colored">
+    <style name="ActionPrimaryButton" parent="@style/Widget.Material.Button.FocusRing"
+        android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">
+        <item name="android:theme">@style/RoundedCornerThemeOverlay</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
+    </style>
+
+    <style name="ActionPrimaryButton" parent="android:Widget.DeviceDefault.Button.Colored"
+        android:featureFlag="!com.android.settingslib.flags.enable_focus_rings_read_only">
         <item name="android:theme">@style/RoundedCornerThemeOverlay</item>
         <item name="android:textSize">16sp</item>
         <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
@@ -580,7 +593,7 @@
         <item name="cardBackgroundColor">@color/materialColorSurfaceContainer</item>
         <item name="cardCornerRadius">@dimen/contextual_card_corner_radius</item>
         <item name="cardElevation">0dp</item>
-        <item name="rippleColor">?android:attr/colorControlHighlight</item>
+        <item name="rippleColor">@color/settingslib_preference_ripple_color</item>
     </style>
 
     <style name="SearchBarStyle">
@@ -869,6 +882,11 @@
         <item name="android:clipChildren">true</item>
     </style>
 
+    <style name="TimePickerDialogTheme.Settings" parent="@*android:style/ThemeOverlay.Material.Dialog.TimePicker">
+        <item name="android:buttonBarPositiveButtonStyle">@style/Widget.SettingsLib.DialogButton.Filled</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Widget.SettingsLib.DialogButton.Outline</item>
+    </style>
+
     <style name="CrossProfileConsentDialogTitle">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -1051,9 +1069,11 @@
         <item name="cardBackgroundColor">@color/dream_card_color_state_list</item>
         <item name="cardCornerRadius">@dimen/dream_item_corner_radius</item>
         <item name="cardElevation">0dp</item>
-        <item name="rippleColor">?android:attr/colorControlHighlight</item>
+        <item name="rippleColor">@color/settingslib_preference_ripple_color</item>
         <item name="contentPadding">@dimen/dream_item_content_padding</item>
     </style>
+
+    <style name="Theme.DreamCustomizeButton" parent="@style/Theme.Material3Expressive.DynamicColors.DayNight"/>
 
     <style name="BroadcastActionButton" parent="@android:style/Widget.Material.Button">
         <item name="android:background">@drawable/broadcast_button_outline</item>
@@ -1179,7 +1199,24 @@
         <item name="cornerSize">12dp</item>
     </style>
 
+    <style name="IdentityCheckPromoCardIconRoundedCornerStyle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="IdentityCheckPromoCardDialogStyle" parent="Theme.Design.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="bottomSheetStyle">@style/Widget.App.BottomSheet.Modal</item>
+        <item name="focusRingsEnabled" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">true</item>
+        <item name="focusRingsOuterStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorSecondary</item>
+        <item name="focusRingsInnerStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorOnSecondary</item>
+        <item name="android:selectableItemBackground" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background</item>
+        <item name="selectableItemBackground" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background</item>
+        <item name="android:selectableItemBackgroundBorderless" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background_borderless</item>
+        <item name="selectableItemBackgroundBorderless" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@drawable/m3_focus_ring_item_background_borderless</item>
+    </style>
+
+    <style name="AppLockPrivateSpacePromoCardDialogStyle" parent="Theme.Design.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
         <item name="bottomSheetStyle">@style/Widget.App.BottomSheet.Modal</item>
     </style>
@@ -1252,7 +1289,27 @@
         <item name="android:lineHeight">@dimen/sc_line_height_medium</item>
     </style>
 
+    <style name="Theme.AuracastMic" parent="@style/Theme.Material3.DynamicColors.DayNight">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+    </style>
+
     <style name="SatelliteLandingPageTheme" parent="Theme.SubSettingsBase">
         <item name="android:forceDarkAllowed">true</item>
     </style>
+    <style name="PreviewPagerFocusTheme">
+        <item name="focusRingsRadius" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@dimen/accessibility_preview_radius</item>
+    </style>
+
+    <style name="PersonalContextIntroItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:drawableTint">?android:attr/colorControlNormal</item>
+        <item name="android:textAppearance">?android:attr/textAppearanceListItem</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
+    </style>
+
 </resources>

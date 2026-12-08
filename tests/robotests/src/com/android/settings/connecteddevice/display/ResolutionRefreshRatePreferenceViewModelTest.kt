@@ -17,6 +17,8 @@
 package com.android.settings.connecteddevice.display
 
 import android.app.Application
+import android.hardware.display.DisplayManager
+import android.os.Looper
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import android.view.Display.Mode
@@ -32,6 +34,9 @@ import com.android.settings.connecteddevice.display.ResolutionRefreshRatePrefere
 import com.android.settings.connecteddevice.display.ResolutionRefreshRatePreferenceViewModel.UiState
 import com.android.settings.testutils.InstantTaskExecutorRule
 import com.google.common.truth.Truth.assertThat
+import java.time.Duration
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -40,6 +45,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.robolectric.Shadows.shadowOf
 
 /** Unit test for [ResolutionRefreshRatePreferenceViewModel] */
 @RunWith(AndroidJUnit4::class)
@@ -62,6 +68,8 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
 
     private val externalDisplay by lazy { mDisplays.find { it.id == EXTERNAL_DISPLAY_ID }!! }
 
+    @OptIn(ExperimentalCoroutinesApi::class) private val testDispatcher = UnconfinedTestDispatcher()
+
     @Before
     override fun setUp() {
         super.setUp()
@@ -75,23 +83,47 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
 
     private fun setupViewModel(displayId: Int = EXTERNAL_DISPLAY_ID) {
         viewModel =
-            ResolutionRefreshRatePreferenceViewModel(application, displayId, mMockedInjector)
+            ResolutionRefreshRatePreferenceViewModel(
+                application,
+                displayId,
+                mMockedInjector,
+                testDispatcher,
+            )
         viewModel.uiState.observeForever(uiStateObserver)
+    }
+
+    private fun createDisplayDevice(
+        id: Int,
+        mode: Mode?,
+        supportedModes: List<Mode>,
+        isEnabled: DisplayIsEnabled = DisplayIsEnabled.YES,
+        isConnectedDisplay: Boolean = true,
+        rotation: Int = 0,
+        isHdrSupported: Boolean = false,
+        physicalDpi: PhysicalDpi = PhysicalDpi(40.0f, 40.0f),
+    ): DisplayDevice {
+        return DisplayDevice(
+            id,
+            "customUniqueId",
+            "customTestDisplay",
+            mode,
+            supportedModes,
+            isEnabled,
+            isConnectedDisplay,
+            rotation,
+            isHdrSupported,
+            physicalDpi,
+        )
     }
 
     private fun simulateModeApplied(mode: Mode) {
         val updatedEnabledDisplays = mDisplays.toMutableList()
         val displayIndex = updatedEnabledDisplays.indexOfFirst { it.id == EXTERNAL_DISPLAY_ID }
         updatedEnabledDisplays[displayIndex] =
-            DisplayDevice(
-                EXTERNAL_DISPLAY_ID,
-                externalDisplay.uniqueId,
-                externalDisplay.name,
-                mode,
-                externalDisplay.supportedModes,
-                DisplayIsEnabled.YES,
-                true,
-                0,
+            createDisplayDevice(
+                id = EXTERNAL_DISPLAY_ID,
+                mode = mode,
+                supportedModes = externalDisplay.supportedModes,
                 isHdrSupported = externalDisplay.isHdrSupported,
             )
         updateDisplaysAndTopology(updatedEnabledDisplays)
@@ -138,15 +170,10 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
         val unsupportedMode = Mode(234, width, height, 240f)
         val updatedEnabledDisplays = mDisplays.toMutableList()
         updatedEnabledDisplays.add(
-            DisplayDevice(
-                displayId,
-                "local:1111111111",
-                "test",
-                unsupportedMode,
-                externalDisplay.supportedModes,
-                /* isEnabled= */ DisplayIsEnabled.YES,
-                /* isConnectedDisplay= */ true,
-                /* rotation= */ 0,
+            createDisplayDevice(
+                id = displayId,
+                mode = unsupportedMode,
+                supportedModes = externalDisplay.supportedModes,
                 isHdrSupported = externalDisplay.isHdrSupported,
             )
         )
@@ -160,6 +187,70 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
 
         val allResolutions = state.topResolutionItems + state.moreResolutionItems
         assertThat(allResolutions).contains(ResolutionItem(width, height))
+    }
+
+    @Test
+    fun init_withHdrPreferenceSdrOnly_filtersOutHdrModes() {
+        setupDisplayWithHdrModes()
+        whenever(mMockedInjector.getUserHdrPreference(EXTERNAL_DISPLAY_ID))
+            .thenReturn(DisplayManager.HDR_PREFERENCE_SDR_ONLY)
+
+        setupViewModel()
+        val state = viewModel.uiState.value!!
+
+        val allResolutions = state.topResolutionItems + state.moreResolutionItems
+        assertThat(allResolutions).contains(ResolutionItem(1280, 720))
+
+        viewModel.onResolutionSelected(ResolutionItem(1280, 720))
+        val refreshRates = viewModel.uiState.value!!.refreshRateItems
+        // Should only have 60Hz (SDR - ID 1) and 30Hz (SDR - ID 3). HDR 60Hz (ID 2) is filtered.
+        assertThat(refreshRates.map { it.modeId }).containsExactly(1, 3)
+    }
+
+    @Test
+    fun init_withHdrPreferenceHdrAllowed_filtersOutSdrDuplicateModes() {
+        setupDisplayWithHdrModes()
+        whenever(mMockedInjector.getUserHdrPreference(EXTERNAL_DISPLAY_ID))
+            .thenReturn(DisplayManager.HDR_PREFERENCE_HDR_ALLOWED)
+
+        setupViewModel()
+        val state = viewModel.uiState.value!!
+
+        val allResolutions = state.topResolutionItems + state.moreResolutionItems
+        assertThat(allResolutions).contains(ResolutionItem(1280, 720))
+
+        viewModel.onResolutionSelected(ResolutionItem(1280, 720))
+        val refreshRates = viewModel.uiState.value!!.refreshRateItems
+        // Should have 60Hz (HDR - ID 2) and 30Hz (SDR - ID 3). SDR 60Hz (ID 1) is filtered.
+        assertThat(refreshRates.map { it.modeId }).containsExactly(2, 3)
+    }
+
+    @Test
+    fun init_withHdrPreferenceSdrOnly_keepsActiveHdrMode() {
+        val hdrActiveMode = Mode(0, 1920, 1080, 60f, 60f, floatArrayOf(), intArrayOf(1))
+        val sdrAlternative = Mode(1, 1920, 1080, 60f, 60f, floatArrayOf(), intArrayOf())
+        val supportedModes = listOf(hdrActiveMode, sdrAlternative)
+
+        val display =
+            createDisplayDevice(
+                id = EXTERNAL_DISPLAY_ID,
+                mode = hdrActiveMode,
+                supportedModes = supportedModes,
+                isHdrSupported = true,
+            )
+        updateDisplaysAndTopology(listOf(display))
+
+        whenever(mMockedInjector.getUserHdrPreference(EXTERNAL_DISPLAY_ID))
+            .thenReturn(DisplayManager.HDR_PREFERENCE_SDR_ONLY)
+
+        setupViewModel()
+        val state = viewModel.uiState.value!!
+
+        // Active mode (ID 0) should be preserved even if it's HDR and preference is SDR_ONLY
+        assertThat(state.currentActiveMode.modeId).isEqualTo(0)
+        // Verify that SDR - 60Hz (ID 1) is filtered out as the HDR counterpart is the active mode.
+        assertThat(state.refreshRateItems.map { it.modeId }).contains(0)
+        assertThat(state.refreshRateItems.map { it.modeId }).doesNotContain(1)
     }
 
     @Test
@@ -331,6 +422,24 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
     }
 
     @Test
+    fun displayUpdate_whileResolutionSelected_doesNotResetPendingMode() {
+        setupViewModel()
+        val initialMode = externalDisplay.mode!!
+        val newResolutionItem = ResolutionItem(physicalWidth = 640, physicalHeight = 480)
+
+        // 1. User selects a different resolution
+        viewModel.onResolutionSelected(newResolutionItem)
+        assertThat(viewModel.uiState.value!!.pendingMode.modeId).isNotEqualTo(initialMode.modeId)
+        assertThat(viewModel.uiState.value!!.pendingMode.physicalWidth).isEqualTo(640)
+
+        // 2. A background display update occurs (e.g. minor refresh rate flip)
+        mListener.update(EXTERNAL_DISPLAY_ID)
+
+        // 3. Verify that the pending selection STAYS as what the user selected
+        assertThat(viewModel.uiState.value!!.pendingMode.physicalWidth).isEqualTo(640)
+    }
+
+    @Test
     fun onResolutionSelected_withDuplicateRefreshRates_deduplicatesRefreshRateItems() {
         // Setup modes with duplicate refresh rates for the same resolution.
         // This simulates a scenario where a display might report multiple modes (e.g., HDR and
@@ -349,15 +458,10 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
 
         // Create a new display device with these modes.
         val displayWithDuplicates =
-            DisplayDevice(
-                displayId,
-                "local:2222222222",
-                "test_duplicates",
-                activeMode,
-                supportedModes,
-                isEnabled = DisplayIsEnabled.YES,
-                isConnectedDisplay = true,
-                rotation = 0,
+            createDisplayDevice(
+                id = displayId,
+                mode = activeMode,
+                supportedModes = supportedModes,
                 isHdrSupported = externalDisplay.isHdrSupported,
             )
         updateDisplaysAndTopology(listOf(displayWithDuplicates))
@@ -378,11 +482,86 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
     }
 
     @Test
+    fun onResolutionSelected_withSimilarRefreshRates_groupsRefreshRateItems() {
+        val displayId = 123
+        val width = 1200
+        val height = 800
+        val activeMode = Mode(1, 1920, 1080, 60f)
+        val supportedModes =
+            listOf(
+                activeMode,
+                Mode(2, width, height, 59.94048f),
+                Mode(3, width, height, 59.940063f),
+                Mode(4, width, height, 59.945f),
+                Mode(5, width, height, 50.955f),
+            )
+
+        val displayWithSimilarModes = createDisplayDevice(displayId, activeMode, supportedModes)
+        updateDisplaysAndTopology(listOf(displayWithSimilarModes))
+
+        setupViewModel(displayId)
+        viewModel.onResolutionSelected(ResolutionItem(width, height))
+
+        val state = viewModel.uiState.value!!
+        assertThat(state.refreshRateItems).hasSize(2)
+        // HALF_EVEN will round to the nearest even number, and modeId 4 is selected over 2 as we
+        // ensure highest refresh rate to be selected
+        assertThat(state.refreshRateItems)
+            .containsExactly(
+                RefreshRateItem(modeId = 4, refreshRate = 59.94f),
+                RefreshRateItem(modeId = 5, refreshRate = 50.96f),
+            )
+            .inOrder()
+    }
+
+    @Test
+    fun onResolutionSelected_withSimilarRefreshRatesAndActiveMode_deduplicatesCorrectly() {
+        val displayId = 123
+        val width = 1200
+        val height = 800
+        val activeMode = Mode(1, width, height, 50.942f)
+        val supportedModes =
+            listOf(
+                activeMode,
+                Mode(2, width, height, 60f),
+                Mode(3, width, height, 50.941f),
+                Mode(4, width, height, 50.943f),
+                Mode(5, width, height, 30f),
+            )
+
+        val displayWithSimilarModes = createDisplayDevice(displayId, activeMode, supportedModes)
+        updateDisplaysAndTopology(listOf(displayWithSimilarModes))
+
+        setupViewModel(displayId)
+        viewModel.onResolutionSelected(ResolutionItem(width, height))
+
+        val state = viewModel.uiState.value!!
+        assertThat(state.refreshRateItems).hasSize(3)
+        assertThat(state.refreshRateItems)
+            .containsExactly(
+                RefreshRateItem(modeId = 2, refreshRate = 60f),
+                RefreshRateItem(modeId = 1, refreshRate = 50.94f),
+                RefreshRateItem(modeId = 5, refreshRate = 30f),
+            )
+            .inOrder()
+    }
+
+    @Test
     fun init_withHighDpi_filtersOutLowDpResolutions() {
         // Mocking physical DPI so that calculateBaseDensity results in 320 DPI.
         // 320 DPI means 1 dp = 2 pixels.
         // 600 dp = 1200 pixels.
-        whenever(mMockedInjector.getPhysicalDpi(EXTERNAL_DISPLAY_ID)).thenReturn(Pair(320f, 320f))
+        val updatedEnabledDisplays = mDisplays.toMutableList()
+        val displayIndex = updatedEnabledDisplays.indexOfFirst { it.id == EXTERNAL_DISPLAY_ID }
+        updatedEnabledDisplays[displayIndex] =
+            createDisplayDevice(
+                id = EXTERNAL_DISPLAY_ID,
+                mode = externalDisplay.mode,
+                supportedModes = externalDisplay.supportedModes,
+                isHdrSupported = externalDisplay.isHdrSupported,
+                physicalDpi = PhysicalDpi(320f, 320f),
+            )
+        updateDisplaysAndTopology(updatedEnabledDisplays)
 
         setupViewModel()
         val state = viewModel.uiState.value!!
@@ -416,20 +595,13 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
         val supportedModes = listOf(lowResMode, highResMode)
 
         val display =
-            DisplayDevice(
-                displayId,
-                "local:789",
-                "test",
-                lowResMode,
-                supportedModes,
-                isEnabled = DisplayIsEnabled.YES,
-                isConnectedDisplay = true,
-                rotation = 0,
-                isHdrSupported = false,
+            createDisplayDevice(
+                id = displayId,
+                mode = lowResMode,
+                supportedModes = supportedModes,
+                physicalDpi = PhysicalDpi(320f, 320f),
             )
         updateDisplaysAndTopology(listOf(display))
-
-        whenever(mMockedInjector.getPhysicalDpi(displayId)).thenReturn(Pair(320f, 320f))
 
         setupViewModel(displayId)
         val state = viewModel.uiState.value!!
@@ -442,24 +614,18 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
     }
 
     @Test
-    fun isAllowed_withHighResActiveMode2560x1440_doesNotFilter1024x768_bug_496815734() {
-        // This test mimics Case 1 from b/496815734.
+    fun isAllowed_withHighResActiveMode2560x1440_doesNotFilter1024x768() {
         val displayId = 101
         val activeMode = Mode(1, 2560, 1440, 60f)
         val lowResMode = Mode(2, 1024, 768, 60f)
         val supportedModes = listOf(activeMode, lowResMode)
 
         val display =
-            DisplayDevice(
-                displayId,
-                "local:101",
-                "test_bug_case1",
-                activeMode,
-                supportedModes,
-                isEnabled = DisplayIsEnabled.YES,
-                isConnectedDisplay = true,
-                rotation = 0,
-                isHdrSupported = false,
+            createDisplayDevice(
+                id = displayId,
+                mode = activeMode,
+                supportedModes = supportedModes,
+                physicalDpi = PhysicalDpi(108.92f, 108.86f),
             )
         updateDisplaysAndTopology(listOf(display))
 
@@ -469,7 +635,6 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
         // Step 1: adjXDpi = (1024 * 108.92) / 2560 = 43.569
         // Step 2: calculateBaseDensity results in density >= 100
         // Result: widthDp > 600 -> VISIBLE
-        whenever(mMockedInjector.getPhysicalDpi(displayId)).thenReturn(Pair(108.92f, 108.86f))
 
         setupViewModel(displayId)
         val state = viewModel.uiState.value!!
@@ -479,24 +644,18 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
     }
 
     @Test
-    fun isAllowed_withHighResActiveMode1920x1200_doesNotFilter1024x768_bug_496815734() {
-        // This test mimics Case 2 from b/496815734.
+    fun isAllowed_withHighResActiveMode1920x1200_doesNotFilter1024x768() {
         val displayId = 102
         val activeMode = Mode(1, 1920, 1200, 60f)
         val lowResMode = Mode(2, 1024, 768, 60f)
         val supportedModes = listOf(activeMode, lowResMode)
 
         val display =
-            DisplayDevice(
-                displayId,
-                "local:102",
-                "test_bug_case2",
-                activeMode,
-                supportedModes,
-                isEnabled = DisplayIsEnabled.YES,
-                isConnectedDisplay = true,
-                rotation = 0,
-                isHdrSupported = false,
+            createDisplayDevice(
+                id = displayId,
+                mode = activeMode,
+                supportedModes = supportedModes,
+                physicalDpi = PhysicalDpi(81.28f, 89.65f),
             )
         updateDisplaysAndTopology(listOf(display))
 
@@ -505,12 +664,59 @@ class ResolutionRefreshRatePreferenceViewModelTest : ExternalDisplayTestBase() {
         // checkedModeWidth = 1024
         // Step 1: adjXDpi = (1024 * 81.28) / 1920 = 43.349
         // Result: widthDp > 600 -> VISIBLE
-        whenever(mMockedInjector.getPhysicalDpi(displayId)).thenReturn(Pair(81.28f, 89.65f))
 
         setupViewModel(displayId)
         val state = viewModel.uiState.value!!
 
         val allResolutions = state.topResolutionItems + state.moreResolutionItems
         assertThat(allResolutions).contains(ResolutionItem(1024, 768))
+    }
+
+    @Test
+    fun displayUpdate_withDifferentModeIdAfterApply_showsConfirmationDialogForConvergedMode() {
+        setupViewModel()
+        val originalMode = viewModel.uiState.value!!.currentActiveMode
+        // Select 640x480 @ 60Hz (modeId 3)
+        val targetResolution = ResolutionItem(physicalWidth = 640, physicalHeight = 480)
+        viewModel.onResolutionSelected(targetResolution)
+        val requestedMode = viewModel.uiState.value!!.pendingMode
+        assertThat(requestedMode.modeId).isEqualTo(3)
+
+        viewModel.onApplyClicked()
+
+        // Simulate hardware converging to 640x480 @ 50Hz (modeId 4) instead of requested 60Hz
+        val convergedMode = externalDisplay.supportedModes.find { it.modeId == 4 }!!
+        // We call simulateModeApplied but it won't trigger onSuccess because IDs don't match
+        simulateModeApplied(convergedMode)
+
+        // Wait for the 3-second timeout in ViewModel
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(3000))
+
+        val confirmationDialogEvent = viewModel.confirmationDialogEvent.value
+        assertThat(confirmationDialogEvent).isNotNull()
+        assertThat(confirmationDialogEvent!!.newMode.modeId).isEqualTo(convergedMode.modeId)
+        assertThat(confirmationDialogEvent.previousMode.modeId).isEqualTo(originalMode.modeId)
+
+        // Verify UI state updated to the converged mode
+        val state = viewModel.uiState.value!!
+        assertThat(state.pendingMode.modeId).isEqualTo(convergedMode.modeId)
+        assertThat(state.refreshRateItems.map { it.modeId }).contains(4)
+    }
+
+    private fun setupDisplayWithHdrModes(displayId: Int = EXTERNAL_DISPLAY_ID) {
+        val activeMode = Mode(0, 1920, 1080, 60f, 60f, floatArrayOf(), intArrayOf())
+        val sdrMode60 = Mode(1, 1280, 720, 60f, 60f, floatArrayOf(), intArrayOf())
+        val hdrMode60 = Mode(2, 1280, 720, 60f, 60f, floatArrayOf(), intArrayOf(1))
+        val sdrMode30 = Mode(3, 1280, 720, 30f, 30f, floatArrayOf(), intArrayOf())
+        val supportedModes = listOf(activeMode, sdrMode60, hdrMode60, sdrMode30)
+
+        val display =
+            createDisplayDevice(
+                id = displayId,
+                mode = activeMode,
+                supportedModes = supportedModes,
+                isHdrSupported = true,
+            )
+        updateDisplaysAndTopology(listOf(display))
     }
 }

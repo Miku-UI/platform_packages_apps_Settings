@@ -33,6 +33,8 @@ import android.text.format.DateUtils;
 
 import com.android.settings.testutils.FakeFeatureFactory;
 
+import com.google.common.util.concurrent.MoreExecutors;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -57,6 +59,7 @@ public final class BatteryUsageBroadcastReceiverTest {
         mContext = spy(RuntimeEnvironment.application);
         mFakeFeatureFactory = FakeFeatureFactory.setupForTest();
         mBatteryUsageBroadcastReceiver = new BatteryUsageBroadcastReceiver();
+        mBatteryUsageBroadcastReceiver.mExecutor = MoreExecutors.newDirectExecutorService();
         doReturn(mPackageManager).when(mContext).getPackageManager();
         doReturn(mUserManager).when(mContext).getSystemService(UserManager.class);
         DatabaseUtils.getSharedPreferences(mContext).edit().clear().apply();
@@ -67,6 +70,7 @@ public final class BatteryUsageBroadcastReceiverTest {
         mBatteryUsageBroadcastReceiver.onReceive(mContext, new Intent("invalid intent"));
 
         assertThat(mBatteryUsageBroadcastReceiver.mFetchBatteryUsageData).isFalse();
+        assertSharedPreferences("invalid intent");
     }
 
     @Test
@@ -275,6 +279,20 @@ public final class BatteryUsageBroadcastReceiverTest {
 
         assertThat(BatteryDiffEntry.sValidForRestriction).isNotEmpty();
         assertSharedPreferences(BatteryUsageBroadcastReceiver.ACTION_CLEAR_BATTERY_CACHE_DATA);
+    }
+
+    @Test
+    public void onReceive_nullBatteryIntent_notFetchUsageData() {
+        // Verifies that if the battery intent is null, usage data fetching is aborted.
+        when(mFakeFeatureFactory.powerUsageFeatureProvider.getFullChargeIntentAction())
+                .thenReturn(Intent.ACTION_BATTERY_LEVEL_CHANGED);
+        doReturn(null).when(mContext).registerReceiver(any(), any());
+
+        mBatteryUsageBroadcastReceiver.onReceive(
+                mContext, new Intent(Intent.ACTION_BATTERY_LEVEL_CHANGED));
+
+        assertThat(mBatteryUsageBroadcastReceiver.mFetchBatteryUsageData).isFalse();
+        assertSharedPreferences(Intent.ACTION_BATTERY_LEVEL_CHANGED);
     }
 
     private static Intent getBatteryIntent(int level, int status) {

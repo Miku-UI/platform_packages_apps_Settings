@@ -24,13 +24,14 @@ import android.hardware.usb.UsbPortStatus.POWER_ROLE_SOURCE
 import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.overlay.FeatureFactory
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 
 // LINT.IfChange
@@ -54,17 +55,22 @@ class UsbDetailsApiScreen :
             key = PREFERENCE_KEY_CONVERT_VIDEOS_TO_AVC,
             purpose = R.string.usb_transcode_files_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
-            preconditions(R.string.usb_transcode_files_preconditions) {
+            precondition(R.string.usb_transcode_files_preconditions) {
                 val currentFunctions = usbDetailsRepository.getCurrentFunction()
                 val isMtpEnabled = (currentFunctions and UsbManager.FUNCTION_MTP) != 0L
                 val isPtpEnabled = (currentFunctions and UsbManager.FUNCTION_PTP) != 0L
                 val isDataRole = usbDetailsRepository.getDataRole() == DATA_ROLE_DEVICE
                 when {
                     isDataRole && (isMtpEnabled || isPtpEnabled) -> Allowed
-                    else -> Custom(R.string.usb_transcode_files_unavailable, stability = PreconditionStability.UNSTABLE)
+                    else ->
+                        Custom(
+                            R.string.usb_transcode_files_unavailable,
+                            stability = Stability.UNSTABLE,
+                        )
                 }
             }
 
@@ -77,20 +83,30 @@ class UsbDetailsApiScreen :
             key = PREFERENCE_USB_DETAILS_POWER_ROLE,
             purpose = R.string.usb_charge_connected_device,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
-            preconditions(R.string.usb_charge_connected_device_preconditions) {
-                if (
-                    usbDetailsRepository.powerRole != POWER_ROLE_NONE &&
-                        usbDetailsRepository.isSupportAllRoles
-                )
+            precondition(R.string.usb_connected_precondition) {
+                if (usbDetailsRepository.powerRole != POWER_ROLE_NONE) {
                     Allowed
-                else
+                } else {
                     Custom(
                         R.string.usb_charge_connected_device_unavailable,
-                        stability = PreconditionStability.UNSTABLE,
+                        stability = Stability.UNSTABLE,
                     )
+                }
+            }
+
+            precondition(R.string.usb_power_role_switching_precondition) {
+                if (usbDetailsRepository.isSupportAllRoles) {
+                    Allowed
+                } else {
+                    Custom(
+                        R.string.usb_charge_connected_device_unavailable,
+                        stability = Stability.UNSTABLE,
+                    )
+                }
             }
 
             get { execute { usbDetailsRepository.powerRole == POWER_ROLE_SOURCE } }
@@ -106,8 +122,8 @@ class UsbDetailsApiScreen :
 
     companion object {
         const val KEY = "usb_details_fragment"
-        const val PREFERENCE_KEY_CONVERT_VIDEOS_TO_AVC = "usb_transcode_files"
-        const val PREFERENCE_USB_DETAILS_POWER_ROLE = "usb_details_power_role"
+        const val PREFERENCE_KEY_CONVERT_VIDEOS_TO_AVC = "prf_usb_transcode_files_enabled"
+        const val PREFERENCE_USB_DETAILS_POWER_ROLE = "prf_usb_details_power_role_enabled"
     }
 }
 // LINT.ThenChange(UsbDetailsFragment.java)

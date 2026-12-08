@@ -34,6 +34,7 @@ import android.hardware.biometrics.SensorLocationInternal;
 import android.hardware.biometrics.SensorProperties;
 import android.hardware.face.FaceManager;
 import android.hardware.face.FaceSensorPropertiesInternal;
+import android.hardware.fingerprint.FingerprintManager;
 import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
 import android.os.Bundle;
 import android.os.storage.StorageManager;
@@ -52,6 +53,7 @@ import com.android.internal.widget.LockPatternUtils;
 import com.android.internal.widget.VerifyCredentialResponse;
 import com.android.settings.R;
 import com.android.settings.SetupWizardUtils;
+import com.android.settings.Utils;
 import com.android.settings.biometrics.face.FaceEnroll;
 import com.android.settings.biometrics.fingerprint.FingerprintEnroll;
 import com.android.settings.biometrics.fingerprint.FingerprintEnrollActivityClassProvider;
@@ -213,12 +215,11 @@ public class BiometricUtils {
     public static Intent getChooseLockIntent(@NonNull Context context,
             @NonNull Intent activityIntent) {
         if (WizardManagerHelper.isAnySetupWizard(activityIntent)) {
-            // Default to PIN lock in setup wizard
             Intent intent = new Intent(context, SetupChooseLockGeneric.class);
             if (StorageManager.isFileEncrypted()) {
                 intent.putExtra(
                         LockPatternUtils.PASSWORD_TYPE_KEY,
-                        DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
+                        getDefaultPasswordQuality(context));
                 intent.putExtra(ChooseLockGeneric.ChooseLockGenericFragment
                         .EXTRA_SHOW_OPTIONS_BUTTON, true);
             }
@@ -238,12 +239,11 @@ public class BiometricUtils {
     public static Intent getChooseLockIntent(@NonNull Context context,
             boolean isSuw, @NonNull Bundle suwExtras) {
         if (isSuw) {
-            // Default to PIN lock in setup wizard
             Intent intent = new Intent(context, SetupChooseLockGeneric.class);
             if (StorageManager.isFileEncrypted()) {
                 intent.putExtra(
                         LockPatternUtils.PASSWORD_TYPE_KEY,
-                        DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
+                        getDefaultPasswordQuality(context));
                 intent.putExtra(ChooseLockGeneric.ChooseLockGenericFragment
                         .EXTRA_SHOW_OPTIONS_BUTTON, true);
             }
@@ -252,6 +252,12 @@ public class BiometricUtils {
         } else {
             return new Intent(context, ChooseLockGeneric.class);
         }
+    }
+
+    private static int getDefaultPasswordQuality(@NonNull Context context) {
+        boolean isDesktop = context.getPackageManager().hasSystemFeature(FEATURE_PC);
+        return isDesktop ? DevicePolicyManager.PASSWORD_QUALITY_ALPHANUMERIC
+                         : DevicePolicyManager.PASSWORD_QUALITY_NUMERIC;
     }
 
     /**
@@ -544,6 +550,31 @@ public class BiometricUtils {
 
         return ssb.toString();
     }
+
+    public static boolean isBiometricsSecure(Context context, int userId) {
+        boolean isFpSupported = Utils.hasFingerprintHardware(context);
+        boolean isFaceSupported = Utils.hasFaceHardware(context);
+
+        // If the device doesn't support biometrics at all, they are exempt (secure).
+        if (!isFpSupported && !isFaceSupported) {
+            return true;
+        }
+
+        // If at least one is supported, they are secure if they have enrolled
+        // ANY supported biometric.
+        return hasFingerprintEnrolled(context, userId) || hasFaceEnrolled(context, userId);
+    }
+
+    private static boolean hasFingerprintEnrolled(Context context, int userId) {
+        FingerprintManager fingerprintManager = Utils.getFingerprintManagerOrNull(context);
+        return fingerprintManager != null && fingerprintManager.hasEnrolledFingerprints(userId);
+    }
+
+    private static boolean hasFaceEnrolled(Context context, int userId) {
+        FaceManager faceManager = Utils.getFaceManagerOrNull(context);
+        return faceManager != null && faceManager.hasEnrolledTemplates(userId);
+    }
+
 
     /**
      * Check if device is using Expressive Style theme.

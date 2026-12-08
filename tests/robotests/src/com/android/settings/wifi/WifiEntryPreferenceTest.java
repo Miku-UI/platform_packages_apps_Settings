@@ -41,6 +41,8 @@ import android.widget.LinearLayout;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.flags.Flags;
+import com.android.settings.wifi.WifiTestUtils;
+import com.android.settingslib.AccessibilityContentDescriptions;
 import com.android.settingslib.R;
 import com.android.settingslib.wifi.WifiUtils;
 import com.android.wifitrackerlib.HotspotNetworkEntry;
@@ -322,7 +324,7 @@ public class WifiEntryPreferenceTest {
         mMockWifiConfig.shared = true;
         when(mMockWifiEntry.getWifiConfiguration()).thenReturn(mMockWifiConfig);
         when(mMockWifiEntry.getHelpUriString()).thenReturn(null);
-        when(mMockUserManager.getUserCount()).thenReturn(3);
+        WifiTestUtils.createMockUsers(mMockUserManager, 3, 0);
         LinearLayout endIcons = new LinearLayout(mContext);
 
         mPref.updateEndIcons(endIcons);
@@ -342,7 +344,7 @@ public class WifiEntryPreferenceTest {
         when(mMockWifiEntry.getWifiConfiguration()).thenReturn(mMockWifiConfig);
         when(mMockWifiEntry.getHelpUriString()).thenReturn(null);
         when(mMockWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_PSK);
-        when(mMockUserManager.getUserCount()).thenReturn(3);
+        WifiTestUtils.createMockUsers(mMockUserManager, 3, 0);
         LinearLayout endIcons = new LinearLayout(mContext);
 
         mPref.updateEndIcons(endIcons);
@@ -365,7 +367,7 @@ public class WifiEntryPreferenceTest {
         mMockWifiConfig.shared = true;
         when(mMockWifiEntry.getWifiConfiguration()).thenReturn(mMockWifiConfig);
         when(mMockWifiEntry.getHelpUriString()).thenReturn(null);
-        when(mMockUserManager.getUserCount()).thenReturn(1);
+        WifiTestUtils.createMockUsers(mMockUserManager, 1, 1);
         LinearLayout endIcons = new LinearLayout(mContext);
 
         mPref.updateEndIcons(endIcons);
@@ -379,7 +381,7 @@ public class WifiEntryPreferenceTest {
         mMockWifiConfig.shared = false;
         when(mMockWifiEntry.getWifiConfiguration()).thenReturn(mMockWifiConfig);
         when(mMockWifiEntry.getHelpUriString()).thenReturn(null);
-        when(mMockUserManager.getUserCount()).thenReturn(3);
+        WifiTestUtils.createMockUsers(mMockUserManager, 3, 1);
         LinearLayout endIcons = new LinearLayout(mContext);
 
         mPref.updateEndIcons(endIcons);
@@ -421,5 +423,33 @@ public class WifiEntryPreferenceTest {
         pref.refresh();
 
         verify(pref, never()).updateHotspotIcon(anyInt());
+    }
+
+    @Test
+    public void buildContentDescription_validLevel_includesConnectionStrength() {
+        // Verifies that the content description includes the correct connection strength string
+        final int level = 2;
+        when(mMockWifiEntry.getLevel()).thenReturn(level);
+        when(mMockWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_NONE);
+
+        final CharSequence contentDescription = mPref.buildContentDescription();
+
+        final String expectedStrength = mContext.getString(
+                AccessibilityContentDescriptions.WIFI_CONNECTION_STRENGTH[level]);
+        assertThat(contentDescription.toString()).contains(expectedStrength);
+    }
+
+    @Test
+    public void buildContentDescription_invalidLevel_doesNotIncludeConnectionStrength() {
+        // Verifies that an invalid level (-1) does not append any connection strength string
+        final int invalidLevel = -1;
+        when(mMockWifiEntry.getLevel()).thenReturn(invalidLevel);
+        when(mMockWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_NONE);
+
+        final CharSequence contentDescription = mPref.buildContentDescription();
+
+        final String expectedDescription = MOCK_TITLE + "," + MOCK_SUMMARY + ","
+                + mContext.getString(R.string.accessibility_wifi_security_type_none);
+        assertThat(contentDescription.toString()).isEqualTo(expectedDescription);
     }
 }

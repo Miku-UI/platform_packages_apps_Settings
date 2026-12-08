@@ -40,7 +40,7 @@ class SupervisionSupportedAppPreference(
     private var lifecycleContext: PreferenceLifecycleContext? = null
 
     override val key: String
-        get() = if (Flags.enableSupervisionSettingsUiUpdates()) preferenceKey ?: KEY else KEY
+        get() = preferenceKey ?: KEY
 
     override val purpose: Int
         get() = R.string.web_content_filters_supported_app_purpose
@@ -68,16 +68,17 @@ class SupervisionSupportedAppPreference(
 
                 title = titleString
                 summary = summaryString
-                if (Flags.enableSupervisionSettingsUiUpdates()) {
-                    key = preferenceKey ?: KEY
-                }
+                key = preferenceKey ?: KEY
                 setIcon(icon)
             }
         }
 
     override fun bind(preference: androidx.preference.Preference, metadata: PreferenceMetadata) {
         super.bind(preference, metadata)
-        if (Flags.enableSupportedAppsRetrievalUpdates() && (preference is NonClickablePreference)) {
+        if (
+            Flags.enableSupportedAppsRetrievalUpdates() &&
+            (preference is NonClickablePreference)
+        ) {
             val packageManager = preference.context.packageManager
 
             val applicationInfo =

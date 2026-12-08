@@ -30,7 +30,13 @@ import com.android.settings.spa.SpaActivity.Companion.startSpaActivity
 class ComputerControlAutomationPreferenceController(context: Context, key: String) :
     BasePreferenceController(context, key) {
     override fun getAvailabilityStatus(): Int {
-        return if (android.companion.virtualdevice.flags.Flags.computerControlAccess()) {
+        val hasFeature = mContext.packageManager.hasSystemFeature(FEATURE_COMPUTER_CONTROL)
+        return if (
+            android.companion.virtualdevice.flags.Flags.computerControlAccess() &&
+                !(android.companion.virtualdevice.flags.Flags.computerControlConsentMigration() &&
+                    android.permission.flags.Flags.appInteractionAccessControlEnabled()) &&
+                hasFeature
+        ) {
             AVAILABLE
         } else {
             UNSUPPORTED_ON_DEVICE
@@ -47,11 +53,5 @@ class ComputerControlAutomationPreferenceController(context: Context, key: Strin
     }
 
     override fun getSummary() =
-        if (android.companion.virtualdevice.flags.Flags.computerControlPerAppConsent()) {
-            mContext.getString(
-                R.string.computer_control_automation_page_summary_flag_per_app_consent
-            )
-        } else {
-            mContext.getString(R.string.computer_control_automation_page_summary)
-        }
+        mContext.getString(R.string.computer_control_automation_page_summary)
 }

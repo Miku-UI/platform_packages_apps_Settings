@@ -23,9 +23,12 @@ import static android.hardware.usb.UsbPortStatus.POWER_ROLE_SOURCE;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.Answers.RETURNS_DEEP_STUBS;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,20 +47,21 @@ import android.os.UserManager;
 
 import com.android.settings.R;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 @RunWith(RobolectricTestRunner.class)
 public class UsbBackendTest {
-
-    @Mock(answer = RETURNS_DEEP_STUBS)
-    private Context mContext;
     @Mock
     private UsbManager mUsbManager;
     @Mock
@@ -69,17 +73,29 @@ public class UsbBackendTest {
     @Mock
     private UsbPortStatus mUsbPortStatus;
 
+    private AutoCloseable mOpenMocks;
+    private Context mContext;
+
     @Before
     public void setUp() {
-        MockitoAnnotations.initMocks(this);
-        when(mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_MIDI))
-                .thenReturn(true);
+        mOpenMocks = MockitoAnnotations.openMocks(this);
+
+        mContext = spy(RuntimeEnvironment.getApplication());
+
+        final PackageManager packageManager = spy(mContext.getPackageManager());
+        when(packageManager.hasSystemFeature(PackageManager.FEATURE_MIDI)).thenReturn(true);
+
         when((Object) mContext.getSystemService(UsbManager.class)).thenReturn(mUsbManager);
         when((Object) mContext.getSystemService(
                 TetheringManager.class)).thenReturn(mTetheringManager);
         when(mUsbManager.getPorts()).thenReturn(Collections.singletonList(mUsbPort));
         when(mUsbPortStatus.isConnected()).thenReturn(true);
         when(mUsbPort.getStatus()).thenReturn(mUsbPortStatus);
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        mOpenMocks.close();
     }
 
     @Test
@@ -313,8 +329,8 @@ public class UsbBackendTest {
         final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
         final UsbDevice usbDevice =
                 createUsbDevice(
-                        /* vendorId= */ 30,
-                        /* productId= */ 31,
+                        /* vendorId= */ 30, // 001E
+                        /* productId= */ 31, // 001F
                         /* manufactureName= */ null,
                         /* productName= */ null);
 
@@ -325,5 +341,81 @@ public class UsbBackendTest {
                         usbDevice.getProductId());
 
         assertThat(usbBackend.getDeviceName(usbDevice)).isEqualTo(expected);
+        assertThat(usbBackend.getDeviceName(usbDevice)).contains("[001E:001F]");
+    }
+
+    @Test
+    public void isUsbDeviceConnected_deviceInList_returnsTrue() {
+        final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
+
+        final UsbDevice usbDevice = mock(UsbDevice.class);
+        final String usbDeviceName = "usbDeviceName";
+        when(usbDevice.getDeviceName()).thenReturn(usbDeviceName);
+
+        final UsbDevice anotherUsbDevice = mock(UsbDevice.class);
+        final String anotherUsbDeviceName = "anotherUsbDeviceName";
+
+        when(mUsbManager.getDeviceList())
+                .thenReturn(
+                        new HashMap<>(
+                                Map.of(
+                                        anotherUsbDeviceName,
+                                        anotherUsbDevice,
+                                        usbDeviceName,
+                                        usbDevice)));
+
+        assertThat(usbBackend.isUsbDeviceConnected(usbDevice)).isTrue();
+    }
+
+    @Test
+    public void isUsbDeviceConnected_deviceNotInList_returnsFalse() {
+        final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
+
+        final UsbDevice firstUsbDevice = mock(UsbDevice.class);
+        final String firstUsbDeviceName = "firstUsbDeviceName";
+
+        final UsbDevice secondUsbDevice = mock(UsbDevice.class);
+        final String secondUsbDeviceName = "secondUsbDeviceName";
+
+        final UsbDevice usbDevice = mock(UsbDevice.class);
+        final String usbDeviceName = "usbDeviceName";
+        when(usbDevice.getDeviceName()).thenReturn(usbDeviceName);
+
+        when(mUsbManager.getDeviceList())
+                .thenReturn(
+                        new HashMap<>(
+                                Map.of(
+                                        firstUsbDeviceName,
+                                        firstUsbDevice,
+                                        secondUsbDeviceName,
+                                        secondUsbDevice)));
+
+        assertThat(usbBackend.isUsbDeviceConnected(usbDevice)).isFalse();
+    }
+
+    @Test
+    public void setDefaultUsbFunctions_withAdb_stripsAdbAndSetsFunctions() {
+        // High-level purpose: Verifies that ADB flag is removed when setting default USB functions.
+        // Scenario: Input functions include both MTP and ADB flags.
+        final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
+
+        usbBackend.setDefaultUsbFunctions(UsbManager.FUNCTION_MTP | UsbManager.FUNCTION_ADB);
+
+        // Expected outcome: setScreenUnlockedFunctions is called with only FUNCTION_MTP
+        // (ADB stripped).
+        verify(mUsbManager).setScreenUnlockedFunctions(UsbManager.FUNCTION_MTP);
+    }
+
+    @Test
+    public void setDefaultUsbFunctions_invalidFunctions_doesNotSetFunctions() {
+        // High-level purpose: Verifies that invalid/unsettable USB functions are rejected.
+        // Scenario: Input combination (e.g. MTP | PTP) is not a settable default USB function.
+        final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
+
+        usbBackend.setDefaultUsbFunctions(UsbManager.FUNCTION_MTP | UsbManager.FUNCTION_PTP);
+
+        // Expected outcome: setScreenUnlockedFunctions is never called for invalid
+        // function combinations.
+        verify(mUsbManager, never()).setScreenUnlockedFunctions(anyLong());
     }
 }

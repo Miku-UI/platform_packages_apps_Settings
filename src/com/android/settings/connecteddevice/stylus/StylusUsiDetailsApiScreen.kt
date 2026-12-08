@@ -22,13 +22,14 @@ import android.view.InputDevice
 import android.view.inputmethod.InputMethodManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
@@ -80,7 +81,7 @@ class StylusUsiDetailsApiScreen :
                     },
             )
 
-            prepareScreenExtras { parameters, extras ->
+            prepareScreenExtras { extras ->
                 val deviceInputId = parameters[PARAM_KEY]
                 if (deviceInputId != null) {
                     extras.putInt(PARAM_KEY, deviceInputId.toInt())
@@ -92,9 +93,10 @@ class StylusUsiDetailsApiScreen :
             key = HANDWRITING_SWITCH_KEY,
             purpose = R.string.api_stylus_handwriting_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
-            preconditions(R.string.stylus_handwriting_precondition) {
+            precondition(R.string.stylus_handwriting_precondition) {
                 val imm = context.getSystemService(InputMethodManager::class.java)
                 val inputMethod = imm?.currentInputMethodInfo
 
@@ -103,7 +105,7 @@ class StylusUsiDetailsApiScreen :
                 } else {
                     Custom(
                         R.string.stylus_handwriting_precondition_failed,
-                        stability = PreconditionStability.UNSTABLE,
+                        stability = Stability.UNSTABLE,
                     )
                 }
             }
@@ -135,6 +137,7 @@ class StylusUsiDetailsApiScreen :
             key = IGNORE_BUTTON_KEY,
             purpose = R.string.api_stylus_ignore_button_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
             get {
@@ -164,8 +167,8 @@ class StylusUsiDetailsApiScreen :
     companion object {
         const val KEY = "stylus_usi_details_api_screen"
         const val PARAM_KEY = "device_input_id"
-        const val HANDWRITING_SWITCH_KEY = "handwriting_switch"
-        const val IGNORE_BUTTON_KEY = "ignore_button"
+        const val HANDWRITING_SWITCH_KEY = "prf_handwriting_enabled"
+        const val IGNORE_BUTTON_KEY = "prf_ignore_physical_button_enabled"
 
         const val STYLUS_HANDWRITING_ENABLED = 1
         const val STYLUS_HANDWRITING_DISABLED = 0

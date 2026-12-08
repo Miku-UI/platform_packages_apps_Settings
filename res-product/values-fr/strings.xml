@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Micro de cet appareil"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Envoyer le son vers votre appareil auditif ou le haut-parleur de votre téléphone"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Envoyer le son vers votre appareil auditif ou le haut-parleur de votre appareil"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Si le codec est grisé, il n\'est pas compatible avec le téléphone ou le casque"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Si le codec est grisé, il n\'est pas compatible avec l\'appareil ou le casque"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Téléphone chiffré"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Appareil chiffré"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Appareil chiffré"</string>
@@ -181,7 +183,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="tablet" msgid="1426913673720862863">"Lorsque votre enfant se sert de Pixel Imprint, les images sont utilisées pour mettre à jour le modèle de son empreinte digitale. Les images permettant de créer ce modèle ne sont jamais stockées, mais celui-ci est enregistré de façon sécurisée sur sa tablette sans la quitter. Le traitement des données a lieu de manière sécurisée sur l\'appareil."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="device" msgid="2631789126811300879">"Lorsque votre enfant se sert de Pixel Imprint, les images sont utilisées pour mettre à jour le modèle de son empreinte digitale. Les images permettant de créer ce modèle ne sont jamais stockées, mais celui-ci est enregistré de façon sécurisée sur son appareil sans le quitter. Tous les traitements sont sécurisés sur son appareil."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="desktop" msgid="2631789126811300879">"Lorsque votre enfant se sert de Pixel Imprint, les images sont utilisées pour mettre à jour le modèle de son empreinte digitale. Les images permettant de créer ce modèle ne sont jamais stockées, mais celui-ci est enregistré de façon sécurisée sur son appareil sans le quitter. Tous les traitements sont sécurisés sur son appareil."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="default" msgid="1354488801088258040">"Vous pouvez supprimer les images et le modèle de votre empreinte ou désactiver le déverrouillage par empreinte digitale dans les paramètres quand vous le souhaitez. Les images et le modèle sont stockés sur le téléphone jusqu\'à ce que vous les supprimiez."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="default" msgid="1354488801088258040">"Vous pouvez supprimer les images et le modèle de votre empreinte ou désactiver le déverrouillage par empreinte digitale à tout moment dans les paramètres. Les images et le modèle sont stockés sur le téléphone jusqu\'à ce que vous les supprimiez."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="tablet" msgid="8207309581266022275">"Vous pouvez supprimer les images et le modèle de votre empreinte ou désactiver le déverrouillage par empreinte digitale dans les paramètres quand vous le souhaitez. Les images et le modèle sont stockés sur la tablette jusqu\'à ce que vous les supprimiez."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="device" msgid="2498580070051496133">"Vous pouvez supprimer les images et le modèle de votre empreinte ou désactiver le déverrouillage par empreinte digitale dans les paramètres quand vous le souhaitez. Les images et le modèle sont stockés sur l\'appareil jusqu\'à ce que vous les supprimiez."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="desktop" msgid="2498580070051496133">"Vous pouvez supprimer les images et le modèle de votre empreinte ou désactiver le déverrouillage par empreinte digitale dans les paramètres quand vous le souhaitez. Les images et le modèle sont stockés sur l\'appareil jusqu\'à ce que vous les supprimiez."</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Le téléphone de votre enfant peut être déverrouillé involontairement, par exemple quand quelqu\'un pose le doigt dessus."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Votre enfant peut déverrouiller involontairement sa tablette, par exemple si quelqu\'un la porte à son doigt."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Votre enfant peut déverrouiller involontairement son appareil, par exemple si quelqu\'un le porte à son doigt."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Votre enfant peut déverrouiller involontairement son appareil, par exemple si quelqu\'un le porte à son doigt."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"L\'appareil de votre enfant peut être déverrouillé involontairement, par exemple si quelqu\'un pose son doigt sur le lecteur d\'empreinte digitale.\n\nPour de meilleurs résultats, assurez-vous que celui-ci est propre et exempt de poussières."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Utilisez votre empreinte digitale pour déverrouiller votre tablette ou confirmer votre identité, par exemple pour vous connecter à des applis"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Utilisez votre empreinte digitale pour déverrouiller votre appareil ou confirmer votre identité, par exemple pour vous connecter à des applis"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Utilisez votre empreinte digitale pour déverrouiller votre téléphone ou confirmer votre identité, par exemple pour vous connecter à des applis"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Déverrouiller votre appareil"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Vous avez choisi d\'utiliser votre empreinte digitale pour déverrouiller votre téléphone. Si vous ignorez cette étape maintenant, vous devrez la reprendre plus tard. La configuration ne prend qu\'une minute environ."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Vous avez choisi d\'utiliser votre empreinte digitale pour déverrouiller votre appareil. Si vous ignorez cette étape maintenant, vous devrez la reprendre plus tard. La configuration ne prend qu\'une minute environ."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Un schéma protège votre téléphone en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Un schéma protège votre appareil en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Un schéma protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Un schéma protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Un schéma protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Un schéma protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Un schéma protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Un schéma protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Un code protège votre téléphone en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Un code protège votre appareil en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Un code protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Un code protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Un code protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Un code protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Un code protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Un code protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Un mot de passe protège votre téléphone en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Un mot de passe protège votre appareil en cas de perte ou de vol"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Un mot de passe protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Un mot de passe protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale enregistrée sur votre appareil sera également supprimée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Un mot de passe protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Un mot de passe protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Un mot de passe protège votre téléphone en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Un mot de passe protège votre appareil en cas de perte ou de vol.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>L\'empreinte digitale stocké sur votre appareil sera supprimé. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez plus vous authentifier dans les applications à l\'aide de votre visage ou de votre empreinte digitale."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Les fonctionnalités de protection de l\'appareil ne seront pas activées. Vous ne pourrez pas empêcher d\'autres personnes d\'utiliser cette tablette en cas de perte, de vol ou de réinitialisation."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Les fonctionnalités de protection de l\'appareil ne seront pas activées. Vous ne pourrez pas empêcher d\'autres personnes d\'utiliser cet appareil en cas de perte, de vol ou de réinitialisation."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Les fonctionnalités de protection de l\'appareil ne seront pas activées. Vous ne pourrez pas empêcher d\'autres personnes d\'utiliser ce téléphone en cas de perte, de vol ou de réinitialisation."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Partager la connexion Internet de la tablette via Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Partager la connexion Internet de l\'appareil par Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Partager la connexion Internet de l\'appareil par Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Utilisez un point d\'accès et le partage de connexion pour fournir un accès à Internet à d\'autres appareils grâce à votre connexion de données. Les applis peuvent également créer un point d\'accès pour partager du contenu avec des appareils à proximité."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Utilisez un point d\'accès et le partage de connexion pour fournir un accès à Internet à d\'autres appareils via votre connexion réseau. Les applications peuvent également créer un point d\'accès pour partager du contenu avec des appareils à proximité."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Créez un point d\'accès et partagez votre connexion pour fournir Internet à d\'autres appareils via votre connexion Wi-Fi ou vos données mobiles. Les applis peuvent aussi créer un point d\'accès pour partager des contenus avec des appareils à proximité."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Utilisez un point d\'accès et le partage de connexion pour fournir un accès à Internet à d\'autres appareils via votre connexion réseau. Les applications peuvent également créer un point d\'accès pour partager du contenu avec des appareils à proximité."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"À propos de la tablette"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"À propos du téléphone"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"À propos de l\'appareil"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Les données mobiles sont désactivées sur votre tablette lorsque la limite de consommation des données que vous avez définie est atteinte.\n\nLa consommation mesurée par votre tablette pouvant différer de celle mesurée par votre opérateur, nous vous recommandons de définir une limite stricte."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Votre téléphone désactivera les données mobiles lorsqu\'elles auront atteint la limite définie.\n\nLa consommation mesurée par votre téléphone pouvant différer de celle mesurée par votre opérateur, nous vous recommandons de définir une limite prudente."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Votre appareil désactivera les données mobiles lorsqu\'elles auront atteint la limite définie.\n\nLa consommation mesurée par votre appareil pouvant différer de celle mesurée par votre opérateur, nous vous recommandons de définir une limite prudente."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Partagez votre appareil en ajoutant des utilisateurs. Chacun dispose ainsi de son propre espace sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applications, les paramètres et autres."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Partagez votre tablette en ajoutant des utilisateurs. Chacun dispose ainsi de son propre espace sur l\'appareil pour ses réglages (écran d\'accueil, comptes, applis, paramètres, etc.)."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Partagez votre téléphone en ajoutant des utilisateurs. Chacun dispose ainsi de son propre espace sur l\'appareil pour ses réglages (écran d\'accueil, comptes, applis, paramètres, etc.)."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Partagez votre appareil en ajoutant des utilisateurs. Chacun dispose ainsi de son propre espace sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applications, les paramètres et autres."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Partagez votre appareil en ajoutant des utilisateurs. Chacun dispose ainsi de son espace personnel sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applis, les paramètres et autres."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Partagez votre tablette en ajoutant des utilisateurs. Chacun dispose ainsi de son espace personnel sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applis, les paramètres et autres."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Partagez votre téléphone en ajoutant des utilisateurs. Chacun dispose ainsi de son espace personnel sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applis, les paramètres et autres."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Partagez votre appareil en ajoutant des utilisateurs. Chacun dispose ainsi de son espace personnel sur l\'appareil pour les écrans d\'accueil personnalisés, les comptes, les applis, les paramètres et autres."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Seul le propriétaire de la tablette peut gérer les utilisateurs."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Seul le propriétaire du téléphone peut gérer les utilisateurs."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Seul le propriétaire de l\'appareil peut gérer les utilisateurs."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Seul le propriétaire de l\'appareil peut gérer les utilisateurs."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Votre espace et vos données vont être supprimés de cette tablette. Cette action est irréversible."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Votre espace et vos données vont être supprimés de ce téléphone. Cette action est irréversible."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Votre espace et vos données vont être supprimés de cet appareil. Cette action est irréversible."</string>
@@ -724,18 +671,19 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Déverrouillage par reco. faciale"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Déverrouillage avec le visage"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Déverr. par reconnaissance faciale pour le travail"</string>
     <string name="security_settings_face_profile_preference_title" product="desktop" msgid="4371857798884456701">"Déverrouillage avec le visage pour le travail"</string>
-    <string name="security_settings_face_enroll_education_title" product="default" msgid="8682081307863421676">"Comment configurer le déverr. par reco. faciale"</string>
+    <string name="security_settings_face_enroll_education_title" product="default" msgid="8682081307863421676">"Configurez la reconnaissance faciale"</string>
     <string name="security_settings_face_enroll_education_title" product="desktop" msgid="8858193013681141921">"Comment configurer le déverrouillage avec le visage"</string>
     <string name="security_settings_face_enroll_education_title_accessibility" product="default" msgid="3901871844780048667">"Configurer le déverr. par reconnaissance faciale"</string>
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Configurer le déverrouillage avec le visage"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Si le déverr. par reco. faciale avec accessibilité est désactivé, certaines étapes de configuration risquent de ne pas fonctionner avec TalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Si le déverrouillage avec accessibilité est désactivé avec le visage, certaines étapes de configuration risquent de ne pas fonctionner avec TalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Impossible de configurer la reco. faciale"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Impossible de configurer le déverrouillage avec le visage"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Déverrouillage par reco. faciale impossible"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Impossible de configurer le déverrouillage avec le visage"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Améliorer le déverr. par reconnaissance faciale"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Améliorer le déverrouillage avec le visage"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Reconfig. le déverr. par reco. faciale"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"La vérification de l\'identité empêche les accès indésirables à vos applis. Désormais disponible avec n\'importe quelle appli utilisant le déverrouillage par empreinte digitale ou par reconnaissance faciale."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"La vérification de l\'identité empêche les accès indésirables à vos applis. Désormais disponible avec n\'importe quelle appli utilisant le déverrouillage avec le visage et par empreinte digitale."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Transfert de fichiers"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Données mobiles illimitées"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Données mobiles et données Wi-Fi facturées à l\'usage illimitées"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Après le déverrouillage, accédez directement au dernier écran utilisé. Pour voir les notifications, balayez vers le bas."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Après le déverrouillage, vous accéderez directement au dernier écran utilisé. Aucune notification sur l\'écran de verrouillage."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Autoriser cet appareil à exécuter le service de modem fictif pour les tests d\'instrumentation. Ne pas activer pendant l\'utilisation normale du téléphone"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Autorisez cet appareil à exécuter le service de modem fictif pour les tests d\'instrumentation. Ne pas activer pendant l\'utilisation normale de l\'appareil"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence, et utiliser les applis compatibles. Votre téléphone se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence, et utiliser les applis compatibles. Votre appareil se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence, et utiliser les données mobiles pour les applis. Votre téléphone se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence, et utiliser les données mobiles pour les applis. Votre appareil se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence. Votre téléphone se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence. Votre appareil se reconnectera à un réseau mobile lorsque ce sera possible."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Une fois votre téléphone connecté, vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Une fois votre appareil connecté, vous pouvez envoyer un message à n\'importe qui, y compris aux services d\'urgence."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Applis compatibles sur votre téléphone"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Applis compatibles sur votre appareil"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Applis compatibles sur votre téléphone"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Applis compatibles sur votre appareil"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Paramètre désactivé, car l\'appareil est en mode silencieux"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Paramètre désactivé, car l\'appareil est en mode silencieux"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Pour afficher l\'heure, les notifications et d\'autres infos, appuyer deux fois sur l\'écran."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Pour afficher l\'heure, les notifications et d\'autres infos, appuyer deux fois sur l\'écran."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Pour afficher l\'heure, les notifications et d\'autres informations, appuyez sur l\'écran."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Pour afficher l\'heure, les notifications et d\'autres informations, appuyez sur l\'écran."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Avec l\'épinglage d\'appli, l\'appli actuelle reste affichée jusqu\'à ce que vous la retiriez. Cette fonctionnalité vous permet, par exemple, de laisser une personne de confiance jouer à un jeu spécifique."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Avec l\'épinglage d\'appli, l\'appli actuelle reste affichée jusqu\'à ce que vous la retiriez. Cette fonctionnalité vous permet, par exemple, de laisser une personne de confiance jouer à un jeu spécifique."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Les applis d\'assistance peuvent vous aider en fonction des informations affichées à l\'écran. Certaines applis sont compatibles à la fois avec le lanceur d\'applis et les services de saisie vocale, ce qui vous permet de bénéficier d\'une assistance intégrée."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Les applis d\'assistance peuvent vous aider en fonction des informations affichées à l\'écran. Certaines applis sont compatibles à la fois avec le lanceur d\'applis et les services de saisie vocale, ce qui vous permet de bénéficier d\'une assistance intégrée."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Connecter un appareil compatible"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Connecter un appareil compatible"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Aide certains appareils, comme les appareils auditifs, à se connecter en réduisant la qualité audio"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Aide certains appareils, comme les appareils auditifs, à se connecter en réduisant la qualité audio"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"L\'autonomie restante de batterie est approximative et peut changer en fonction de l\'utilisation"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"L\'autonomie restante de batterie est approximative et peut changer en fonction de l\'utilisation"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"L\'économiseur de batterie s\'active si la batterie est susceptible de se décharger avant le moment où vous mettez généralement votre appareil en charge"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"L\'économiseur de batterie s\'active si la batterie est susceptible de se décharger avant le moment où vous mettez généralement votre appareil en charge"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"L\'économiseur de batterie est désactivé lorsque la batterie atteint un niveau de charge de plus de <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"L\'économiseur de batterie est désactivé lorsque la batterie atteint un niveau de charge de plus de <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Méthodes de déverrouillage"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Méthodes de déverrouillage"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Connecté au réseau chiffré"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Connecté au réseau chiffré"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Le flash de l\'appareil photo ou l\'écran clignote lorsque vous recevez des notifications ou que des alarmes retentissent"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Le flash de l\'appareil photo ou l\'écran clignote lorsque vous recevez des notifications ou que des alarmes retentissent"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, résolution, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, résolution, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Si vous oubliez le verrouillage de l\'écran, votre administrateur informatique ne peut pas le réinitialiser."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Si vous oubliez le verrouillage de l\'écran, votre administrateur informatique ne peut pas le réinitialiser."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Dessiner un schéma pour déverrouiller l\'écran"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Dessiner un schéma pour déverrouiller l\'écran"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Lorsque l\'appareil est déverrouillé, afficher les notifications dans une bannière en haut de l\'écran"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Lorsque l\'appareil est déverrouillé, afficher les notifications dans une bannière en haut de l\'écran"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Abaissez la moitié supérieure de l\'écran pour l\'atteindre plus facilement d\'une main"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Abaissez la moitié supérieure de l\'écran pour l\'atteindre plus facilement d\'une main"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Menu Marche/Arrêt :\nAppuyez simultanément sur les boutons Marche/Arrêt et volume+"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Menu Marche/Arrêt :\nAppuyez simultanément sur les boutons Marche/Arrêt et volume+"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Méthodes de déverrouillage"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Méthodes de déverrouillage"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Signal radio désactivé"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Signal radio désactivé"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Réduisez encore la luminosité de l\'écran pour lire plus facilement"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Réduisez encore la luminosité de l\'écran pour lire plus facilement"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Vérifiez le tarif auprès de votre opérateur."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Vérifiez le tarif auprès de votre opérateur."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"densité d\'affichage, zoom sur l\'écran, échelle, mise à l\'échelle"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"densité d\'affichage, zoom sur l\'écran, échelle, mise à l\'échelle"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Impossible de partager la connexion ou d\'utiliser des points d\'accès mobiles lorsque l\'Économiseur de données est activé"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Impossible de partager la connexion ou d\'utiliser des points d\'accès mobiles lorsque l\'Économiseur de données est activé"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Les fonctionnalités de protection de l\'appareil ne fonctionnent pas sans le verrouillage de l\'écran.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez pas vous authentifier dans les applis à l\'aide de votre empreinte faciale ou digitale."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Les fonctionnalités de protection de l\'appareil ne fonctionnent pas sans le verrouillage de l\'écran.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>L\'empreinte digitale stockée sur votre appareil sera supprimée. Votre empreinte faciale sera également supprimée définitivement de façon sécurisée. Vous ne pourrez pas vous authentifier dans les applis à l\'aide de votre empreinte faciale ou digitale."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Les fonctionnalités de protection de l\'appareil ne fonctionnent pas sans le verrouillage de l\'écran.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez pas vous authentifier dans les applis à l\'aide de votre empreinte digitale."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Les fonctionnalités de protection de l\'appareil ne fonctionnent pas sans le verrouillage de l\'écran.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>L\'empreinte digitale stockée sur votre appareil sera également supprimée. Vous ne pourrez pas vous authentifier dans les applis à l\'aide de votre empreinte digitale."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Vous pouvez personnaliser cet appareil en fonction de vos besoins et modifier ces fonctionnalités d\'accessibilité par la suite dans les paramètres."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Vous pouvez personnaliser cet appareil en fonction de vos besoins et modifier ces fonctionnalités d\'accessibilité par la suite dans les paramètres."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Saisie et sortie vocales"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Saisie et sortie vocales"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Paramètres de saisie et de sortie vocales"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Paramètres de saisie et de sortie vocales"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Paramètres de saisie vocale"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Paramètres de saisie vocale"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Saisie vocale"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Saisie vocale"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Ce service de saisie vocale pourra effectuer une écoute vocale permanente et utiliser en votre nom les applis commandées par la voix. Il provient de l\'appli : <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Autoriser l\'utilisation de ce service ?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Ce service de saisie vocale pourra effectuer une écoute vocale permanente et utiliser en votre nom les applis commandées par la voix. Il provient de l\'appli : <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Autoriser l\'utilisation de ce service ?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Services de saisie vocale"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Services de saisie vocale"</string>
 </resources>

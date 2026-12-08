@@ -18,9 +18,9 @@ package com.android.settings.notification
 
 import android.Manifest.permission.WRITE_SETTINGS
 import android.provider.Settings
-import com.android.server.notification.Flags as NotificationFlags
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -37,12 +37,13 @@ class PoliteNotificationsApiScreen :
         purpose = R.string.notification_cooldown_screen_purpose,
     ) {
     init {
-        flag { Flags.catalystMigration26q2() && NotificationFlags.politeNotifications() }
+        flag { Flags.catalystMigration26q2() }
         tags(APP_FUNCTION_NOTIFICATIONS)
         preference(
             key = MAIN_SWITCH_KEY,
             purpose = R.string.polite_notification_global_pref_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
@@ -69,7 +70,7 @@ class PoliteNotificationsApiScreen :
 
     companion object {
         const val KEY = "notification_cooldown_screen"
-        internal const val MAIN_SWITCH_KEY = "polite_notification_global_pref"
+        internal const val MAIN_SWITCH_KEY = "prf_polite_notification_enabled"
         internal const val ON = 1
         internal const val OFF = 0
     }

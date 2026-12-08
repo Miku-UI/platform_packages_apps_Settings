@@ -36,7 +36,6 @@ import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.view.ViewManager
 import android.widget.FrameLayout
-import androidx.preference.PreferenceViewHolder
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.core.view.MotionEventBuilder
 import com.android.settings.R
@@ -49,16 +48,15 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
+// TODO(b/498408662): Clean up magic numbers and obscure coordinate math in this file.
 @RunWith(RobolectricTestRunner::class)
 class DisplayTopologyPreferenceTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val injector = TestInjector(context)
-    val preference = DisplayTopologyPreference(context, injector)
-    val rootView = View.inflate(context, preference.layoutResource, /* root= */ null)
-    val holder = PreferenceViewHolder.createInstanceForTests(rootView)
+    val preference = DisplayTopologyPreferenceView(context, injector)
 
     init {
-        preference.onBindViewHolder(holder)
+        preference.onAttachedToWindow()
         preference.controller.topologyHint.disableAnimation()
     }
 
@@ -96,6 +94,7 @@ class DisplayTopologyPreferenceTest {
                         /* isConnectedDisplay= */ true,
                         /* rotation= */ 0,
                         /* isHdrSupported= */ true,
+                        physicalDpi = PhysicalDpi(40.0f, 40.0f),
                     )
                 }
                 .toList()
@@ -230,7 +229,6 @@ class DisplayTopologyPreferenceTest {
         preference.controller.paneContent.left = 0
         preference.controller.paneContent.right = 640
 
-        preference.onAttached()
         preference.controller.refreshPane()
         shadowOf(Looper.getMainLooper()).idle()
     }
@@ -312,7 +310,6 @@ class DisplayTopologyPreferenceTest {
 
     @Test
     fun disabledTopology() {
-        preference.onAttached()
         preference.controller.refreshPane()
 
         assertThat(preference.controller.paneContent.childCount).isEqualTo(0)
@@ -395,7 +392,10 @@ class DisplayTopologyPreferenceTest {
 
     @Test
     fun dragDisplayDownward() {
-        val (leftBlock, _) = setupPaneWithTwoDisplays()
+        val initialOffset = 20f
+        val displayScale = 1.28f // (scale: settings width 640 * 0.6 / topology width 300)
+        val moveDistancePx = 20f
+        val (leftBlock, _) = setupPaneWithTwoDisplays(POSITION_LEFT, initialOffset)
 
         preference.controller.timesRefreshedBlocks = 0
 
@@ -405,13 +405,11 @@ class DisplayTopologyPreferenceTest {
                 .setAction(MotionEvent.ACTION_DOWN)
                 .build()
 
-        // Move the left block half of its height downward. This is 40 pixels in display
-        // coordinates. The original offset is 42, so the new offset will be 42 + 40.
-        val leftBounds = virtualBounds(leftBlock)
+        // Move the left block downward
         val moveEvent =
             MotionEventBuilder.newBuilder()
                 .setAction(MotionEvent.ACTION_MOVE)
-                .setPointer(0f, leftBounds.height() / 2f)
+                .setPointer(0f, moveDistancePx * displayScale)
                 .build()
         val upEvent = MotionEventBuilder.newBuilder().setAction(MotionEvent.ACTION_UP).build()
 
@@ -423,7 +421,9 @@ class DisplayTopologyPreferenceTest {
         assertThat(rootChildren).hasSize(1)
         val child = rootChildren[0]
         assertThat(child.position).isEqualTo(POSITION_LEFT)
-        assertThat(child.offset).isWithin(1f).of(82f)
+
+        val expectedOffset = initialOffset + moveDistancePx
+        assertThat(child.offset).isWithin(1f).of(expectedOffset)
 
         assertThat(preference.controller.timesRefreshedBlocks).isEqualTo(1)
     }
@@ -581,6 +581,50 @@ class DisplayTopologyPreferenceTest {
     }
 
     @Test
+    fun initialTopology_blocksHaveFullAlphaWithoutHiding() {
+        setupPaneWithTwoDisplays()
+        val blocks = getPaneChildren()
+        assertThat(blocks).isNotEmpty()
+        blocks.forEach { block -> assertThat(block.alpha).isEqualTo(1.0f) }
+    }
+
+    @Test
+    fun changeToMirroringMode_setsBlocksAlphaToZeroBeforeRender() {
+        setupPaneWithTwoDisplays()
+        setMirroringMode(true)
+        preference.controller.refreshPane()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val blocks = getPaneChildren()
+        assertThat(blocks).isNotEmpty()
+        blocks.forEach { block -> assertThat(block.alpha).isEqualTo(0.0f) }
+        assertThat(preference.controller.topologyHint.visibility).isEqualTo(View.GONE)
+    }
+
+    @Test
+    fun stopMirroringMode_triggersAnimationAndUpdatesTopologyHint() {
+        setupPaneWithTwoDisplays()
+        setMirroringMode(true)
+        preference.controller.refreshPane()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        setMirroringMode(false)
+        preference.controller.refreshPane()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val blocks = getPaneChildren()
+        assertThat(blocks).isNotEmpty()
+        blocks.forEach { block -> assertThat(block.alpha).isEqualTo(0.0f) }
+
+        // Simulate wallpaper surface rendering completion
+        blocks.forEach { block -> block.onSurfaceRendered?.invoke() }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        blocks.forEach { block -> assertThat(block.alpha).isEqualTo(1.0f) }
+        assertThat(preference.controller.topologyHint.visibility).isEqualTo(View.VISIBLE)
+    }
+
+    @Test
     fun applyNewTopologyViaListenerUpdate() {
         setupPaneWithTwoDisplays()
 
@@ -720,22 +764,16 @@ class DisplayTopologyPreferenceTest {
 
         // Position maintained despite small topology update.
         assertThat(leftBlock.positionInPane.y).isWithin(0.05f).of(163.76f)
-        // Move block farther downward.
-        leftBlock.dispatchEvent(
-            MotionEventBuilder.newBuilder()
-                .setAction(MotionEvent.ACTION_MOVE)
-                .setPointer(0f, 50f)
-                .build()
-        )
-        // 163.76 + 20 = 183.76.
-        assertThat(leftBlock.positionInPane.y).isWithin(0.05f).of(183.76f)
 
+        // Non-trivial change (offset 20f) should cancel the drag and reset the position.
         setupTwoDisplays(POSITION_LEFT, /* childOffset= */ 20f)
         injector.topologyListener!!.accept(injector.topology!!)
 
         // New Position: 20 * 1.28 + 80 = 25.6 + 80 = 105.6.
         assertThat(leftBlock.positionInPane.y).isWithin(0.05f).of(105.60f)
-        // Another move in the opposite direction should not move the left block.
+
+        // Another move in the opposite direction should not move the left block because the drag
+        // was canceled.
         leftBlock.dispatchEvent(
             MotionEventBuilder.newBuilder()
                 .setAction(MotionEvent.ACTION_MOVE)
@@ -1065,6 +1103,25 @@ class DisplayTopologyPreferenceTest {
         assertThat(child.position).isEqualTo(POSITION_LEFT)
         // The offset should now be smaller (moved up)
         assertThat(child.offset).isLessThan(42f)
+    }
+
+    @Test
+    fun blockFocus_selectsDisplay_andHidesArrows() {
+        val (leftBlock, rightBlock) = setupPaneWithTwoDisplays()
+
+        leftBlock.requestFocus()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertSelected(leftBlock, true)
+        assertSelected(rightBlock, false)
+        assertArrowVisibility(leftBlock, up = GONE, down = GONE, left = GONE, right = GONE)
+
+        rightBlock.requestFocus()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertSelected(leftBlock, false)
+        assertSelected(rightBlock, true)
+        assertArrowVisibility(rightBlock, up = GONE, down = GONE, left = GONE, right = GONE)
     }
 
     @Test

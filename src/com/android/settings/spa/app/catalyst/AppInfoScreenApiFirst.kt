@@ -26,17 +26,17 @@ import android.provider.DeviceConfig
 import com.android.settings.R
 import com.android.settings.applications.InstalledPackageName
 import com.android.settings.applications.appinfo.AppInfoDashboardFragment
-import com.android.settings.applications.getApplicationInfo
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.multiusers.ManagementScope
 import com.android.settingslib.metadata.preferencesapi.multiusers.PreferenceTarget
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 import com.android.settingslib.spaprivileged.framework.common.asUser
 import com.android.settingslib.spaprivileged.framework.common.permissionControllerManager
@@ -65,7 +65,11 @@ class AppInfoScreenApiFirst :
     private var cachedAppInfo: ApplicationInfo? = null
     private var cachedEligibility: Boolean? = null
 
-    private fun getCachedAppInfo(context: Context, packageName: String, userId: Int): ApplicationInfo? {
+    private fun getCachedAppInfo(
+        context: Context,
+        packageName: String,
+        userId: Int,
+    ): ApplicationInfo? {
         if (cachedPackageName == packageName && cachedUserId == userId && cachedAppInfo != null) {
             return cachedAppInfo
         }
@@ -86,7 +90,9 @@ class AppInfoScreenApiFirst :
         context: Context,
         app: ApplicationInfo,
     ): Boolean {
-        cachedEligibility?.let { return it }
+        cachedEligibility?.let {
+            return it
+        }
         val isEligible = isHibernationEligibleSuspend(context, app)
         cachedEligibility = isEligible
         return isEligible
@@ -105,23 +111,24 @@ class AppInfoScreenApiFirst :
                 type = InstalledPackageName,
             )
 
-            prepareScreenExtras { keyParameters, extras ->
+            prepareScreenExtras { extras ->
                 extras.putString(
                     AppInfoDashboardFragment.ARG_PACKAGE_NAME,
-                    keyParameters[PARAM_PACKAGE],
+                    parameters[PARAM_PACKAGE],
                 )
             }
         }
 
         preference(
-            key = "unused_apps_switch",
+            key = "prf_unused_apps_enabled",
             purpose = R.string.installed_app_detail_unused_apps_switch_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.USER(canManage = ManagementScope.PROFILE_GROUP),
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
 
-            preconditions("App hibernation must be available on the device and the app must not be archived.") {
+            precondition(R.string.app_hibernation_available_precondition) {
                 val isFeatureEnabled =
                     DeviceConfig.getBoolean(
                         DeviceConfig.NAMESPACE_APP_HIBERNATION,
@@ -129,26 +136,27 @@ class AppInfoScreenApiFirst :
                         true,
                     )
 
-                if (!isFeatureEnabled)
-                    return@preconditions Custom(
-                        "App hibernation is not available on this device",
-                        stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                if (!isFeatureEnabled) {
+                    Custom(
+                        R.string.app_hibernation_available_hardware_unsupported,
+                        stability = Stability.STABLE_UNTIL_APK_UPDATE,
                     )
+                } else {
+                    Allowed
+                }
+            }
 
+            precondition(R.string.app_installed_and_not_archived_precondition) {
                 val appInfo =
                     getCachedAppInfo(context, parameters.getRequired(PARAM_PACKAGE), context.userId)
-                        ?: return@preconditions Custom(
-                            R.string.installed_app_detail_manage_app_unused_precondition_null_app,
-                            stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
-                        )
 
-                if (appInfo.isArchived)
-                    return@preconditions Custom(
-                        "The app is archived",
-                        stability = PreconditionStability.UNSTABLE,
-                    )
-
-                Allowed
+                if (appInfo == null) {
+                    Custom(R.string.app_unavailable, stability = Stability.STABLE_UNTIL_APK_UPDATE)
+                } else if (appInfo.isArchived) {
+                    Custom(R.string.app_archived_invalid_state, stability = Stability.UNSTABLE)
+                } else {
+                    Allowed
+                }
             }
 
             get {
@@ -167,27 +175,26 @@ class AppInfoScreenApiFirst :
             }
 
             set {
-                preconditions("The app must not be a critical system app.") {
+                precondition("The app must not be a critical system app.") {
                     val appInfo =
                         getCachedAppInfo(context, parameters.getRequired(PARAM_PACKAGE), userId)
-                            ?: return@preconditions Custom(
-                                R.string
-                                    .installed_app_detail_manage_app_unused_precondition_null_app,
-                                stability = PreconditionStability.UNSTABLE,
-                            )
-
-                    val isEligible =
-                        kotlinx.coroutines.runBlocking {
-                            isHibernationEligibleCached(context, appInfo)
-                        }
-
-                    if (!isEligible) {
-                        Custom(
-                            R.string.installed_app_detail_manage_app_unused_precondition_exempt_app,
-                            stability = PreconditionStability.UNSTABLE,
-                        )
+                    if (appInfo == null) {
+                        Custom(R.string.app_unavailable, stability = Stability.UNSTABLE)
                     } else {
-                        Allowed
+                        val isEligible =
+                            kotlinx.coroutines.runBlocking {
+                                isHibernationEligibleCached(context, appInfo)
+                            }
+
+                        if (!isEligible) {
+                            Custom(
+                                R.string
+                                    .installed_app_detail_manage_app_unused_precondition_exempt_app,
+                                stability = Stability.UNSTABLE,
+                            )
+                        } else {
+                            Allowed
+                        }
                     }
                 }
 

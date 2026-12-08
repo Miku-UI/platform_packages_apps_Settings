@@ -18,6 +18,7 @@ package com.android.settings;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.pm.PackageItemInfo;
 import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.hardware.fingerprint.FingerprintManager;
@@ -31,6 +32,7 @@ import androidx.annotation.Nullable;
 
 import com.android.settings.activityembedding.ActivityEmbeddingRulesController;
 import com.android.settings.activityembedding.ActivityEmbeddingUtils;
+import com.android.settings.api.SettingsApiContext;
 import com.android.settings.biometrics.fingerprint2.BiometricsEnvironment;
 import com.android.settings.core.instrumentation.ElapsedTimeUtils;
 import com.android.settings.development.DeveloperOptionsActivityLifecycle;
@@ -52,12 +54,15 @@ import com.android.settingslib.metadata.FixedArrayMap;
 import com.android.settingslib.metadata.PreferenceScreenMetadataFactory;
 import com.android.settingslib.metadata.PreferenceScreenRegistry;
 import com.android.settingslib.metadata.ProvidePreferenceScreenOptions;
+import com.android.settingslib.metadata.preferencesapi.adapter.ApiAdapterUtils;
 import com.android.settingslib.preference.PreferenceBindingFactory;
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
 import java.lang.ref.WeakReference;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Settings application which sets up activity embedding rules for the large screen device. */
 @ProvidePreferenceScreenOptions(
@@ -67,6 +72,8 @@ public class SettingsApplication extends Application {
 
     private static final String TAG = "SettingsApplication";
     private WeakReference<SettingsHomepageActivity> mHomeActivity = new WeakReference<>(null);
+    private final Map<Integer, WeakReference<SettingsHomepageActivity>> mHomeActivities =
+            new ConcurrentHashMap<>();
     @Nullable volatile private BiometricsEnvironment mBiometricsEnvironment;
 
     @Override
@@ -79,6 +86,9 @@ public class SettingsApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        // Force all loadLabel() calls to sanitize package labels
+        PackageItemInfo.forceSafeLabels();
+
         if (Flags.catalyst()) {
             CatalystFlagProviderFactory.INSTANCE.setProvider(
                     new CatalystFlagProvider() {
@@ -89,8 +99,18 @@ public class SettingsApplication extends Application {
                         }
                     }
             );
-            PreferenceScreenRegistry.INSTANCE.setPreferenceScreenMetadataFactories(
-                    preferenceScreenFactories());
+            PreferenceScreenRegistry.INSTANCE.setApiContextGenerator(SettingsApiContext::new);
+
+            FixedArrayMap<String, PreferenceScreenMetadataFactory> factories =
+                    preferenceScreenFactories();
+            PreferenceScreenRegistry.INSTANCE.setUiPreferenceScreenFactories(factories);
+            if (com.android.settingslib.catalyst.flags.Flags.settingsCatalystInfraUpdate26q4()) {
+                PreferenceScreenRegistry.INSTANCE.setApiPreferenceScreenFactories(
+                        ApiAdapterUtils.wrapFactories(factories));
+            } else {
+                PreferenceScreenRegistry.INSTANCE.setApiPreferenceScreenFactories(factories);
+            }
+
             PreferenceScreenRegistry.INSTANCE.setPreferenceUiActionMetricsLogger(
                     new SettingsMetricsLogger(this));
             PreferenceBindingFactory.setDefaultFactory(new SettingsPreferenceBindingFactory());
@@ -150,10 +170,19 @@ public class SettingsApplication extends Application {
         SpaEnvironmentFactory.INSTANCE.reset(new SettingsSpaEnvironment(this));
     }
 
+    /** Sets the active SettingsHomepageActivity reference. */
     public void setHomeActivity(SettingsHomepageActivity homeActivity) {
         mHomeActivity = new WeakReference<>(homeActivity);
+        mHomeActivities.put(homeActivity.getTaskId(), mHomeActivity);
     }
 
+    /**
+     * Returns the most recently set SettingsHomepageActivity reference.
+     * Note: Prefer {@link #getHomeActivity(int)} when calling from an Activity so that the
+     * homepage associated with the current task ID is returned. This parameterless method serves
+     * as a fallback for non-Activity callers without a task ID (e.g., BroadcastReceivers).
+     */
+    @Nullable
     public SettingsHomepageActivity getHomeActivity() {
         return mHomeActivity.get();
     }
@@ -164,6 +193,24 @@ public class SettingsApplication extends Application {
      */
     public TopLevelSettings createTopLevelSettings() {
         return new TopLevelSettings();
+    }
+
+    /** Returns the SettingsHomepageActivity reference for the specified task ID. */
+    @Nullable
+    public SettingsHomepageActivity getHomeActivity(int taskId) {
+        WeakReference<SettingsHomepageActivity> ref = mHomeActivities.get(taskId);
+        return ref != null ? ref.get() : null;
+    }
+
+    /** Removes the reference to the specified SettingsHomepageActivity when destroyed. */
+    public void removeHomeActivity(@Nullable SettingsHomepageActivity homeActivity) {
+        if (homeActivity == null) {
+            return;
+        }
+        if (mHomeActivity.get() == homeActivity) {
+            mHomeActivity.clear();
+        }
+        mHomeActivities.remove(homeActivity.getTaskId());
     }
 
     @Nullable

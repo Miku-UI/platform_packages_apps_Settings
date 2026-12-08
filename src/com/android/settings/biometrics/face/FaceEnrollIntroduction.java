@@ -77,7 +77,7 @@ import java.util.List;
  */
 public class FaceEnrollIntroduction extends BiometricEnrollIntroduction {
     private static final String TAG = "FaceEnrollIntroduction";
-    private static final int CHALLENGE_GENERATION_TIMEOUT = 2000; // ms
+    private static final int CHALLENGE_GENERATION_TIMEOUT = 10000; // ms
 
     private FaceManager mFaceManager;
     @Nullable private FooterButton mPrimaryFooterButton;
@@ -672,7 +672,8 @@ public class FaceEnrollIntroduction extends BiometricEnrollIntroduction {
                 .setTitle(R.string.security_settings_face_enroll_intro_timeout_dialog_title)
                 .setMessage(R.string.security_settings_face_enroll_intro_timeout_dialog_message)
                 .setCancelable(false)
-                .setPositiveButton(R.string.security_settings_face_enroll_dialog_ok,
+                .setPositiveButton(
+                        R.string.security_settings_face_enroll_intro_timeout_dialog_action,
                         (dialog, which) -> {
                             dialog.dismiss();
                         })

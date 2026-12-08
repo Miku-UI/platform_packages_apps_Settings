@@ -15,7 +15,9 @@
   limitations under the License.
 -->
 
-<ItemGroup xmlns:android="http://schemas.android.com/apk/res/android"
+<ItemGroup
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:id="@+id/accessibility_screen_in_suw">
 
     <Item
@@ -24,15 +26,19 @@
         android:title="@string/accessibility_text_reading_options_title"
         android:summary="@string/accessibility_text_reading_options_subtext"/>
 
-    <Item
+    <com.android.settings.accessibility.setupwizard.items.RestrictedItem
         android:id="@+id/brightness_level_in_suw"
         android:icon="@drawable/ic_suw_brightness_level"
-        android:title="@string/brightness" />
+        android:title="@string/brightness"
+        settings:useAdminDisabledSummary="true"
+        settings:userRestriction="no_config_brightness"/>
 
-    <SwitchItem
+    <com.android.settings.accessibility.setupwizard.items.RestrictedSwitchItem
         android:id="@+id/auto_brightness_in_suw"
         android:icon="@drawable/ic_suw_brightness_auto"
-        android:title="@string/auto_brightness_title" />
+        android:title="@string/auto_brightness_title"
+        settings:useAdminDisabledSummary="true"
+        settings:userRestriction="no_config_brightness"/>
 
     <Item
         android:id="@+id/color_inversion_in_suw"
@@ -40,17 +46,25 @@
         android:title="@string/accessibility_display_inversion_preference_title"
         android:summary="@string/accessibility_display_inversion_preference_intro_text"/>
 
+    <SwitchItem
+        android:id="@+id/remove_animations_in_suw"
+        android:icon="@drawable/ic_accessibility_animation"
+        android:title="@string/accessibility_disable_animations"
+        android:summary="@string/accessibility_disable_animations_summary"/>
+
     <Item
         android:id="@+id/screen_magnification_in_suw"
         android:icon="@drawable/ic_accessibility_magnification"
         android:title="@string/accessibility_screen_magnification_title"
         android:summary="@string/accessibility_preference_magnification_summary"/>
 
-    <Item
+    <com.android.settings.accessibility.setupwizard.items.RestrictedItem
         android:id="@+id/select_to_speak_in_suw"
+        settings:useAdminDisabledSummary="true"
         android:summary="@string/select_to_speak_summary"/>
 
-    <Item
+    <com.android.settings.accessibility.setupwizard.items.RestrictedItem
         android:id="@+id/screen_reader_in_suw"
+        settings:useAdminDisabledSummary="true"
         android:summary="@string/talkback_summary"/>
 </ItemGroup>

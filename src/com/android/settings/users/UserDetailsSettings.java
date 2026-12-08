@@ -16,9 +16,12 @@
 
 package com.android.settings.users;
 
+import static android.app.admin.DevicePolicyResources.Strings.Settings.WORK_PROFILE_CONFIRM_REMOVE_MESSAGE;
+import static android.app.admin.DevicePolicyResources.Strings.Settings.WORK_PROFILE_CONFIRM_REMOVE_TITLE;
 import static android.os.UserHandle.USER_NULL;
 
 import static com.android.settings.flags.Flags.showUserDetailsSettingsForSelf;
+import static com.android.settings.flags.Flags.showSelectedUserInfoUserDetailsSettings;
 
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -31,34 +34,42 @@ import android.app.admin.flags.Flags;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.pm.UserInfo;
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.RemoteException;
 import android.os.Trace;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
 import androidx.preference.TwoStatePreference;
 
+import com.android.internal.util.UserIcons;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.Utils;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.password.ChooseLockSettingsHelper;
+import com.android.settings.restriction.UserRestrictions;
 import com.android.settingslib.RestrictedLockUtils;
 import com.android.settingslib.RestrictedLockUtilsInternal;
 import com.android.settingslib.RestrictedPreference;
+import com.android.settingslib.datastore.HandlerExecutor;
+import com.android.settingslib.datastore.KeyedObserver;
 import com.android.settingslib.utils.CustomDialogHelper;
 
 import java.util.Collections;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -77,9 +88,12 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
     private static final String KEY_SWITCH_USER = "switch_user";
     private static final String KEY_ENABLE_TELEPHONY_CALLING = "enable_calling";
     private static final String KEY_REMOVE_USER = "remove_user";
+    private static final String KEY_SELECTED_USER = "selected_user";
+    private static final String KEY_SELECTED_USER_CATEGORY = "selected_user_category";
     private static final String KEY_GRANT_ADMIN = "user_grant_admin";
     private static final String KEY_APP_AND_CONTENT_ACCESS = "app_and_content_access";
     private static final String KEY_APP_COPYING = "app_copying";
+    private static final String KEY_USER_DETAILS_SETTINGS_SCREEN = "user_details_settings_screen";
 
     /** Integer extra containing the userId to manage */
     static final String EXTRA_USER_ID = "user_id";
@@ -105,7 +119,6 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
     private ActivityResultLauncher mUserRemovalCredentialConfirmationActivityResultLauncher;
     private boolean mGuestUserAutoCreated;
     private final AtomicBoolean mGuestCreationScheduled = new AtomicBoolean();
-    private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
 
     @VisibleForTesting
     RestrictedPreference mSwitchUserPref;
@@ -120,8 +133,14 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
     TwoStatePreference mGrantAdminPref;
 
     @VisibleForTesting
+    UserPreference mSelectedUserPref;
+
+    @VisibleForTesting
     /** The user being studied (not the user doing the studying). */
     UserInfo mUserInfo;
+
+    @Nullable
+    private KeyedObserver<String> mUserRestrictionsObserver;
 
     @Override
     public int getMetricsCategory() {
@@ -144,6 +163,34 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         mUserRemovalCredentialConfirmationActivityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> onRemoveUserConfirmationActivityLauncherResult(result));
+
+        mUserRestrictionsObserver = (key, reason) -> {
+            if (mRemoveUserPref instanceof RestrictedPreference) {
+                ((RestrictedPreference) mRemoveUserPref).checkRestrictionAndSetDisabled(
+                        UserManager.DISALLOW_REMOVE_USER);
+            }
+        };
+
+        UserRestrictions.Companion.get(context).addObserver(
+                UserManager.DISALLOW_REMOVE_USER,
+                mUserRestrictionsObserver,
+                HandlerExecutor.Companion.getMain()
+        );
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (mUserRestrictionsObserver != null) {
+            Context context = getContext();
+            if (context != null) {
+                UserRestrictions.Companion.get(context).removeObserver(
+                        UserManager.DISALLOW_REMOVE_USER,
+                        mUserRestrictionsObserver
+                );
+            }
+            mUserRestrictionsObserver = null;
+        }
     }
 
     @Override
@@ -261,8 +308,7 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         }
         switch (dialogId) {
             case DIALOG_CONFIRM_REMOVE:
-                return UserDialogs.createRemoveDialog(getActivity(), mUserInfo.id,
-                        (dialog, which) -> removeUserWithAuthCheck());
+                return createRemoveUserDialog(context);
             case DIALOG_CONFIRM_ENABLE_CALLING_AND_SMS:
                 return UserDialogs.createEnablePhoneCallsAndSmsDialog(getActivity(),
                         (dialog, which) -> enableCallsAndSms(true));
@@ -299,6 +345,60 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
                 return createRevokeLastAdminDialog(getContext());
         }
         throw new IllegalArgumentException("Unsupported dialogId " + dialogId);
+    }
+
+    private Dialog createRemoveUserDialog(Context context) {
+        CustomDialogHelper dialogHelper = new CustomDialogHelper(context);
+        dialogHelper.setIcon(context.getDrawable(R.drawable.ic_person_remove));
+        dialogHelper.setMessagePadding(MESSAGE_PADDING);
+        dialogHelper.setPositiveButton(
+                R.string.user_delete_button,
+                view -> {
+                    removeUserWithAuthCheck();
+                    dialogHelper.getDialog().dismiss();
+                });
+        dialogHelper.setBackButton(
+                R.string.cancel,
+                view -> {
+                    dialogHelper.getDialog().dismiss();
+                });
+
+        if (mUserInfo.isManagedProfile()) {
+            DevicePolicyManager dpm = context.getSystemService(DevicePolicyManager.class);
+            dialogHelper.setTitle(
+                    dpm.getResources()
+                            .getString(
+                                    WORK_PROFILE_CONFIRM_REMOVE_TITLE,
+                                    () ->
+                                            context.getString(
+                                                    R.string.work_profile_confirm_remove_title)));
+            View view = UserDialogs.createRemoveManagedUserDialogView(context, mUserInfo.id);
+            if (view != null) {
+                dialogHelper.addCustomView(view);
+                dialogHelper.setCustomLayoutPadding(0, 0, 0, MESSAGE_PADDING);
+                dialogHelper.setVisibility(CustomDialogHelper.MESSAGE, false);
+            } else {
+                final int defaultWorkProfileConfirmRemoveMessageResourceId =
+                        Flags.removeManagedEsimOnWorkProfileDeletion()
+                                ? R.string.work_profile_confirm_remove_message_with_esim
+                                : R.string.work_profile_confirm_remove_message;
+                dialogHelper.setMessage(
+                        dpm.getResources().getString(
+                                WORK_PROFILE_CONFIRM_REMOVE_MESSAGE,
+                                () -> context.getString(
+                                        defaultWorkProfileConfirmRemoveMessageResourceId)));
+            }
+        } else if (UserHandle.myUserId() == mUserInfo.id) {
+            dialogHelper.setTitle(R.string.user_confirm_remove_self_title);
+            dialogHelper.setMessage(R.string.user_confirm_remove_self_message);
+        } else if (mUserInfo.isRestricted()) {
+            dialogHelper.setTitle(R.string.user_profile_confirm_remove_title);
+            dialogHelper.setMessage(R.string.user_profile_confirm_remove_message);
+        } else {
+            dialogHelper.setTitle(R.string.user_confirm_remove_title);
+            dialogHelper.setMessage(R.string.user_confirm_remove_message);
+        }
+        return dialogHelper.getDialog();
     }
 
     /**
@@ -399,6 +499,55 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         super.showDialog(dialogId);
     }
 
+    private void setSelectedUserAdminSummary(boolean isAdmin) {
+        if (isAdmin) {
+            mSelectedUserPref.setSummary(R.string.user_admin);
+        } else {
+            mSelectedUserPref.setSummary(null);
+        }
+    }
+
+    private void finishLoadProfile(String profileName) {
+        if (getActivity() == null) {
+            return;
+        }
+
+        if (mUserInfo.id == UserHandle.myUserId()) {
+            mSelectedUserPref.setTitle(getString(R.string.user_you, profileName));
+        } else {
+            mSelectedUserPref.setTitle(profileName);
+        }
+
+        setSelectedUserAdminSummary(mUserInfo.isAdmin());
+
+        Bitmap b = mUserManager.getUserIcon(mUserInfo.id);
+        if (b != null) {
+            mSelectedUserPref.setIcon(UserIconUtils.encircleUserIcon(getActivity(), b));
+        }
+    }
+
+    @VisibleForTesting
+    void initializeSelectedUserPreference() {
+        mSelectedUserPref = findPreference(KEY_SELECTED_USER);
+        UserInfo user = mUserInfo;
+
+        new AsyncTask<Void, Void, String>() {
+            @Override
+            protected void onPostExecute(String result) {
+                finishLoadProfile(result);
+            }
+
+            @Override
+            protected String doInBackground(Void... values) {
+                if (user.iconPath == null || user.iconPath.equals("")) {
+                    // Assign profile photo.
+                    UserIconUtils.copyMeProfilePhoto(getActivity(), user);
+                }
+                return user.name;
+            }
+        }.execute();
+    }
+
     @VisibleForTesting
     void initialize(Context context, Bundle arguments) {
         int userId = arguments != null ? arguments.getInt(EXTRA_USER_ID, USER_NULL) : USER_NULL;
@@ -416,6 +565,14 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         mAppCopyingPref = findPreference(KEY_APP_COPYING);
         mGrantAdminPref = findPreference(KEY_GRANT_ADMIN);
 
+        if (showSelectedUserInfoUserDetailsSettings()) {
+            initializeSelectedUserPreference();
+        } else {
+            removePreference(KEY_SELECTED_USER_CATEGORY);
+            // Until showSelectedUserInfoUserDetailsSettings is launched, we need to set the
+            // title of the user details settings screen to the user's name.
+            findPreference(KEY_USER_DETAILS_SETTINGS_SCREEN).setTitle(mUserInfo.name);
+        }
         mGrantAdminPref.setChecked(mUserInfo.isAdmin());
 
         mSwitchUserPref.setVisible(mUserCaps.mUserSwitchingUiEnabled
@@ -440,16 +597,8 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
             mSwitchUserPref.setSelectable(mUserCaps.mUserSwitcherEnabled);
             mSwitchUserPref.setOnPreferenceClickListener(this);
         }
-        if (android.multiuser.Flags.unicornModeRefactoringForHsumReadOnly()) {
-            if (isChangingAdminStatusRestricted()) {
-                removePreference(KEY_GRANT_ADMIN);
-            }
-        } else {
-            if (mUserInfo.isMain() || mUserInfo.isGuest() || !UserManager.isMultipleAdminEnabled()
-                    || mUserManager.hasUserRestrictionForUser(UserManager.DISALLOW_GRANT_ADMIN,
-                    mUserInfo.getUserHandle()) || !mUserManager.isAdminUser()) {
-                removePreference(KEY_GRANT_ADMIN);
-            }
+        if (isChangingAdminStatusRestricted()) {
+            removePreference(KEY_GRANT_ADMIN);
         }
 
         if (mUserManager.isAdminUser() || canRemoveSelf()) {
@@ -533,14 +682,13 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         if (Flags.policyTransparencyRefactorEnabled()) {
             PolicyEnforcementInfo info = getEnforcingAdminInfoForRestriction(context,
                     UserManager.DISALLOW_REMOVE_USER);
-            if (info.getAllAdmins().isEmpty() || info.isOnlyEnforcedBySystem()) {
-                return false;
+            if (info.shouldShowEnforcingAdminDetails()) {
+                RestrictedLockUtils.sendShowAdminSupportDetailsIntent(
+                        context,
+                        info.getMostImportantEnforcingAdmin(),
+                        UserManager.DISALLOW_REMOVE_USER);
             }
-            RestrictedLockUtils.sendShowAdminSupportDetailsIntent(
-                    context,
-                    info.getMostImportantEnforcingAdmin(),
-                    UserManager.DISALLOW_REMOVE_USER);
-            return true;
+            return info.isEnforced();
         } else {
             final RestrictedLockUtils.EnforcedAdmin removeDisallowedAdmin =
                     RestrictedLockUtilsInternal.checkIfRestrictionEnforced(context,
@@ -609,6 +757,9 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
             }
         } else if ((mUserInfo.flags & UserInfo.FLAG_ADMIN) == 0) {
             mUserManager.setUserAdmin(mUserInfo.id);
+        }
+        if (showSelectedUserInfoUserDetailsSettings()) {
+            setSelectedUserAdminSummary(isSetAdmin);
         }
     }
 
@@ -751,7 +902,7 @@ public class UserDetailsSettings extends SettingsPreferenceFragment
         if (Flags.policyTransparencyRefactorEnabled()) {
             PolicyEnforcementInfo info = getEnforcingAdminInfoForRestriction(context,
                     UserManager.DISALLOW_REMOVE_USER);
-            return !info.getAllAdmins().isEmpty();
+            return info.isEnforced() && !info.shouldShowEnforcingAdminDetails();
         } else {
             return RestrictedLockUtilsInternal.hasBaseUserRestriction(context,
                     UserManager.DISALLOW_REMOVE_USER, UserHandle.myUserId());

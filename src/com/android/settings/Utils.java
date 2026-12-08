@@ -29,7 +29,6 @@ import static android.text.format.DateUtils.FORMAT_SHOW_DATE;
 import static com.android.settings.password.ConfirmDeviceCredentialActivity.BIOMETRIC_PROMPT_AUTHENTICATORS;
 import static com.android.settings.password.ConfirmDeviceCredentialActivity.BIOMETRIC_PROMPT_HIDE_BACKGROUND;
 import static com.android.settings.password.ConfirmDeviceCredentialActivity.BIOMETRIC_PROMPT_NEGATIVE_BUTTON_TEXT;
-import static com.android.settings.password.ConfirmDeviceCredentialActivity.EXTRA_DATA;
 
 import android.app.ActionBar;
 import android.app.Activity;
@@ -37,7 +36,10 @@ import android.app.ActivityManager;
 import android.app.AppGlobals;
 import android.app.IActivityManager;
 import android.app.KeyguardManager;
+import android.app.admin.DevicePolicyIdentifiers;
 import android.app.admin.DevicePolicyManager;
+import android.app.admin.EnforcingAdmin;
+import android.app.admin.PolicyEnforcementInfo;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.ContentResolver;
@@ -70,6 +72,7 @@ import android.hardware.face.FaceManager;
 import android.hardware.face.FaceSensorPropertiesInternal;
 import android.hardware.fingerprint.Fingerprint;
 import android.hardware.fingerprint.FingerprintManager;
+import android.icu.util.ULocale;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
 import android.net.LinkProperties;
@@ -142,10 +145,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class Utils extends com.android.settingslib.Utils {
 
     private static final String TAG = "Settings";
+
+    private static final char ARABIC_LETTER_MARK = '\u061C';
 
     public static final String FILE_PROVIDER_AUTHORITY = "com.android.settings.files";
 
@@ -198,6 +204,14 @@ public final class Utils extends com.android.settingslib.Utils {
      */
     public static boolean isMonkeyRunning() {
         return ActivityManager.isUserAMonkey();
+    }
+
+    /**
+     * Returns true if the current user is a guest user.
+     */
+    public static boolean isGuestUser(Context context) {
+        UserManager userManager = context.getSystemService(UserManager.class);
+        return userManager != null && userManager.isGuestUser();
     }
 
     /**
@@ -546,6 +560,55 @@ public final class Utils extends com.android.settingslib.Utils {
     /**
      * Returns the target user for a Settings activity.
      * <p>
+     * This is an overload of
+     * {@link #getSecureTargetUser(IBinder, UserManager, Bundle, Bundle)}
+     * which allows specifying whether to consider disabled profiles for the security check.
+     *
+     * @param activityToken The token of the activity.
+     * @param um The UserManager instance.
+     * @param arguments The arguments bundle.
+     * @param intentExtras The intent extras bundle.
+     * @param enabledProfilesOnly
+     *      If true, includes only enabled profiles in the security check.
+     *      See {@link #getSecureTargetUser(IBinder, UserManager, Bundle, Bundle)}
+     *      for more details on how the target user is determined.
+     */
+    public static UserHandle getSecureTargetUser(IBinder activityToken,
+            UserManager um, @Nullable Bundle arguments, @Nullable Bundle intentExtras,
+            boolean enabledProfilesOnly) {
+        final UserHandle currentUser = new UserHandle(UserHandle.myUserId());
+        final IActivityManager am = ActivityManager.getService();
+
+        try {
+            int launchedFromUid = am.getLaunchedFromUid(activityToken);
+            if (launchedFromUid != android.os.Process.INVALID_UID) {
+                UserHandle launchedFromUser = new UserHandle(UserHandle.getUserId(launchedFromUid));
+                if (isProfileOf(um, launchedFromUser, enabledProfilesOnly)) {
+                    return launchedFromUser;
+                }
+            }
+
+            if (isLaunchedFromSettingsApp(am, activityToken)) {
+                UserHandle extrasUser = getUserHandleFromBundle(intentExtras);
+                if (extrasUser != null && isProfileOf(um, extrasUser, enabledProfilesOnly)) {
+                    return extrasUser;
+                }
+
+                UserHandle argumentsUser = getUserHandleFromBundle(arguments);
+                if (argumentsUser != null && isProfileOf(um, argumentsUser, enabledProfilesOnly)) {
+                    return argumentsUser;
+                }
+            }
+        } catch (RemoteException e) {
+            Log.e(TAG, "Could not talk to activity manager.", e);
+        }
+
+        return currentUser;
+    }
+
+    /**
+     * Returns the target user for a Settings activity.
+     * <p>
      * User would be retrieved in this order:
      * <ul>
      * <li> If this activity is launched from other user, return that user id.
@@ -560,47 +623,26 @@ public final class Utils extends com.android.settingslib.Utils {
      */
     public static UserHandle getSecureTargetUser(IBinder activityToken,
             UserManager um, @Nullable Bundle arguments, @Nullable Bundle intentExtras) {
-        final UserHandle currentUser = new UserHandle(UserHandle.myUserId());
-        final IActivityManager am = ActivityManager.getService();
-        try {
-            final String launchedFromPackage = am.getLaunchedFromPackage(activityToken);
-            final boolean launchedFromSettingsApp =
-                    SETTINGS_PACKAGE_NAME.equals(launchedFromPackage);
-
-            final UserHandle launchedFromUser = new UserHandle(UserHandle.getUserId(
-                    am.getLaunchedFromUid(activityToken)));
-            if (launchedFromUser != null && !launchedFromUser.equals(currentUser)) {
-                // Check it's secure
-                if (isProfileOf(um, launchedFromUser)) {
-                    return launchedFromUser;
-                }
-            }
-            final UserHandle extrasUser = getUserHandleFromBundle(intentExtras);
-            if (extrasUser != null && !extrasUser.equals(currentUser)) {
-                // Check it's secure
-                if (launchedFromSettingsApp && isProfileOf(um, extrasUser)) {
-                    return extrasUser;
-                }
-            }
-            final UserHandle argumentsUser = getUserHandleFromBundle(arguments);
-            if (argumentsUser != null && !argumentsUser.equals(currentUser)) {
-                // Check it's secure
-                if (launchedFromSettingsApp && isProfileOf(um, argumentsUser)) {
-                    return argumentsUser;
-                }
-            }
-        } catch (RemoteException e) {
-            // Should not happen
-            Log.v(TAG, "Could not talk to activity manager.", e);
-        }
-        return currentUser;
+        return getSecureTargetUser(
+                activityToken, um, arguments, intentExtras, /* enabledProfilesOnly= */ true);
     }
+
+    /**
+     * Checks if the activity was launched from the Settings app.
+     */
+    private static boolean isLaunchedFromSettingsApp(IActivityManager am, IBinder activityToken)
+            throws RemoteException {
+        final String launchedFromPackage = am.getLaunchedFromPackage(activityToken);
+        return SETTINGS_PACKAGE_NAME.equals(launchedFromPackage);
+    }
+
+
 
     /**
      * Lookup both {@link Intent#EXTRA_USER} and {@link Intent#EXTRA_USER_ID} in the bundle
      * and return the {@link UserHandle} object. Return {@code null} if nothing is found.
      */
-    private static @Nullable UserHandle getUserHandleFromBundle(Bundle bundle) {
+    private static @Nullable UserHandle getUserHandleFromBundle(@Nullable Bundle bundle) {
         if (bundle == null) {
             return null;
         }
@@ -615,17 +657,41 @@ public final class Utils extends com.android.settingslib.Utils {
         return null;
     }
 
-    /** Returns true if the user provided is in the same profiles group as the current user. */
-    private static boolean isProfileOf(UserManager um, UserHandle otherUser) {
-        if (um == null || otherUser == null) return false;
+    /**
+     * Validates if the otherUser is a different, securely acceptable user
+     * in the same profile group as the current user.
+     *
+     * @param um The UserManager instance.
+     * @param otherUser The UserHandle to check.
+     * @param enabledProfilesOnly If true, only checks against enabled profiles.
+     *                            If false, includes disabled profiles.
+     */
+    private static boolean isProfileOf(
+            UserManager um, @Nullable UserHandle otherUser, boolean enabledProfilesOnly) {
+        if (um == null || otherUser == null || otherUser.getIdentifier() == UserHandle.myUserId()) {
+            return false;
+        }
+        boolean isProfile = false;
+        if (enabledProfilesOnly) {
+            isProfile = um.getUserProfiles().contains(otherUser);
+        } else {
+            for (int id : um.getProfileIdsWithDisabled(UserHandle.myUserId())) {
+                if (id == otherUser.getIdentifier()) {
+                    isProfile = true;
+                    break;
+                }
+            }
+        }
+
+        if (isProfile) {
+            return true;
+        }
+
         // The supervising profile is a parentless profile which is considered a valid profile
         // for all full users.
-        final boolean isSupervisingProfile =
-                um.getUserInfo(otherUser.getIdentifier())
-                        .userType.equals(UserManager.USER_TYPE_PROFILE_SUPERVISING);
-        return (UserHandle.myUserId() == otherUser.getIdentifier())
-                || um.getUserProfiles().contains(otherUser)
-                || isSupervisingProfile;
+        final UserInfo userInfo = um.getUserInfo(otherUser.getIdentifier());
+        return userInfo != null && UserManager.USER_TYPE_PROFILE_SUPERVISING.equals(
+                userInfo.userType);
     }
 
     /**
@@ -1538,8 +1604,7 @@ public final class Utils extends com.android.settingslib.Utils {
                     final Insets insets = windowInsets.getInsets(
                             WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
                                     | WindowInsetsCompat.Type.displayCutout());
-                    int newInsetsTop = activity.getWindow().getDecorView().getRootWindowInsets()
-                            .getInsets(WindowInsetsCompat.Type.statusBars()
+                    int newInsetsTop = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()
                                     | WindowInsetsCompat.Type.captionBar()).top;
 
                     // Apply the insets paddings to the view.
@@ -1649,30 +1714,10 @@ public final class Utils extends com.android.settingslib.Utils {
         final UserManager userManager = (UserManager) fragment.getContext().getSystemService(
                 UserManager.class);
         fragment.startActivityForResult(getIntentForBiometricAuthentication(fragment.getResources(),
-                getEffectiveUserId(userManager, userId), hideBackground, null /* data */),
+                getEffectiveUserId(userManager, userId), hideBackground),
                 requestCode);
     }
 
-    /**
-     * Launch biometric prompt for mandatory biometrics. Call
-     * {@link #requestBiometricAuthenticationForMandatoryBiometrics(Context, boolean, int)}
-     * to check if all requirements for mandatory biometrics is satisfied
-     * before launching biometric prompt.
-     *
-     * @param fragment       corresponding fragment of the surface
-     * @param requestCode    for starting the new activity
-     * @param userId         user id for the authentication request
-     * @param hideBackground if the background activity screen needs to be hidden
-     * @param data           additional info to returned to the activity after authentication
-     *                       has ended
-     */
-    public static void launchBiometricPromptForMandatoryBiometrics(@NonNull Fragment fragment,
-            int requestCode, int userId, boolean hideBackground, @Nullable Intent data) {
-        final UserManager userManager = (UserManager) fragment.getContext().getSystemService(
-                UserManager.class);
-        fragment.startActivityForResult(getIntentForBiometricAuthentication(fragment.getResources(),
-                getEffectiveUserId(userManager, userId), hideBackground, data), requestCode);
-    }
 
     /**
      * Launch biometric prompt for mandatory biometrics. Call
@@ -1690,7 +1735,7 @@ public final class Utils extends com.android.settingslib.Utils {
         final UserManager userManager = activity.getSystemService(UserManager.class);
         activity.startActivityForResult(getIntentForBiometricAuthentication(
                 activity.getResources(), getEffectiveUserId(userManager, userId),
-                hideBackground, null /* data */), requestCode);
+                hideBackground), requestCode);
     }
 
     /**
@@ -1702,8 +1747,7 @@ public final class Utils extends com.android.settingslib.Utils {
             return false;
         }
         try {
-            return Flags.disableKeyboardSettingsInDemoMode()
-                && UserManager.isDeviceInDemoMode(context)
+            return UserManager.isDeviceInDemoMode(context)
                 && context.getResources().getBoolean(
                     R.bool.config_disable_keyboard_settings_in_demo_mode);
         } catch (Exception e) {
@@ -1772,7 +1816,7 @@ public final class Utils extends com.android.settingslib.Utils {
     }
 
     private static Intent getIntentForBiometricAuthentication(Resources resources,
-            int effectiveUserId, boolean hideBackground, @Nullable Intent data) {
+            int effectiveUserId, boolean hideBackground) {
         final Intent intent = new Intent();
         intent.putExtra(BIOMETRIC_PROMPT_AUTHENTICATORS,
                 BiometricManager.Authenticators.IDENTITY_CHECK);
@@ -1783,7 +1827,6 @@ public final class Utils extends com.android.settingslib.Utils {
         intent.putExtra(ChooseLockSettingsHelper.EXTRA_KEY_ALLOW_ANY_USER, true);
         intent.putExtra(EXTRA_USER_ID, effectiveUserId);
         intent.putExtra(BIOMETRIC_PROMPT_HIDE_BACKGROUND, hideBackground);
-        intent.putExtra(EXTRA_DATA, data);
         intent.setClassName(SETTINGS_PACKAGE_NAME,
                 ConfirmDeviceCredentialActivity.InternalActivity.class.getName());
         return intent;
@@ -1808,4 +1851,53 @@ public final class Utils extends com.android.settingslib.Utils {
                         .config_biometric_protected_package_names));
         return protectedPackageNames != null && protectedPackageNames.contains(packageName);
     }
+
+    /**
+     * Fixes the rendering of percentage values for locales using the Arabic script.
+     * Prepend the Arabic Letter Mark character to ensure the percentage sign
+     * is correctly placed on the visual left in RTL contexts.
+     */
+    public static String fixArabicPercentage(String str) {
+        if (str != null && !str.isEmpty()) {
+            ULocale ulocale = ULocale.forLocale(Locale.getDefault(Locale.Category.FORMAT));
+            String script = ULocale.addLikelySubtags(ulocale).getScript();
+            if ("Arab".equals(script)) {
+                return ARABIC_LETTER_MARK + str;
+            }
+        }
+        return str;
+    }
+
+    /**
+     * Checks whether a lock task feature is disabled by policy and returns the admin information.
+     */
+    @Nullable
+    public static EnforcingAdmin checkIfLockTaskFeatureDisabled(Context context,
+            int lockTaskFeature, int userId) {
+        DevicePolicyManager dpm = null;
+        try {
+            Context userContext = context.createContextAsUser(
+                    UserHandle.of(userId), /* flags= */ 0);
+            dpm = userContext.getSystemService(DevicePolicyManager.class);
+        } catch (Throwable t) {
+            // Fallback to default DPM if we lack permissions to interact across users
+            dpm = context.getSystemService(DevicePolicyManager.class);
+        }
+        if (dpm == null) {
+            return null;
+        }
+        PolicyEnforcementInfo info = dpm.getEnforcingAdminsForPolicy(
+                DevicePolicyIdentifiers.LOCK_TASK_POLICY, userId);
+        if (!info.isEnforced()) {
+            return null;
+        }
+        // Pass null to avoid SecurityException when querying across different profile users
+        int flags = dpm.getLockTaskFeatures(null);
+        boolean isRestricted = (flags & lockTaskFeature) == 0;
+        if (isRestricted) {
+            return info.getMostImportantEnforcingAdmin();
+        }
+        return null;
+    }
+
 }

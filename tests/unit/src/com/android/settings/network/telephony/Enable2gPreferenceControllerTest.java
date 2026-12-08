@@ -18,11 +18,16 @@ package com.android.settings.network.telephony;
 import static com.android.settings.core.BasePreferenceController.AVAILABLE;
 import static com.android.settings.core.BasePreferenceController.CONDITIONALLY_UNAVAILABLE;
 import static com.android.settings.core.BasePreferenceController.UNSUPPORTED_ON_DEVICE;
+import static com.android.settings.network.telephony.MobileNetworkSettingsSearchIndex.MobileNetworkSettingsSearchResult;
+import static com.android.settings.network.telephony.networkchange.NetworkProtectionDialogFragment.BUTTON_ACTION_KEY;
+import static com.android.settings.network.telephony.networkchange.NetworkProtectionDialogFragment.REQUEST_KEY;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.anyLong;
 import static org.mockito.Mockito.doReturn;
@@ -39,6 +44,7 @@ import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.PersistableBundle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.telephony.CarrierConfigManager;
@@ -48,7 +54,6 @@ import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
@@ -74,6 +79,7 @@ import java.util.List;
 public final class Enable2gPreferenceControllerTest {
     private static final int SUB_ID = 2;
     private static final String PREFERENCE_KEY = "TEST_2G_PREFERENCE";
+    private static final String KEY_ENABLE_2G = "enable_2g";
     private static final String ENABLE_2G_SUMMARY = "Avoids 2G networks, which are less secure."
             + " This may limit connectivity in some places. 2G is always allowed for emergency"
             + " calls, but calls may not connect if you're roaming internationally.";
@@ -85,8 +91,6 @@ public final class Enable2gPreferenceControllerTest {
     private SubscriptionManager mSubscriptionManager;
     @Mock
     private Fragment mFragment;
-    @Mock
-    private FragmentManager mFragmentManager;
     @Rule
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
@@ -105,7 +109,6 @@ public final class Enable2gPreferenceControllerTest {
         if (Looper.myLooper() == null) {
             Looper.prepare();
         }
-
         MockitoAnnotations.initMocks(this);
 
         mContext = spy(ApplicationProvider.getApplicationContext());
@@ -184,6 +187,74 @@ public final class Enable2gPreferenceControllerTest {
     }
 
     @Test
+    public void getAvailabilityStatus_static_telephonyManagerNull_returnUnavailable() {
+        int status = Enable2gPreferenceController.getAvailabilityStatus(null, SUB_ID);
+        assertThat(status).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_static_capabilityNotSupported_returnUnsupported() {
+        when(mTelephonyManager.isRadioInterfaceCapabilitySupported(
+                TelephonyManager.CAPABILITY_USES_ALLOWED_NETWORK_TYPES_BITMASK)).thenReturn(false);
+
+        int status = Enable2gPreferenceController.getAvailabilityStatus(mTelephonyManager, SUB_ID);
+        assertThat(status).isEqualTo(UNSUPPORTED_ON_DEVICE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_static_2gUnsupported_returnUnsupported() {
+        when(mTelephonyManager.getSupportedRadioAccessFamily()).thenReturn(
+                (long) RadioAccessFamily.getRafFromNetworkType(
+                        TelephonyManager.NETWORK_MODE_NR_LTE_WCDMA));
+
+        int status = Enable2gPreferenceController.getAvailabilityStatus(
+                mTelephonyManager, SUB_ID);
+        assertThat(status).isEqualTo(UNSUPPORTED_ON_DEVICE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_static_invalidSubId_returnUnavailable() {
+        int status = Enable2gPreferenceController.getAvailabilityStatus(
+                mTelephonyManager, SubscriptionManager.INVALID_SUBSCRIPTION_ID);
+        assertThat(status).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_static_returnAvailable() {
+        when(mTelephonyManager.isRadioInterfaceCapabilitySupported(
+                TelephonyManager.CAPABILITY_USES_ALLOWED_NETWORK_TYPES_BITMASK))
+                .thenReturn(true);
+        when(mTelephonyManager.getSupportedRadioAccessFamily()).thenReturn(
+                (long) RadioAccessFamily.getRafFromNetworkType(
+                        TelephonyManager.NETWORK_MODE_LTE_GSM_WCDMA));
+
+        int status = Enable2gPreferenceController.getAvailabilityStatus(mTelephonyManager, SUB_ID);
+        assertThat(status).isEqualTo(AVAILABLE);
+    }
+
+    @Test
+    public void getSearchResult_availableDevice_returnsSearchResult() {
+        Enable2gPreferenceController.Enable2gSearchItem searchItem =
+                new Enable2gPreferenceController.Enable2gSearchItem(mContext);
+
+        MobileNetworkSettingsSearchResult result = searchItem.getSearchResult(SUB_ID);
+        assertThat(result).isNotNull();
+        assertThat(result.getKey()).isEqualTo(KEY_ENABLE_2G);
+    }
+
+    @Test
+    public void getSearchResult_unsupportedDevice_returnsNull() {
+        doReturn(false).when(mTelephonyManager)
+                .isRadioInterfaceCapabilitySupported(
+                mTelephonyManager.CAPABILITY_USES_ALLOWED_NETWORK_TYPES_BITMASK);
+        Enable2gPreferenceController.Enable2gSearchItem searchItem =
+                new Enable2gPreferenceController.Enable2gSearchItem(mContext);
+
+        MobileNetworkSettingsSearchResult result = searchItem.getSearchResult(SUB_ID);
+        assertThat(result).isNull();
+    }
+
+    @Test
     public void setChecked_invalidSubIdAndIsCheckedTrue_returnFalse() {
         mController.init(mFragment, SubscriptionManager.INVALID_SUBSCRIPTION_ID);
         assertThat(mController.setChecked(true)).isFalse();
@@ -196,7 +267,6 @@ public final class Enable2gPreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_KEY_CARRIER_2G_TOGGLE)
     public void setCheckedWithFalse_carrierDisabled2gNetwork() {
         mCarrierConfig.putBoolean(
                 CarrierConfigManager.KEY_CARRIER_DEFAULT_2G_PROTECTION_ENABLED_BOOL, true);
@@ -206,13 +276,60 @@ public final class Enable2gPreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_KEY_CARRIER_2G_TOGGLE)
+    @EnableFlags(Flags.FLAG_KEY_2G_TOGGLE_EMERGENCY)
+    public void setCheckedWithTrue_disableCarrier2GToggle() {
+        mController.displayPreference(mPreferenceScreen);
+        mCarrierConfig.putBoolean(
+                CarrierConfigManager.KEY_CARRIER_DEFAULT_2G_PROTECTION_ENABLED_BOOL, true);
+        mCarrierConfig.putBoolean(CarrierConfigManager.KEY_ENABLE_2G_FOR_EMERGENCY_CALL, false);
+
+        mController.setChecked(true);
+
+        verify(mPreference).isDisabledByAdmin();
+    }
+
+    @Test
     public void setCheckedWithTrue_carrierDisabled2gNetwork() {
         when2gIsDisabledByAdmin(false);
         mCarrierConfig.putBoolean(
                 CarrierConfigManager.KEY_CARRIER_DEFAULT_2G_PROTECTION_ENABLED_BOOL, true);
 
         assertThat(mController.setChecked(true)).isFalse();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_KEY_2G_TOGGLE_EMERGENCY)
+    public void setCheckedWithTrue_carrierEnabled2gNetwork() {
+        mCarrierConfig.putBoolean(CarrierConfigManager.KEY_ENABLE_2G_FOR_EMERGENCY_CALL, true);
+
+        assertThat(mController.setChecked(true)).isTrue();
+        verify(mPreference, never()).isDisabledByAdmin();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_KEY_2G_TOGGLE_EMERGENCY)
+    public void setCheckedWithTrue_disable2GToggleEmergency() {
+        mController.displayPreference(mPreferenceScreen);
+        mCarrierConfig.putBoolean(
+                CarrierConfigManager.KEY_CARRIER_DEFAULT_2G_PROTECTION_ENABLED_BOOL, false);
+        mCarrierConfig.putBoolean(CarrierConfigManager.KEY_ENABLE_2G_FOR_EMERGENCY_CALL, true);
+
+        when(mTelephonyManager.getAllowedNetworkTypesForReason(
+                TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_ENABLE_2G))
+                .thenReturn(TelephonyManager.NETWORK_TYPE_BITMASK_GSM);
+
+        mController.setChecked(true);
+
+        verify(mPreference).isDisabledByAdmin();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_KEY_2G_TOGGLE_EMERGENCY)
+    public void setCheckedWithFalse_carrierEnabled2gNetwork() {
+        when2gIsDisabledByAdmin(false);
+        mCarrierConfig.putBoolean(CarrierConfigManager.KEY_ENABLE_2G_FOR_EMERGENCY_CALL, true);
+
+        assertThat(mController.setChecked(false)).isTrue();
     }
 
     @Test
@@ -329,12 +446,13 @@ public final class Enable2gPreferenceControllerTest {
     }
 
     @Test
-    public void onDialogResult_positiveButtonEvent() {
+    public void onDialogResult_withCarrierDisable2G_positiveButtonEvent() {
         when2gIsDisabledByAdmin(false);
         when(mTelephonyManager.getAllowedNetworkTypesForReason(
                 TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_ENABLE_2G)).thenReturn(0L);
         Bundle bundle = new Bundle();
-        bundle.putInt(Enable2gPreferenceController.REQUEST_KEY, DialogInterface.BUTTON_POSITIVE);
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_POSITIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_DISABLE_2G_KEY);
         mPreference.setChecked(true);
 
         mController.onDialogResult(bundle);
@@ -343,19 +461,86 @@ public final class Enable2gPreferenceControllerTest {
         verify(mNotificationManager).cancel(anyInt());
         verify(mTelephonyManager).setAllowedNetworkTypesForReason(anyInt(), anyLong());
     }
+
     @Test
-    public void onDialogResult_NegariveButtonEvent() {
+    public void onDialogResult_withCarrierDisable2G_NegariveButtonEvent() {
         mController.displayPreference(mPreferenceScreen);
         Bundle bundle = new Bundle();
-        bundle.putInt(Enable2gPreferenceController.REQUEST_KEY, DialogInterface.BUTTON_NEGATIVE);
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_NEGATIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_DISABLE_2G_KEY);
         mPreference.setChecked(false);
 
         mController.onDialogResult(bundle);
 
         assertTrue(mPreference.isChecked());
+        verify(mNotificationManager, never()).cancel(anyInt());
+        verify(mPreference, never()).setOnPreferenceClickListener(any());
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_KEY_2G_TOGGLE_EMERGENCY)
+    public void onDialogResult_enable2GToogleEmergencyFlag() {
+        mCarrierConfig.putBoolean(
+                CarrierConfigManager.KEY_ENABLE_2G_FOR_EMERGENCY_CALL, true);
+        mController.displayPreference(mPreferenceScreen);
+        Bundle bundle = new Bundle();
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_NEGATIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_DISABLE_2G_KEY);
+        mPreference.setChecked(false);
+
+        mController.onDialogResult(bundle);
+
+        verify(mPreference).setOnPreferenceClickListener(any());
+    }
+
+    @Test
+    public void onDialogResult_enableCarrier2GToogleFlag() {
+        mCarrierConfig.putBoolean(
+                CarrierConfigManager.KEY_CARRIER_DEFAULT_2G_PROTECTION_ENABLED_BOOL, true);
+        mController.displayPreference(mPreferenceScreen);
+        Bundle bundle = new Bundle();
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_NEGATIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_DISABLE_2G_KEY);
+        mPreference.setChecked(false);
+
+        mController.onDialogResult(bundle);
+
+        verify(mPreference).setOnPreferenceClickListener(any());
+    }
+
+    @Test
+    public void onDialogResult_withCarrierEnable2G_positiveButtonEvent() {
+        when2gIsDisabledByAdmin(false);
+        when(mTelephonyManager.getAllowedNetworkTypesForReason(
+                TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_ENABLE_2G)).thenReturn(1L);
+        Bundle bundle = new Bundle();
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_POSITIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_ENABLE_2G_KEY);
+        mPreference.setChecked(false);
+
+        mController.onDialogResult(bundle);
+
+        assertTrue(mPreference.isChecked());
+        verify(mNotificationManager).cancel(anyInt());
+        verify(mTelephonyManager).setAllowedNetworkTypesForReason(anyInt(), anyLong());
+    }
+
+    @Test
+    public void onDialogResult_withCarrierEnable2G_NegariveButtonEvent() {
+        mController.displayPreference(mPreferenceScreen);
+        Bundle bundle = new Bundle();
+        bundle.putInt(BUTTON_ACTION_KEY, DialogInterface.BUTTON_NEGATIVE);
+        bundle.putString(REQUEST_KEY, Enable2gPreferenceController.REQUEST_CARRIER_ENABLE_2G_KEY);
+        mPreference.setChecked(true);
+
+        mController.onDialogResult(bundle);
+
+        assertFalse(mPreference.isChecked());
+        verify(mNotificationManager, never()).cancel(anyInt());
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_KEY_ENABLE_CELLULAR_SECURITY_API)
     public void updateState_simNameAsSummary() {
         when2gIsDisabledByAdmin(false);
         String simName = "SIM1";
@@ -374,7 +559,28 @@ public final class Enable2gPreferenceControllerTest {
     }
 
     @Test
-    public void updateState_simNameAsSummary_2gPreferenceDisableByAdmin() {
+    @EnableFlags(Flags.FLAG_KEY_ENABLE_CELLULAR_SECURITY_API)
+    public void updateState_emptySummary() {
+        when2gIsDisabledByAdmin(false);
+        String simName = "SIM1";
+        SubscriptionInfo subscriptionInfo = new SubscriptionInfo.Builder()
+                .setId(SUB_ID)
+                .setDisplayName(simName)
+                .build();
+        List<SubscriptionInfo> subInfos = new ArrayList();
+        subInfos.add(subscriptionInfo);
+        when(mSubscriptionManager.getAllSubscriptionInfoList()).thenReturn(subInfos);
+        when(mSubscriptionManager.getActiveSubscriptionInfoList()).thenReturn(subInfos);
+        mController.init(mFragment, SUB_ID, true);
+
+        mController.updateState((Preference) mPreference);
+
+        assertNull(mPreference.getSummary());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_KEY_ENABLE_CELLULAR_SECURITY_API)
+    public void updateState_emptySummary_2gPreferenceDisableByAdmin() {
         when2gIsDisabledByAdmin(true);
         String simName = "SIM1";
         SubscriptionInfo subscriptionInfo = new SubscriptionInfo.Builder()
@@ -384,11 +590,12 @@ public final class Enable2gPreferenceControllerTest {
         List<SubscriptionInfo> subInfos = new ArrayList();
         subInfos.add(subscriptionInfo);
         when(mSubscriptionManager.getAllSubscriptionInfoList()).thenReturn(subInfos);
+        when(mSubscriptionManager.getActiveSubscriptionInfoList()).thenReturn(subInfos);
         mController.init(mFragment, SUB_ID, true);
 
         mController.updateState((Preference) mPreference);
 
-        assertThat(mPreference.getSummary().toString()).isEqualTo(simName);
+        assertNull(mPreference.getSummary());
     }
 
     @Test

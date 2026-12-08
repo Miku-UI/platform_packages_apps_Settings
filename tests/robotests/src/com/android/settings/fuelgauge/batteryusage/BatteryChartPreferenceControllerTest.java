@@ -405,7 +405,7 @@ public final class BatteryChartPreferenceControllerTest {
     }
 
     @Test
-    public void onBatteryLevelDataUpdate_featureOnboardAndFirstLaunch_doesNotSelectIndex() {
+    public void onBatteryLevelDataUpdate_featureEnabledAndFirstLaunch_selectDailyIndex() {
         when(mFeatureFactory.powerUsageFeatureProvider.isBatteryAdvanceInfoEnabled())
                 .thenReturn(true);
         BatteryLevelData batteryLevelData =
@@ -413,8 +413,7 @@ public final class BatteryChartPreferenceControllerTest {
 
         mBatteryChartPreferenceController.onBatteryLevelDataUpdate(batteryLevelData);
 
-        assertThat(mBatteryChartPreferenceController.mDailyChartIndex)
-                .isEqualTo(SELECTED_INDEX_ALL);
+        assertThat(mBatteryChartPreferenceController.mDailyChartIndex).isEqualTo(2);
     }
 
     @Test
@@ -746,7 +745,7 @@ public final class BatteryChartPreferenceControllerTest {
         batteryLevelMap.put(current, 66);
 
         BatteryLevelData.sTestCalendar.setTimeInMillis(current);
-        DataProcessor.sTestCurrentTimeMillis = current;
+        TimestampUtils.sTestCurrentTimeMillis = current;
         return new BatteryLevelData(batteryLevelMap);
     }
 

@@ -48,9 +48,7 @@ import com.android.settingslib.bluetooth.HearingAidInfo.DeviceSide.SIDE_RIGHT
 import com.android.settingslib.bluetooth.LocalBluetoothManager
 import com.android.settingslib.bluetooth.LocalBluetoothProfileManager
 import com.android.settingslib.flags.Flags as SettingsLibFlags
-import com.android.settingslib.metadata.METADATA_IN_UI
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceCategory
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
@@ -61,6 +59,7 @@ import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.metadata.preferenceHierarchy
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
+import com.android.settingslib.metadata.preferencesapi.Stability
 import kotlinx.coroutines.CoroutineScope
 
 @ProvidePreferenceScreen(HearingDevicesScreen.KEY)
@@ -87,7 +86,7 @@ open class HearingDevicesScreen(context: Context) :
         get() = R.string.menu_key_accessibility
 
     override val indexable
-        get() = false
+        get() = true
 
     override val keywords: Int
         get() = R.string.keywords_hearing_aids
@@ -157,8 +156,6 @@ open class HearingDevicesScreen(context: Context) :
 
     override fun getMetricsCategory(): Int = SettingsEnums.ACCESSIBILITY_HEARING_AID_SETTINGS
 
-    override fun isFlagEnabled(context: Context): Boolean = Flags.catalystHearingDevices()
-
     override fun fragmentClass(): Class<out Fragment>? =
         AccessibilityHearingAidsFragment::class.java
 
@@ -197,6 +194,18 @@ open class HearingDevicesScreen(context: Context) :
                         R.string.hearing_device_ringtone_alarm_routing_purpose,
                         HearingAidAudioRoutingConstants.RINGTONE_ROUTING_ATTRIBUTES,
                     )
+                    if (Flags.hearingDevicesGranularOutputRoutingMedia()) {
+                        +HearingDeviceAudioRoutingSwitchPreference(
+                            context,
+                            "hearing_device_media_routing",
+                            Settings.Secure.HEARING_AID_MEDIA_ROUTING,
+                            R.string.accessibility_hearing_device_media_routing_title,
+                            R.string.accessibility_hearing_device_routing_hearing_device_summary,
+                            R.string.accessibility_hearing_device_routing_device_speaker_summary,
+                            R.string.hearing_device_media_routing_purpose,
+                            HearingAidAudioRoutingConstants.MEDIA_ROUTING_ATTRIBUTES,
+                        )
+                    }
                 }
             }
             +HearingDeviceOptionsPreferenceCategory() += {
@@ -210,7 +219,7 @@ open class HearingDevicesScreen(context: Context) :
     override val availabilityDescription =
         "The device must support hearing devices (Hearing Aid or HAP Client Bluetooth Profile)."
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean = hearingAidHelper.isHearingAidSupported
 
@@ -282,7 +291,7 @@ open class HearingDevicesScreen(context: Context) :
 
         override val availabilityDescription = UI_ONLY_PREFERENCE
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+        override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
         override fun isAvailable(context: Context): Boolean =
             SettingsLibFlags.hearingDevicesGranularOutputRouting()
@@ -305,30 +314,6 @@ open class HearingDevicesScreen(context: Context) :
             metricsCategory = metricsCategory,
         ) {
         override val sensitivityLevel = SensitivityLevel.DEEP_LINK_ONLY
-    }
-
-    class HearingDevicesScreenPreference(private val screenMetadata: HearingDevicesScreen) :
-        PreferenceMetadata, PreferenceSummaryProvider, PreferenceAvailabilityProvider {
-        override val key: String
-            get() = "hearing_devices_preference"
-
-        override val purpose: Int
-            get() = screenMetadata.purpose
-
-        override fun tags(context: Context) = arrayOf(METADATA_IN_UI)
-
-        override val indexable = false
-
-        override fun isEnabled(context: Context): Boolean = screenMetadata.isEnabled(context)
-
-        override fun getSummary(context: Context): CharSequence? =
-            screenMetadata.getSummary(context)
-
-        override val availabilityDescription = screenMetadata.availabilityDescription
-
-        override fun getAvailabilityStability() = screenMetadata.getAvailabilityStability()
-
-        override fun isAvailable(context: Context): Boolean = screenMetadata.isAvailable(context)
     }
 
     companion object {

@@ -27,11 +27,13 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.viewpager.widget.ViewPager
 import com.android.settings.R
+import com.android.settings.testutils.SettingsStoreRule
 import com.google.android.setupcompat.template.FooterBarMixin
 import com.google.android.setupdesign.GlifLayout
-import com.google.android.setupdesign.GlifRecyclerLayout
 import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,6 +41,7 @@ import org.robolectric.RobolectricTestRunner
 /** Tests for [TextReadingSetupWizardFragment]. */
 @RunWith(RobolectricTestRunner::class)
 class TextReadingSetupWizardFragmentTest {
+    @get:Rule val settingsStoreRule = SettingsStoreRule()
 
     private val appContext: Context = ApplicationProvider.getApplicationContext()
 
@@ -49,7 +52,7 @@ class TextReadingSetupWizardFragmentTest {
                 val layout =
                     fragment
                         .requireView()
-                        .findViewById<GlifRecyclerLayout>(R.id.text_reading_suw_screen_layout)
+                        .findViewById<GlifLayout>(R.id.text_reading_suw_screen_layout)
 
                 val headerText = layout.headerTextView.text
                 assertThat(headerText)
@@ -104,6 +107,26 @@ class TextReadingSetupWizardFragmentTest {
     }
 
     @Test
+    fun clickDoneButton_emptyBackStack_finishesActivity() {
+        launchFragment().use { scenario ->
+            scenario.onFragment { fragment ->
+                val fragmentManager = fragment.parentFragmentManager
+                assertThat(fragmentManager.backStackEntryCount).isEqualTo(0)
+
+                val layout =
+                    fragment
+                        .requireView()
+                        .findViewById<GlifLayout>(R.id.text_reading_suw_screen_layout)
+                val mixin = layout.getMixin(FooterBarMixin::class.java)
+                mixin.primaryButtonView.performClick()
+                fragmentManager.executePendingTransactions()
+
+                assertThat(fragment.requireActivity().isFinishing).isTrue()
+            }
+        }
+    }
+
+    @Test
     fun clickResetButton_showsConfirmDialogWithCorrectContent() {
         launchFragment().use {
             onView(withText(R.string.accessibility_text_reading_reset_button_title))
@@ -115,6 +138,24 @@ class TextReadingSetupWizardFragmentTest {
             onView(withText(R.string.accessibility_text_reading_confirm_dialog_message))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun recreate_previewStateIsPreserved() {
+        launchFragment().use { scenario ->
+            scenario.onFragment { fragment ->
+                val viewPager = fragment.requireView().findViewById<ViewPager>(R.id.preview_pager)
+                // Set a non-default current item on ViewPager
+                viewPager.currentItem = 2
+            }
+
+            scenario.recreate()
+
+            scenario.onFragment { fragment ->
+                val viewPager = fragment.requireView().findViewById<ViewPager>(R.id.preview_pager)
+                assertThat(viewPager.currentItem).isEqualTo(2)
+            }
         }
     }
 

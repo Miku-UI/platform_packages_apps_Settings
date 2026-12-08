@@ -45,6 +45,7 @@
     <string name="use_service_purpose" translatable="false">Whether the accessibility service is enabled</string>
     <string name="accessibility_color_and_motion_purpose" translatable="false">Provides accessibility options for adjusting display colors, theme, blur effects, animations, and text cursor behavior to improve visibility and reduce motion sensitivity.</string>
     <string name="a11y_action_timeout_setting_screen_purpose" translatable="false">Allows configuring the duration for which temporary notifications and on-screen controls remain visible before disappearing.</string>
+    <string name="a11y_action_timeout_option_enum_purpose" translatable="false">Allows configuring the duration for which temporary notifications and on-screen controls remain visible before disappearing.</string>
     <string name="a11y_action_timeout_top_intro_purpose" translatable="false">short intro on what Accessibility timeout means</string>
     <string name="a11y_action_timeout_illustration_purpose" translatable="false">illustrate the behavior of the Accessibility timeout</string>
     <string name="a11y_action_timeout_option_purpose" translatable="false">The timeout value options of the Accessibility timeout. Note that only one of the options will be set to true at a time, and setting one to true will set the others to false.</string>
@@ -153,6 +154,11 @@
     <string name="daltonizer_mode_tritanomaly_purpose" translatable="false">Set color correction mode to Tritanomaly (blue-yellow)</string>
     <string name="daltonizer_preview_purpose" translatable="false">daltonizer_preview</string>
     <string name="daltonizer_shortcut_key_purpose" translatable="false">Whether a shortcut is enabled to quickly toggle color correction</string>
+    <string name="color_filter_preference_purpose" translatable="false">Allows users to configure color filter settings</string>
+    <string name="color_filter_preference_html_description_purpose" translatable="false">Explanation of accessibility display color filter settings feature</string>
+    <string name="color_filter_main_switch_purpose" translatable="false">Whether color filter is enabled or disabled</string>
+    <string name="accessibility_display_color_filter_hue_level_purpose" translatable="false">Hue level</string>
+    <string name="accessibility_display_color_filter_intensity_level_purpose" translatable="false">Intensity level</string>
     <string name="daltonizer_mode_selector_purpose" translatable="false">Allows users to set color correction mode, selecting from Deuteranomaly, Protanomaly, Tritanomaly, or Grayscale</string>
     <string name="daltonizer_mode_selector_customenum_description" translatable="false">Options for color correction mode</string>
     <string name="dark_theme_connection_footer_purpose" translatable="false">dark_theme_connection_footer</string>
@@ -236,6 +242,7 @@
     <!-- Double press power button screen end -->
     <!-- Swipe fingerprint for notifications screen begin -->
     <string name="gesture_swipe_down_fingerprint_screen_purpose" translatable="false">Allows the user to enable or disable the gesture of swiping down on the fingerprint sensor to open the notification panel</string>
+    <string name="gesture_swipe_down_fingerprint_purpose" translatable="false">Enables the gesture of swiping down on the fingerprint sensor to open the notification panel</string>
     <!-- Swipe fingerprint for notifications screen end -->
     <!-- Flip camera for selfie screen begin -->
     <string name="double_twist_gesture_screen_purpose" translatable="false">Allows the user to toggle the feature that enables switching between the front and rear cameras when in the camera app by twisting the device twice</string>
@@ -274,6 +281,7 @@
     <string name="hearing_device_audio_routing_purpose" translatable="false">Configures which audio types are routed to the hearing device.</string>
     <string name="hearing_device_notification_routing_purpose" translatable="false">Whether notification sounds should be played through connected hearing devices.</string>
     <string name="hearing_device_ringtone_alarm_routing_purpose" translatable="false">Whether ringtones and alarm sounds should be played through both the hearing devices and the phone speaker.</string>
+    <string name="hearing_device_media_routing_purpose" translatable="false">Whether media sounds should be played through connected hearing devices.</string>
     <string name="available_hearing_devices_purpose" translatable="false">Displays a list of hearing devices that are currently connected.</string>
     <string name="hearing_devices_feedback_purpose" translatable="false">Allows the user to send feedback about their experience with hearing devices.</string>
     <string name="hearing_aid_purpose" translatable="false">Whether to enable hearing aid compatibility to improve audio quality for telecoils and reduce interference.</string>
@@ -281,24 +289,24 @@
     <string name="hearing_device_add_bt_devices_purpose" translatable="false">Allows users to pair AHSA and LE audio hearing devices.</string>
     <string name="hearing_device_footer_purpose" translatable="false">Provides additional help and support resources for hearing devices.</string>
     <string name="hearing_device_intro_purpose" translatable="false">Displays introductory information and illustrations for the hearing devices screen.</string>
-    <string name="hearing_devices_purpose" translatable="false">Allows users to set up and manage hearing aids, cochlear implants, and other amplification devices, including pairing new devices and configuring audio routing for notifications and ringtones.</string>
+    <string name="hearing_devices_purpose" translatable="false">Allows users to pair new hearing devices, view a list of connected hearing devices, and manage system-level preferences like Hearing Aid Compatibility (HAC) or audio routing of hearing devices.</string>
     <string name="hearing_options_category_purpose" translatable="false">A section containing general options for hearing devices.</string>
     <string name="previously_connected_hearing_devices_purpose" translatable="false">Displays a list of hearing devices that were previously paired with the device.</string>
     <string name="advanced_app_info_purpose" translatable="false">Provides access to advanced application settings and information, such as battery usage and storage details.</string>
-    <string name="installed_app_detail_settings_screen_purpose">Provides detailed information and management options for a specified installed application, including permissions, storage, notifications, and state.</string>
-    <string name="installed_app_detail_unused_apps_switch_purpose">If enabled, will remove permissions, delete temporary files, stop notifications, and archive the app if it is unused for an extended period of time.</string>
+    <string name="installed_app_detail_settings_screen_purpose" translatable="false">Provides detailed information and management options for a specified installed application, including permissions, storage, notifications, and state.</string>
+    <string name="installed_app_detail_unused_apps_switch_purpose" translatable="false">If enabled, will remove permissions, delete temporary files, stop notifications, and archive the app if it is unused for an extended period of time.</string>
     <string name="installed_app_detail_manage_app_unused_parameter_purpose" translatable="false">The package name of the installed application.</string>
     <string name="installed_app_detail_manage_app_unused_toggle_purpose" translatable="false">Controls whether the system can automatically revoke permissions, stop notifications, and free up space if this specific application remains unused for an extended period.</string>
-    <string name="installed_app_detail_manage_app_unused_precondition_disabled_globally">The \'Manage app if unused\' feature is currently disabled at the device level.</string>
-    <string name="installed_app_detail_manage_app_unused_precondition_archived_app">Archived applications cannot be managed as unused.</string>
-    <string name="installed_app_detail_manage_app_unused_precondition_exempt_app">This application is a critical system app and is exempt from the \'Manage app if unused\' feature.</string>
-    <string name="installed_app_detail_manage_app_unused_precondition_null_app">The specified application could not be found on the device.</string>
+    <string name="installed_app_detail_manage_app_unused_precondition_disabled_globally" translatable="false">The \'Manage app if unused\' feature is currently disabled at the device level.</string>
+    <string name="installed_app_detail_manage_app_unused_precondition_archived_app" translatable="false">Archived applications cannot be managed as unused.</string>
+    <string name="installed_app_detail_manage_app_unused_precondition_exempt_app" translatable="false">This application is a critical system app and is exempt from the \'Manage app if unused\' feature.</string>
     <string name="special_access_alarms_and_reminders_app_detail_purpose" translatable="false">Allows users to control whether the app can set alarms and reminders</string>
+    <string name="special_access_alarms_and_reminders_app_list_purpose" translatable="false">Allows users to manage which apps can set alarms and reminders, which can be used to interrupt the user or get their attention.</string>
     <string name="internet_settings_purpose" translatable="false">Allows users to manage Wi-Fi connectivity, including toggling Wi-Fi on or off, selecting from available networks, and viewing non-carrier data usage.</string>
     <string name="main_toggle_wifi_purpose" translatable="false">Whether Wi-Fi is enabled on the device</string>
     <string name="non_carrier_data_usage_purpose" translatable="false">The amount of data used over Wi-Fi connections</string>
     <string name="non_carrier_data_usage_screen_purpose" translatable="false">Displays the amount of data used over Wi-Fi connections. This is totalled and also broken down by app.</string>
-    <string name="non_carrier_app_data_usage_screen_purpose">Displays the amount of data used by the app over mobile data and Wi-Fi connections</string>
+    <string name="non_carrier_app_data_usage_screen_purpose" translatable="false">Displays the amount of data used by the app over mobile data and Wi-Fi connections</string>
     <string name="wifi_category_purpose" translatable="false">wifi_category</string>
     <string name="wifi_ext_category_purpose" translatable="false">wifi_ext_category</string>
     <string name="language_and_region_settings_purpose" translatable="false">Allows users to manage preferred system languages and customize regional preferences such as region, temperature units, measurement systems, and the first day of the week.</string>
@@ -336,6 +344,8 @@
     <string name="accessibility_magnification_follow_typing_enabled_purpose" translatable="false">Whether the magnifier automatically follows the text cursor while typing</string>
     <string name="accessibility_magnification_joystick_enabled_purpose" translatable="false">accessibility_magnification_joystick_enabled</string>
     <string name="accessibility_magnification_magnify_nav_and_ime_purpose" translatable="false">Whether to zoom into the on-screen keyboard when using magnification</string>
+    <string name="accessibility_magnification_show_panel_button_purpose" translatable="false">Shows a button to quickly switch magnification settings</string>
+    <string name="accessibility_magnification_allow_diagonal_panning_purpose" translatable="false">Allow panning the magnified area in diagonal directions</string>
     <string name="accessibility_single_finger_panning_enabled_purpose" translatable="false">accessibility_single_finger_panning_enabled</string>
     <string name="magnification_preference_screen_animated_image_purpose" translatable="false">animated_image</string>
     <string name="magnification_preference_screen_html_description_purpose" translatable="false">html_description</string>
@@ -357,10 +367,28 @@
     <string name="device_name_purpose" translatable="false">The current name of the device. Used for identification across services like Bluetooth and Wi-Fi Direct.</string>
     <string name="my_device_info_build_number_purpose" translatable="false">The Android build number currently running on the device.</string>
     <string name="my_device_info_uptime_purpose" translatable="false">How long the device has been running since the last reboot.</string>
+    <string name="my_device_info_ip_address_purpose" translatable="false">The IP address of the device.</string>
+    <string name="my_device_info_wifi_mac_address_purpose" translatable="false">The Wi-Fi MAC address of the device.</string>
+    <string name="my_device_info_bt_address_purpose" translatable="false">The Bluetooth address of the device.</string>
     <string name="eid_info_purpose" translatable="false">The Embedded Identity Document (EID) unique to the device\'s eSIM</string>
     <string name="imei_info_purpose" translatable="false">The International Mobile Equipment Identity (IMEI) for the first SIM slot</string>
     <string name="my_device_info_pref_screen_purpose" translatable="false">Allows users to view comprehensive information about their device, such as the device name, model, IMEI, Android version, hardware identifiers, and uptime. This screen is identical on device with: api_my_device_info_pref_screen</string>
     <string name="my_device_info_pref_screen_purpose_api" translatable="false">Allows users to view comprehensive information about their device, such as the device name, model, IMEI, Android version, hardware identifiers, and uptime. This screen is identical on device with: my_device_info_pref_screen</string>
+    <string name="sim_status_screen_purpose" translatable="false">Allows users to view detailed status information for their SIM card, including network connectivity, signal strength, roaming status, and the ICCID (Integrated Circuit Card Identifier).</string>
+    <string name="sim_status_slot_index_purpose" translatable="false">The index of the SIM slot to query information for.</string>
+    <string name="sim_status_service_state_purpose" translatable="false">The current registration state of the SIM on the mobile network (e.g., In service, Emergency only).</string>
+    <string name="sim_status_signal_strength_dbm_purpose" translatable="false">The current signal strength of the mobile network in dBm.</string>
+    <string name="sim_status_signal_strength_asu_purpose" translatable="false">The current signal strength of the mobile network in ASU (Arbitrary Strength Unit).</string>
+    <string name="sim_status_voice_network_type_purpose" translatable="false">The current radio technology being used for voice calls (e.g., LTE, UMTS).</string>
+    <string name="sim_status_data_network_type_purpose" translatable="false">The current radio technology being used for data connections (e.g., NR NSA, LTE).</string>
+    <string name="sim_status_roaming_purpose" translatable="false">Whether the device is currently roaming on another network.</string>
+    <string name="sim_status_iccid_purpose" translatable="false">The unique identifier of the SIM card (Integrated Circuit Card Identifier).</string>
+    <string name="sim_status_network_provider_purpose" translatable="false">The name of the cellular network provider or carrier currently in use by the SIM card.</string>
+    <string name="sim_status_phone_number_purpose" translatable="false">The phone number associated with the SIM card.</string>
+    <string name="sim_status_mobile_network_state_purpose" translatable="false">The current connection state of the mobile data network, such as connected, disconnected, connecting, or suspended.</string>
+    <string name="sim_service_state_enum_description" translatable="false">Possible registration states of the SIM on the mobile network.</string>
+    <string name="sim_data_state_enum_description" translatable="false">Possible connection states of the mobile data network.</string>
+    <string name="sim_network_type_enum_description" translatable="false">Possible cellular network radio technologies.</string>
     <string name="network_provider_and_internet_screen_airplane_mode_on_purpose" translatable="false">Whether or not airplane mode is currently enabled, which disables wireless communications.</string>
     <string name="network_provider_and_internet_screen_purpose" translatable="false">Allows users to manage the device\'s network and internet connections, including mobile data, airplane mode, hotspot, data usage, and advanced settings like VPN and DNS.</string>
     <string name="nfc_and_payment_settings_purpose" translatable="false">Allows users to toggle NFC for data exchange and contactless payments, select a default payment app, and manage security settings for contactless transactions.</string>
@@ -379,12 +407,16 @@
     <string name="screen_resolution_purpose" translatable="false">Which level of screen resolution to use; high or full resolution; to balance clarity with battery life and performance.</string>
     <string name="notification_access_purpose" translatable="false">Allows users to grant or deny specific applications the permission to read, reply to, and control notifications, providing them with special access to the system\'s notification stream.</string>
     <string name="notification_bubbles_purpose" translatable="false">Allows users to enable or disable notification bubbles, which let some conversations appear as floating icons on top of other apps.</string>
+    <string name="notification_bubbles_preference_purpose" translatable="false">Allows users to enable or disable notification bubbles, which let some conversations appear as floating icons on top of other apps.</string>
+    <string name="notification_bubbles_app_purpose" translatable="false">Allows users to specify whether notifications from a specific app should always bubble, never bubble, or selectively bubble (assuming the app supports bubbles).</string>
+    <string name="notification_bubbles_app_preference_purpose" translatable="false">Whether notifications from a specific app should always bubble, never bubble, or selectively bubble.</string>
+    <string name="notification_bubbles_app_preference_description" translatable="false">The preference options for bubbles.</string>
     <string name="battery_header_purpose" translatable="false">Displays the current battery level as a percentage</string>
     <string name="percentage_category_purpose" translatable="false">percentage_category</string>
     <string name="power_usage_summary_category_purpose" translatable="false">power_usage_summary_category</string>
     <string name="power_usage_summary_screen_purpose" translatable="false">Allows users to monitor current battery level and status, view detailed usage statistics, and manage power-saving and battery health features such as Battery Saver and Adaptive Charging.</string>
-    <string name="power_background_usage_details_screen_purpose" translatable="false">Allows users to manage background power consumption modes for the selected app. This can be optimized based on usage, unrestricted which will use more battery, or disabled entirely which may cause apps to not work as expected. For example, notifications may be delayed.</string>
-    <string name="power_background_usage_app_parameter_purpose" translatable="false">The package to change the background power consumption modes.</string>
+    <string name="power_background_usage_details_screen_purpose" translatable="false">Displays battery usage details for the selected app and allows users to manage its background power consumption modes. This can be optimized based on usage, unrestricted which will use more battery, or disabled entirely which may cause apps to not work as expected. For example, notifications may be delayed.</string>
+    <string name="power_background_usage_app_parameter_purpose" translatable="false">The package of the app to view battery usage details or change background power consumption modes.</string>
     <string name="battery_level_purpose" translatable="false">The current battery level percentage.</string>
     <string name="battery_status_purpose" translatable="false">The general state of the battery, such as whether it is charging, discharging, full, etc.</string>
     <string name="plugged_status_purpose" translatable="false">The power source type the battery is plugged into, such as a usb charger, wireless charger etc.</string>
@@ -410,15 +442,21 @@
     <string name="reset_dashboard_purpose" translatable="false">Allows users to reset various system settings and connections, remove eSIMs, delete the private space, or perform a full factory reset to erase all device data.</string>
     <string name="restrict_background_parent_entry_purpose" translatable="false">Allows the user to configure Data Saver, which reduces data usage by preventing some apps from sending or receiving data in the background.</string>
     <string name="saved_networks_purpose" translatable="false">Displays a list of Wi-Fi networks that the device has previously connected to and remembered, allowing users to view, manage, or forget them.</string>
-    <string name="screensaver_purpose" translatable="false">Allows users to manage the device\'s screensaver (Dream) settings, including when the screensaver is shown, what content is displayed, and low-light mode options.</string>
-    <string name="when_to_dream_purpose" translatable="false">Controls when the screensaver (Dream) is activated, such as while charging, while docked, while upright and charging, or never.</string>
+    <string name="screensaver_purpose" translatable="false">Allows users to manage the device\'s screen saver settings, including when the screen saver is shown, what content is displayed, and low-light mode options.</string>
+    <string name="when_to_dream_purpose" translatable="false">Controls when the screen saver is activated, such as while charging, while docked, while upright and charging, or never.</string>
     <string name="when_to_dream_description" translatable="false">Scheduling restrictions</string>
     <string name="low_light_mode_purpose" translatable="false">Low light mode dims the screen brightness and filters blue light to reduce eye strain in low-light environments.</string>
+    <string name="use_screen_saver_purpose" translatable="false">Controls whether the screen saver activates when the device is idle or docked.</string>
     <string name="use_data_saver_purpose" translatable="false">Whether or not Data Saver is enabled to reduce background data usage.</string>
     <string name="adaptive_sleep_purpose" translatable="false">Whether the screen should remain on while the user is looking at it</string>
     <string name="see_all_apps_purpose" translatable="false">Provides a complete list of all installed applications, enabling users to find and access management settings for specific apps.</string>
+    <string name="see_all_apps_package_names_purpose" translatable="false">Provides a list of package names for all installed applications.</string>
+    <string name="see_all_apps_app_names_purpose" translatable="false">Provides a list of package names and application names for all installed applications.</string>
+    <string name="see_all_apps_app_versions_purpose" translatable="false">Provides a list of package names and version names for all installed applications.</string>
     <string name="app_launch_screen_purpose" translatable="false">Allows the user to manage whether the app automatically intercepts and opens specific supported web links (URLs) directly, bypassing the web browser.</string>
     <string name="app_parameter_purpose" translatable="false">The package to configure.</string>
+    <string name="app_launch_mode_selector_purpose" translatable="false">The app launch mode, either open in app or open in browser</string>
+    <string name="app_launch_mode_selector_customenum_description" translatable="false">Options for app launch mode</string>
     <string name="alarm_volume_purpose" translatable="false">The system volume level for alarms. Higher is louder.</string>
     <string name="assistant_volume_purpose" translatable="false">The volume level for assistant. Higher is louder.</string>
     <string name="audio_category_purpose" translatable="false">audio_category</string>
@@ -426,6 +464,12 @@
     <string name="charging_sounds_enabled_purpose" translatable="false">Whether sounds and vibrations are triggered when the device is connected to a power source</string>
     <string name="dock_sounds_enabled_purpose" translatable="false">Whether sounds and vibrations are triggered when the device is docked</string>
     <string name="dtmf_tone_purpose" translatable="false">Whether tones are played when dialing numbers on the phone dial pad</string>
+    <!-- Sound: Title for the option to enable or disable notification sounds entirely. [CHAR LIMIT=50] -->
+    <string name="notification_sound_enabled_title">Enable notification sounds</string>
+
+    <!-- Sound: Purpose for the option to enable or disable notification sounds entirely. [CHAR LIMIT=50] -->
+    <string name="notification_sound_enabled_purpose">Enable notification sounds</string>
+
     <string name="lockscreen_sounds_enabled_purpose" translatable="false">Whether sounds are played when locking or unlocking the screen</string>
     <string name="media_volume_purpose" translatable="false">The system volume level for media playback. Higher is louder.</string>
     <string name="notification_volume_purpose" translatable="false">The system volume level for notification sounds. Higher is louder.</string>
@@ -438,6 +482,8 @@
     <string name="sound_always_show_vibration_icon_purpose" translatable="false">Controls whether a vibration indicator icon appears in the status bar when the device is set to vibrate.</string>
     <string name="system_sounds_and_vibrations_category_purpose" translatable="false">system_sounds_and_vibrations_category</string>
     <string name="volume_controls_category_purpose" translatable="false">volume_controls_category</string>
+    <string name="sound_work_profile_sounds_screen_purpose" translatable="false">Allows users to manage work profile sound settings, including toggling whether to use personal sounds for the work profile, and selecting work-specific ringtones, notifications, and alarm sounds.</string>
+    <string name="work_use_personal_sounds_purpose" translatable="false">Toggle whether the work profile uses the same sound settings (ringtones, notifications, alarms) as the personal profile.</string>
     <string name="special_access_purpose" translatable="false">Provides a dashboard for managing specialized app access privileges, including device administration, notification access, and the ability to modify system settings or access all files.</string>
     <string name="access_switch_purpose" translatable="false">access_switch</string>
     <string name="app_info_header_purpose" translatable="false">app_info_header</string>
@@ -461,11 +507,16 @@
     <string name="special_access_wifi_control_app_detail_purpose" translatable="false">Allows users to toggle the permission for an app to control Wi-Fi connectivity, such as turning Wi-Fi on or off.</string>
     <string name="special_access_wifi_control_app_list_purpose" translatable="false">Allows users to view and manage which apps are permitted to control Wi-Fi connectivity, such as turning Wi-Fi on or off.</string>
     <string name="special_access_media_management_list_purpose" translatable="false">Allows users to view and manage which apps are permitted to modify or delete media files created by other apps without needing to ask for user confirmation for each individual file.</string>
+    <string name="special_access_media_management_apps_detail_purpose" translatable="false">Allows users to toggle the permission for an app to modify or delete media files created by other apps without needing to ask for user confirmation for each individual file.</string>
     <string name="special_access_media_routing_control_list_purpose" translatable="false">Allows users to manage which apps are granted the permission to route or transfer audio and video playback to different output devices, such as Bluetooth speakers or remote screens.</string>
     <string name="special_access_long_background_tasks_apps_list_purpose" translatable="false">Allows the user to grant specific apps the permission to execute prolonged background operations, such as large downloads or data synchronization, without being terminated by the system\'s battery optimization measures.</string>
     <string name="special_access_nfc_tag_apps_settings_list_purpose" translatable="false">Allows users to manage which apps are permitted to automatically launch or execute actions when the device scans a compatible Near Field Communication (NFC) tag.</string>
+    <string name="special_access_nfc_tag_apps_settings_detail_purpose" translatable="false">Allows users to control whether the app can automatically launch or execute actions when the device scans a compatible Near Field Communication (NFC) tag.</string>
     <string name="special_access_turn_screen_on_apps_list_purpose" translatable="false">Allows users to manage which apps have the permission to wake up the device\'s display, typically to light up the screen for incoming notifications or alarms.</string>
+    <string name="special_access_turn_screen_on_apps_detail_purpose" translatable="false">Allows users to toggle the permission for an app to wake up the device\'s display, typically to light up the screen for incoming notifications or alarms.</string>
     <string name="special_access_usage_data_app_list_purpose" translatable="false">Allows users to manage which apps have the ability to track general device usage habits, including which other apps you use, how frequently you open them, and the duration of their use.</string>
+    <string name="special_access_usage_data_app_detail_purpose" translatable="false">Allows users to control whether the app can track general device usage habits</string>
+    <string name="usage_stats_purpose" translatable="false">Allows users to view statistics about app usage, including the total time spent in each app and the last time each app was used.</string>
     <string name="zen_access_detail_screen_purpose" translatable="false">Allows users to grant or revoke the selected app the permission to read the state of or modify system-level focus modes, such as Do Not Disturb, Bedtime mode, or Driving mode.</string>
     <string name="zen_access_parameter_purpose" translatable="false">The package whose modes access will be modified.</string>
     <string name="no_app_purpose" translatable="false">no_app</string>
@@ -491,6 +542,24 @@
     <string name="supervision_app_store_filters_purpose" translatable="false">Allows parents or guardians to manage app content maturity filters for supervised accounts by providing links to relevant app stores.</string>
     <string name="supervision_app_store_filters_group_purpose" translatable="false">supervision_app_store_filters_group</string>
     <string name="supervision_app_store_filters_intro_purpose" translatable="false">supervision_app_store_filters_intro</string>
+    <string name="supervision_app_store_filters_zero_state_purpose" translatable="false">supervision_app_store_filters_zero_state</string>
+    <string name="supervision_manage_all_apps_purpose" translatable="false">Allows parents to view and manage installed apps on a child\'s device.</string>
+    <string name="supervision_manage_all_apps_sort_spinner_purpose" translatable="false">Allows parents to sort the list of installed apps on a child\'s device by name, installation time, or time spent today.</string>
+    <string name="supervision_manage_all_apps_filter_spinner_purpose" translatable="false">Allows parents to filter the list of installed apps on a child\'s device by blocked and app limits set.</string>
+    <string name="supervision_app_limit_editor_purpose" translatable="false">Allows parents to manage app limits of a specific app on a child\'s device.</string>
+    <string name="supervision_app_limit_editor_allow_switch_category_purpose" translatable="false">Category grouping the allow switch and text explaining that the app is currently blocked.</string>
+    <string name="supervision_app_limit_editor_footer_category_purpose" translatable="false">Category grouping the footer preference.</string>
+    <string name="supervision_app_limit_editor_footer_purpose" translatable="false">Footer text indicating that changes only apply to this device</string>
+    <string name="supervision_app_limit_editor_intro_purpose" translatable="false">Displays the app icon and name of the selected app.</string>
+    <string name="supervision_app_limit_editor_allow_switch_purpose" translatable="false">Switch to block or allow the selected app.</string>
+    <string name="supervision_app_limit_editor_app_blocked_text_purpose" translatable="false">Text explaining that the app is currently blocked.</string>
+    <string name="supervision_app_limit_editor_no_limit_purpose" translatable="false">Option to allow the app with no time limits.</string>
+    <string name="supervision_app_limit_editor_unlimited_time_purpose" translatable="false">Option to allow the app with unlimited time.</string>
+    <string name="supervision_app_limit_editor_set_limit_purpose" translatable="false">Option to restrict the app usage with a daily time limit.</string>
+    <string name="supervision_app_limit_editor_time_limit_category_purpose" translatable="false">Category grouping the time limit options.</string>
+    <string name="supervision_app_limit_editor_app_details_category_purpose" translatable="false">Category grouping the app details.</string>
+    <string name="supervision_app_limit_editor_time_picker_purpose" translatable="false">Time picker to select the daily time limit duration for the app.</string>
+    <string name="supervision_app_limit_editor_app_details_purpose" translatable="false">Link to open the app details screen for the selected app.</string>
     <string name="delete_pin_group_purpose" translatable="false">delete_pin_group</string>
     <string name="pin_management_footer_purpose" translatable="false">pin_management_footer</string>
     <string name="pin_management_group_purpose" translatable="false">pin_management_group</string>
@@ -544,16 +613,15 @@
     <string name="top_level_apps_purpose" translatable="false">Provides a centralized hub for application management, allowing users to view recently opened apps, configure default applications, manage assistant settings, monitor screen time, and access special app permissions.</string>
     <string name="top_level_connected_devices_purpose" translatable="false">Allows users to manage and configure connections to other devices, including Bluetooth pairing, USB settings, and various connection protocols such as NFC and Android Auto.</string>
     <string name="top_level_emergency_purpose" translatable="false">Allows users to manage safety and emergency settings, including medical info, emergency contacts, SOS triggers, and various emergency alerts.</string>
-    <string name="top_level_priority_modes_purpose" translatable="false">Allows users to manage and create focus modes that control how notifications and other distractions are handled during specific activities or times of day.</string>
-    <string name="zen_mode_screen_purpose" translatable="false">Allows users to manage and customize a specific mode (including Do Not Disturb, Bedtime, Driving, etc.) , including its name, icon, people, apps, display settings, and automatic activation triggers.</string>
+    <string name="top_level_priority_modes_purpose" translatable="false">Allows users to manage and create Modes that control how notifications and other distractions are handled during specific activities or times of day.</string>
     <string name="zen_mode_screen_parameter_purpose" translatable="false">The mode to be managed.</string>
     <string name="zen_mode_type_description" translatable="false">The name of the mode on the device.</string>
-    <string name="mode_manual_duration_purpose" translatable="false">(Only supported in Do Not Disturb mode) The specific duration for Do Not Disturb mode to be active.</string>
-    <string name="mode_manual_duration_enum_description" translatable="false">Options for the duration</string>
     <string name="active_supervision_apps_group_purpose" translatable="false">active_supervision_apps_group</string>
     <string name="aoc_footer_purpose" translatable="false">aoc_footer</string>
     <string name="available_supervision_apps_group_purpose" translatable="false">available_supervision_apps_group</string>
+    <string name="available_parent_supervision_apps_group_purpose" translatable="false">available_parent_supervision_apps_group</string>
     <string name="promo_footer_purpose" translatable="false">promo_footer</string>
+    <string name="supervision_parent_app_purpose" translatable="false">supervision_parent_app</string>
     <string name="supervision_features_group_1_purpose" translatable="false">supervision_features_group_1</string>
     <string name="supervision_features_group_2_purpose" translatable="false">supervision_features_group_2</string>
     <string name="supervision_pin_recovery_banner_purpose" translatable="false">supervision_pin_recovery_banner</string>
@@ -564,6 +632,8 @@
     <string name="apply_ramping_ringer_purpose" translatable="false">Whether the phone should vibrate first and then ring gradually for incoming calls.</string>
     <string name="haptic_feedback_intensity_purpose" translatable="false">The intensity of haptic feedback. Higher is more intense.</string>
     <string name="keyboard_vibration_enabled_purpose" translatable="false">Whether or not the on-screen keyboard provides haptic feedback when typing.</string>
+    <string name="keyboard_settings_screen_purpose" translatable="false">Allows users to manage keyboard settings, including virtual and physical keyboards, and other input assistance options.</string>
+    <string name="ime_switcher_button_in_navbar_purpose" translatable="false">Allows users to show or hide the input method switcher button in the navigation bar.</string>
     <string name="keyboard_vibration_intensity_purpose" translatable="false">keyboard_vibration_intensity</string>
     <string name="media_vibration_intensity_purpose" translatable="false">The intensity of vibration during media playback. Higher is more intense.</string>
     <string name="notification_vibration_intensity_purpose" translatable="false">The intensity level of vibration for notifications. Higher is more intense.</string>
@@ -590,17 +660,27 @@
     <string name="wifi_tether_purpose" translatable="false">Allows users to configure and manage the Wi-Fi hotspot settings for their device, including the network name, password, and security protocol.</string>
     <string name="vibration_intensity_screen_purpose" translatable="false">Allows users to customize the vibration intensity of their device. This includes adjusting the vibration intensity for call, notification, alarm, media, and keyboard. This screen is only available on devices with adjustable vibration motors and is mutually exclusive with vibration_screen screen.</string>
     <string name="edit_shortcuts_screen_purpose" translatable="false">Allows the user to enable or disable various accessibility shortcuts, including the accessibility button, accessibility gesture, and volume keys.</string>
-    <string name="special_access_write_system_preferences_app_detail_purpose" translatable="false">special_access_write_system_preferences_app_detail</string>
+    <string name="special_access_write_system_preferences_app_detail_purpose" translatable="false">Allows users to manage if current privileged app is permitted to modify system settings.</string>
     <string name="billing_preference_catalyst_purpose" translatable="false">Allows users to configure mobile data usage cycles, set data usage warnings, and establish hard data limits to manage cellular data consumption.</string>
     <string name="data_usage_summary_purpose" translatable="false">This SIM data usage screen shows the amount of data each app has consumed from a specific SIM card</string>
     <string name="telephony_apn_key_purpose" translatable="false">Allows users to view, select, and manage Access Point Names (APNs) required for the device to connect to the carrier\'s data network.</string>
+    <string name="apn_edit_screen_purpose" translatable="false">Allows users to edit the details of a specific Access Point Name (APN).</string>
+    <string name="new_apn_description" translatable="false">New APN configuration for subscription %1$d</string>
+    <string name="apn_description" translatable="false">APN %1$s for subscription %2$d</string>
     <string name="sim_ringtone_pref_purpose" translatable="false">Allows the user to select and set a unique ringtone for a specific SIM card.</string>
     <string name="mobile_network_pref_screen_purpose" translatable="false">Allows users to configure specific SIM card preferences connectivity, including data usage tracking, roaming toggles, network type selection, calling preferences like Wi-Fi Calling, hardware identification like IMEI, and cellular security features like 2G protection. This screen is identical on device with: api_mobile_network_pref_screen</string>
     <string name="mobile_network_pref_screen_purpose_api" translatable="false">Allows users to configure specific SIM card preferences connectivity, including data usage tracking, roaming toggles, network type selection, calling preferences like Wi-Fi Calling, hardware identification like IMEI, and cellular security features like 2G protection. This screen is identical on device with: mobile_network_pref_screen</string>
     <string name="mobile_network_pref_screen_parameter_sub_id_purpose" translatable="false">The subscription ID</string>
     <string name="mobile_network_pref_screen_parameter_sub_id_description" translatable="false">The active subscription ID and display name of the current SIM.</string>
+    <string name="active_subscription_ids_description_for_primary_sim_calls" translatable="false">A list representing the active subscription IDs and display names of available SIMs for primary SIM calls.</string>
+    <string name="active_subscription_ids_description_for_primary_sim_texts" translatable="false">A list representing the active subscription IDs and display names of available SIMs for primary SIM texts.</string>
+    <string name="active_subscription_ids_description_for_primary_sim_mobile_data" translatable="false">A list representing the active subscription IDs and display names of available SIMs for primary SIM mobile data.</string>
     <string name="mobile_network_auto_data_switching_purpose" translatable="false">If enabled, the device will automatically switch to this SIM for mobile data if your primary network loses coverage, ensuring you stay connected without interruption.</string>
     <string name="mobile_network_data_roaming_switching_purpose" translatable="false">If enabled, allows the device to connect to data services when roaming outside your primary network area.</string>
+    <string name="mobile_network_2g_network_protection_purpose" translatable="false">Whether 2G (Second Generation) mobile network protection is enabled to disable insecure 2G cellular connections.</string>
+    <string name="mobile_network_require_cellular_encryption_purpose" translatable="false">Whether cellular encryption is required to prevent unencrypted (null cipher) cellular connections.</string>
+    <string name="mobile_network_vo5g_purpose" translatable="false">Whether Voice over 5G (Vo5G / VoNR) is enabled to improve voice call quality over 5G Standalone networks.</string>
+    <string name="mobile_network_app_data_usage_list_purpose" translatable="false">The cellular data usage for applications on this SIM subscription during the current monthly billing cycle (approximately the last 30 days), formatted as package_name:usage_bytes.</string>
     <string name="device_state_bedtime_mode_screen_purpose" translatable="false">device_state_bedtime_mode_screen</string>
     <string name="device_state_dnd_mode_display_settings_purpose" translatable="false">device_state_dnd_mode_display_settings</string>
     <string name="device_state_dnd_mode_screen_purpose" translatable="false">device_state_dnd_mode_screen</string>
@@ -666,8 +746,12 @@
     <string name="wifi_direct_screen_purpose" translatable="false">Allows users to manage peer-to-peer Wi-Fi connections and view the device name for Wi-Fi Direct.</string>
     <string name="contacts_storage_settings_purpose" translatable="false">Allow users to manage their default account for storing and syncing contacts, or to choose to store contents only on the device.</string>
     <string name="one_handed_pref_screen_purpose" translatable="false">Allow users to manage the one-handed system gesture which pulls down the top half of the screen</string>
-    <string name="manage_accounts_purpose" translatable="false">manage_accounts_pref</string>
+    <string name="one_handed_pref_screen_main_switch_purpose" translatable="false">Toggles the one-handed system gesture which pulls down the top half of the screen</string>
+    <string name="one_handed_pref_screen_shortcut_purpose" translatable="false">Toggles the one-handed shortcut to allow quick access to enable/disable the one-handed gesture</string>
+    <string name="one_handed_pref_screen_swipe_down_purpose" translatable="false">Sets the behavior for swiping down, whether to move the screen down or to show notifications</string>
+    <string name="manage_accounts_purpose" translatable="false">Allows users to manage the accounts added to the device.</string>
     <string name="accounts_category_purpose" translatable="false">accounts_category</string>
+    <string name="auto_sync_account_purpose" translatable="false">Lets apps automatically refresh data in the background to keep accounts up to date.</string>
     <string name="backup_category_purpose" translatable="false">backup_category</string>
     <!-- Long press power button screen start -->
     <string name="long_press_power_assistant_sensitivity_purpose" translatable="false">Sets the duration the power button must be held to trigger the assigned long-press action.</string>
@@ -682,7 +766,10 @@
     <string name="print_service_parameter_purpose" translatable="false">The print component name</string>
     <string name="print_service_parameter_description" translatable="false">A component name pointing to a service exposed as a print service</string>
     <string name="print_switch_purpose" translatable="false">Enable or disable the print service.</string>
-    <!-- Print settings screen end -->
+    <string name="print_job_settings_purpose" translatable="false">Allows users to view and manage settings for a specific print job.</string>
+    <string name="print_job_id_description" translatable="false">The ID of the print job</string>
+    <!-- Description of what the print job ID parameter represents, specifying that it is previously created by a print service, its UUID data format, and providing an example. [CHAR LIMIT=NONE] -->
+    <string name="print_job_id_parameter_description">The unique identifier of a print job previously created by a print service, represented in UUID string format (e.g., f81d4fae-7dec-11d0-a765-00a0c91e6bf6).</string>    <!-- Print settings screen end -->
     <!-- Usb details screen start -->
     <string name="usb_details_fragment_purpose" translatable="false">Allows users to configure USB preferences, such as file transfer, tethering, and MIDI.</string>
     <string name="usb_transcode_files_purpose" translatable="false">Allows users to convert videos to AVC format during USB transfer to ensure they can be played on more media players.</string>
@@ -720,13 +807,55 @@
     <string name="content_protection_switch_purpose" translatable="false">Controls whether scanning for deceptive apps is enabled.</string>
     <!-- Enterprise owned security screens end -->
     <!-- Account detail screen begin -->
-    <string name="account_detail_screen_purpose" translatable="false">Allows the user to view and manage the details of a specific account on the device.</string>
+    <string name="account_detail_screen_purpose" translatable="false">Allows the user to view and manage the details of a specific account on the device, including the option to remove it entirely.</string>
     <string name="account_detail_screen_parameter_purpose" translatable="false">The account name.</string>
     <string name="accounts_as_user_type_description" translatable="false">The name of an account on the device.</string>
     <!-- Account detail screen end -->
+    <string name="alarms_and_reminders_package_type_description" translatable="false">An installed app that can set alarms and reminders. This includes apps that have requested the SCHEDULE_EXACT_ALARM permission, but have not requested the USE_EXACT_ALARM permission and are not on the battery optimization allowlist.</string>
+    <string name="usage_data_package_type_description" translatable="false">An installed app that can track general device usage habits. This includes apps that have requested the PACKAGE_USAGE_STATS permission.</string>
+    <string name="nfc_tag_apps_package_type_description" translatable="false">An installed app that supports launching via NFC tag.</string>
+    <string name="wifi_control_package_type_description" translatable="false">An installed app that can control Wi-Fi state. This includes apps that have requested the CHANGE_WIFI_STATE permission, but have not requested the broader NETWORK_SETTINGS permission.</string>
     <string name="sim_lock_settings_purpose" translatable="false">Allows users to manage the SIM card lock settings, including enabling or disabling the SIM PIN and changing the PIN code.</string>
     <!-- Date and Time Settings screen begin -->
-    <string name="date_time_settings_purpose" translatable="false">Allows users to manage the device\'s date, time, and time zone settings. This includes configuring automatic date, time, and time zone detection; manually setting the date, time, and time zone; configuring if location should be used to determine the time zone; and choosing between 12-hour and 24-hour time formats. Users can also configure whether to receive notifications for time zone changes or upcoming scheduled clock changes, such as Daylight Saving Time.</string>
+    <string name="date_time_settings_purpose"  translatable="false">Allows users to manage the device\'s date, time, and time zone settings. This includes configuring automatic date, time, and time zone detection; manually setting the date, time, and time zone; configuring if location should be used to determine the time zone; and choosing between 12-hour and 24-hour time formats. Users can also configure whether to receive notifications for time zone changes or upcoming scheduled clock changes, such as Daylight Saving Time.</string>
+    <string name="auto_date_time_purpose" translatable="false">Controls the user\'s ability to automatically set the date and time based on network and wireless signals.</string>
+    <string name="manual_date_purpose" translatable="false">Allows users to get and manually set the current date.</string>
+    <string name="manual_date_time_precondition" translatable="false">Automatic date and time detection must be disabled</string>
+    <string name="manual_date_auto_time_enabled_error" translatable="false">Cannot set date manually when automatic date and time detection is enabled.</string>
+    <string name="manual_time_purpose" translatable="false">Allows users to get and manually set the current time.</string>
+    <string name="manual_time_auto_time_enabled_error" translatable="false">Cannot set time manually when automatic date and time detection is enabled.</string>
+    <string name="time_manager_service_not_available" translatable="false">TimeManager service not available.</string>
+    <string name="failed_to_update_time_configuration" translatable="false">Failed to update time configuration.</string>
+    <string name="failed_to_set_date" translatable="false">Failed to set date.</string>
+    <string name="failed_to_set_time" translatable="false">Failed to set time.</string>
+    <string name="auto_time_zone_purpose" translatable="false">Controls the user\'s ability to automatically set the time zone based on network and wireless signals.</string>
+    <string name="time_zone_purpose" translatable="false">Allows users to manually set the time zone.</string>
+    <string name="manual_time_zone_precondition" translatable="false">Automatic time zone detection must be disabled</string>
+    <string name="manual_time_zone_auto_tz_enabled_error" translatable="false">Cannot set time zone manually when automatic time zone detection is enabled.</string>
+    <string name="time_zone_id_precondition" translatable="false">Requires a valid time zone ID.</string>
+    <string name="time_zone_id_invalid_error" translatable="false">Invalid time zone ID.</string>
+    <string name="time_zone_type_description" translatable="false">Options for the manual time zone.</string>
+    <string name="time_format_purpose" translatable="false">Sets the time display format.</string>
+    <string name="time_format_type_description" translatable="false">Options for the time display format.</string>
+    <string name="failed_to_update_time_zone_configuration" translatable="false">Failed to update time zone configuration.</string>
+    <string name="failed_to_set_time_zone" translatable="false">Failed to set time zone.</string>
+    <string name="geo_time_zone_detection_not_supported_precondition" translatable="false">Location time zone detection is not supported by this device.</string>
+    <string name="geo_time_zone_detection_not_allowed_precondition" translatable="false">Location time zone detection is not allowed for this user.</string>
+    <string name="use_location_time_zone_purpose" translatable="false">Whether to use location for time zone detection.</string>
+    <string name="use_location_time_zone_supported_precondition" translatable="false">Requires location time zone detection to be supported.</string>
+    <string name="use_location_time_zone_auto_tz_enabled_precondition" translatable="false">Requires automatic time zone detection to be enabled.</string>
+    <string name="use_location_time_zone_auto_tz_disabled_precondition" translatable="false">Location time zone detection requires automatic time zone detection to be enabled.</string>
+    <string name="time_zone_change_notifications_purpose" translatable="false">Whether to receive a notification when the time zone automatically updates</string>
+    <string name="time_zone_change_notifications_precondition" translatable="false">Requires time zone change notifications to be supported and automatic time zone detection to be enabled.</string>
+    <string name="time_zone_change_notifications_not_supported_precondition" translatable="false">Time zone change notifications are not supported by this device.</string>
+    <string name="time_zone_change_notifications_not_allowed_precondition" translatable="false">Time zone change notifications are not allowed for this user.</string>
+    <string name="time_zone_change_notifications_auto_tz_disabled_precondition" translatable="false">Time zone change notifications require automatic time zone to be enabled</string>
+    <string name="time_zone_offset_change_notification_purpose" translatable="false">Whether to receive a notification when the time zone offset automatically updates</string>
+    <string name="time_zone_offset_change_notification_precondition" translatable="false">Requires time zone offset change notifications to be supported.</string>
+    <string name="time_zone_offset_change_notification_not_supported_precondition" translatable="false">Time zone offset change notifications are not supported by this device.</string>
+    <string name="time_zone_offset_change_notification_not_allowed_precondition" translatable="false">Time zone offset change notifications are not allowed for this user.</string>
+    <string name="time_zone_offset_info_purpose" translatable="false">The date of the next scheduled time zone offset transition for the current time zone.</string>
+    <string name="time_zone_offset_info_no_next_transition_purpose" translatable="false">No next transition</string>
     <!-- Date and Time Settings screen end -->
     <!-- Device unlock settings screens start -->
     <string name="device_unlock_pref_screen_purpose" translatable="false">Allows users to manage their screen lock settings. This includes setting or modifying their device credential, like a PIN or password, as well as managing their biometrics and other authenticators, like watches, and related preferences for each of these modalities.</string>
@@ -736,15 +865,17 @@
     <string name="wifi_allow_wep_networks_purpose" translatable="false">Allows the device to connect to legacy Wi-Fi networks using the insecure WEP security protocol.</string>
     <string name="wifi_scanning_screen_purpose" translatable="false">Allow the user to configure whether apps and services can scan for Wi-Fi networks at any time, even when Wi-Fi is off, to improve location-based features.</string>
     <string name="wifi_scanning_purpose" translatable="false">Let apps use Wi-Fi for more accurate location detection, even when Wi-Fi is off.</string>
-    <string name="privacy_controls_screen_purpose" translatable="false">Allows users to manage privacy-related controls like camera and microphone access, and view location data sharing updates. This includes the ability to manage activity controls, location access, appfunction access, health connect settings, and more.</string>
+    <string name="privacy_controls_screen_purpose" translatable="false">Allows users to manage privacy-related controls like camera and microphone access, and view location data sharing updates. This includes the ability to manage activity controls, location access, health connect settings, and more.</string>
     <string name="privacy_camera_toggle_purpose" translatable="false">Controls whether apps can access the device camera.</string>
     <string name="privacy_mic_toggle_purpose" translatable="false">Controls whether apps can access the device microphone.</string>
     <string name="show_clip_access_notification_purpose" translatable="false">Controls whether a notification is shown when an app accesses the clipboard.</string>
     <string name="show_password_purpose" translatable="false">Controls whether passwords are shown briefly as you type them.</string>
+    <string name="show_secrets_touch_purpose" translatable="false">Controls whether password characters are shown briefly as you type them on a touch screen.</string>
+    <string name="show_secrets_physical_purpose" translatable="false">Controls whether password characters are shown briefly as you type them on a physical keyboard.</string>
     <string name="health_connect_purpose" translatable="false">Links to Health Connect settings to manage health and fitness data sharing.</string>
-    <string name="app_function_access_purpose" translatable="false">Links to App Function Access settings to manage app interaction with system functions.</string>
     <string name="location_data_sharing_updates_purpose" translatable="false">Links to updates about how apps share location data.</string>
     <string name="privacy_location_access_purpose" translatable="false">Links to general location settings.</string>
+    <string name="pcc_dashboard_screen_purpose" translatable="false">Allows users to review, configure, download, and clear logs of data leaving Private Compute Core.</string>
     <!-- Privacy controls screen end -->
     <string name="app_security_subpage_screen_purpose" translatable="false">Displays app security status and scanning information from safety sources.</string>
     <string name="system_and_updates_subpage_screen_purpose" translatable="false">Displays system update status and Google Play system update information.</string>
@@ -762,9 +893,72 @@
 
     <string name="cellular_security_purpose" translatable="false">Allows users to manage advanced mobile security for each SIM card, specifically providing the ability to enable or disable 2G connectivity to protect calls, messages, and data from interception or surveillance on unencrypted networks.</string>
 
+    <!-- Notifications screen -->
+    <string name="configure_notification_settings_purpose" translatable="false">Allows users to configure notification settings, including history, bubbles, and advanced options.</string>
+    <string name="silent_icons_purpose" translatable="false">Whether to hide silent notifications in the status bar.</string>
+    <string name="show_snooze_options_purpose" translatable="false">Whether to allow snoozing notifications.</string>
+    <string name="notification_badging_purpose" translatable="false">Whether to show a dot on app icons when they have notifications.</string>
+    <string name="notification_assistant_purpose" translatable="false">Whether to use a notification assistant to enhance notifications.</string>
+
+    <!-- Notifications > App notifications screen -->
+    <string name="notification_all_apps_screen_purpose" translatable="false">Displays the list of apps for which notification permissions and channels can be managed.</string>
+
     <!-- Notifications > App notifications > [App] -->
     <string name="app_notifications_screen_purpose" translatable="false">Allows the user to manage permissions and other settings related to a specific app\'s usage of notifications.</string>
     <string name="app_notifications_allow" translatable="false">Controls whether the app is allowed to post notifications.</string>
+    <string name="app_notifications_dot" translatable="false">Controls whether a dot will be shown over the app icon in the home screen if the app has posted notifications.</string>
+
+    <!-- Notifications > History -->
+    <string name="notification_history_screen_purpose" translatable="false">Allows users to see a list of recently dismissed or snoozed notifications, as well as a summary of the notifications received in the last 24 hours.</string>
+    <string name="notification_history_active_purpose" translatable="false">Whether notifications will appear in Notification History. Turning it on will only affect future notifications; turning it off will also clear the history.</string>
+
+    <!-- Notifications > Notifications in Lock Screen -->
+    <string name="lock_screen_notifications_purpose" translatable="false">Allows users to configure lock screen notification settings, including what content to show and display style.</string>
+
+    <!-- Notifications > Bundles (soon Notifications > Intelligence > Organizer > Bundles). -->
+    <string name="notification_bundles_purpose" translatable="false">Allows users to configure whether and how notifications should be automatically categorized and bundled (as Promotions, News, Social, etc).</string>
+
+    <!-- Modes -->
+    <string name="modes_new_custom_purpose" translatable="false">Allows users to create new custom Modes (to control interruptions such as notifications in a similar way to built-in modes such as Do Not Disturb, Bedtime, etc). They can be set to trigger on a fixed weekly schedule or by calendar events.</string>
+
+    <!-- Modes > [Mode] -->
+    <string name="zen_mode_screen_purpose" translatable="false">Allows users to manage and customize a specific mode (including Do Not Disturb, Bedtime, Driving, etc.), including its name, icon, people, apps, display settings, and automatic activation triggers.</string>
+    <string name="zen_mode_is_active_purpose" translatable="false">Whether the mode is currently active. When active, a mode\'s interruption filters and other effects are being applied.</string>
+    <string name="mode_manual_duration_purpose" translatable="false">(Only supported in Do Not Disturb mode) The specific duration for Do Not Disturb mode to be active.</string>
+    <string name="mode_manual_duration_enum_description" translatable="false">Options for the duration</string>
+
+    <!-- Modes > [Mode] > People that can interrupt > Calls -->
+    <string name="zen_mode_calls_screen_purpose" translatable="false">Allows users to configure which calls, if any, are allowed to break through while the mode is active.</string>
+    <string name="zen_mode_allowed_calls_purpose" translatable="false">Which callers (e.g. only contacts, anyone, etc) are allowed to break through while the mode is active.</string>
+    <string name="zen_mode_repeat_callers_purpose" translatable="false">Whether repeat callers (i.e. the same person calling again within a time window) are allowed to break through while the mode is active.</string>
+
+    <!-- Modes > [Mode] > People that can interrupt > Messages -->
+    <string name="zen_mode_messages_screen_purpose" translatable="false">Allows users to configure which messages, if any, are allowed to break through while the mode is active.</string>
+
+    <!-- Modes > [Mode] > Apps that can interrupt -->
+    <string name="zen_mode_apps_screen_purpose" translatable="false">Allows users to configure which apps and notification channels are allowed to break through while the mode is active.</string>
+
+    <!-- Modes > [Mode] > Alarms and other interruptions -->
+    <string name="zen_mode_other_screen_purpose" translatable="false">Allows users to configure what interruptions (e.g. alarms, media sounds, etc.) are allowed while the mode is active.</string>
+    <string name="zen_mode_category_alarm_purpose" translatable="false">Whether alarm sounds are allowed while the mode is active.</string>
+    <string name="zen_mode_category_media_purpose" translatable="false">Whether media sounds (e.g. games, music and video playback, etc.) are allowed while the mode is active.</string>
+    <string name="zen_mode_category_system_purpose" translatable="false">Whether system sounds (e.g. touch sounds from the keyboard and buttons) are allowed while the mode is active.</string>
+    <string name="zen_mode_category_reminders_purpose" translatable="false">Whether interruptions from reminder notifications are allowed while the mode is active.</string>
+    <string name="zen_mode_category_events_purpose" translatable="false">Whether interruptions from calendar event notifications are allowed while the mode is active.</string>
+
+    <!-- Modes > [Mode] > Display Settings -->
+    <string name="zen_mode_display_screen_purpose" translatable="false">Allows users to configure what device effects (e.g. suppress always-on display, force dark theme, etc.) are applied while the mode is active.</string>
+    <string name="zen_mode_effect_grayscale_purpose" translatable="false">Whether the screen content will be displayed in grayscale instead of full color while the mode is active.</string>
+    <string name="zen_mode_effect_keep_screen_dark_purpose" translatable="false">Whether the always-on display will be temporarily suppressed while the mode is active.</string>
+    <string name="zen_mode_effect_dim_wallpaper_purpose" translatable="false">Whether the launcher and lock-screen wallpapers will be dimmed while the mode is active.</string>
+    <string name="zen_mode_effect_dark_theme_purpose" translatable="false">Whether the device will use Dark Theme while the mode is active.</string>
+
+    <!-- Modes > [Mode] > Display Settings > Display options for filtered notifications -->
+    <string name="zen_mode_notif_vis_screen_purpose" translatable="false">Allows users to configure what happens to notifications that do NOT break through the mode\'s filter. For example, whether they should pop-in when they arrive, be shown in the notification shade at all, etc.</string>
+    <string name="zen_mode_visual_effect_do_not_turn_on_screen" translatable="false">Whether filtered notifications are prevented from turning on the screen when it is off.</string>
+    <string name="zen_mode_visual_effect_do_not_wake" translatable="false">Whether filtered notifications are prevented from waking the device when the screen is off.</string>
+    <string name="zen_mode_visual_effect_hide_in_list" translatable="false">Whether filtered notifications are hidden in the notification list, when the user opens the shade.</string>
+    <string name="zen_mode_visual_effect_do_not_pop_up" translatable="false">Whether filtered notifications are prevented from \"popping up\" when the device is in use.</string>
 
     <!-- Stylus -->
     <string name="api_stylus_screen_purpose" translatable="false">Allows configuring behavior and viewing details for a specific connected stylus, including enabling handwriting in text fields and managing physical button presses.</string>
@@ -782,8 +976,6 @@
     <!-- App Functions State Sources purposes -->
     <string name="app_version_purpose" translatable="false">The version name of the application</string>
     <string name="app_package_purpose" translatable="false">The package name of the application</string>
-    <string name="battery_saver_reminders_purpose" translatable="false">Whether or not Battery Saver reminders are enabled</string>
-    <string name="global_notification_bubbles_purpose" translatable="false">Whether or not notification bubbles are enabled globally</string>
     <string name="lock_screen_notification_global_pref_purpose" translatable="false">Whether notifications are shown on the lock screen</string>
     <string name="has_managed_profile_purpose" translatable="false">Whether the device has a managed profile</string>
     <string name="media_output_purpose" translatable="false">The current media output device</string>
@@ -793,7 +985,6 @@
     <string name="mobile_data_usage_background_purpose" translatable="false">The background mobile data usage for the current cycle</string>
     <string name="sim_enabled_purpose" translatable="false">Whether the SIM is enabled</string>
     <string name="mobile_data_used_purpose" translatable="false">The amount of mobile data used on this SIM</string>
-    <string name="notification_history_enabled_purpose" translatable="false">Whether notification history is enabled, which allows users to view a list of recently dismissed notifications and see where they came from.</string>
     <string name="app_notifications_enabled_purpose" translatable="false">Whether notifications are enabled for the application</string>
     <string name="app_last_notification_time_purpose" translatable="false">The time since the last notification was received from the application</string>
     <string name="app_last_used_time_purpose" translatable="false">The time since the application was last used</string>
@@ -801,9 +992,120 @@
     <string name="wifi_network_name_purpose" translatable="false">The name of the Wi-Fi network</string>
     <string name="wifi_is_connected_purpose" translatable="false">Whether the device is currently connected to this Wi-Fi network</string>
     <string name="wifi_auto_connect_purpose" translatable="false">Whether the device automatically connects to this Wi-Fi network</string>
+    <string name="wifi_security_purpose" translatable="false">The security type of the Wi-Fi network</string>
+    <string name="wifi_network_usage_purpose" translatable="false">Whether the Wi-Fi network is treated as metered, unmetered, or determined automatically</string>
+    <string name="wifi_network_usage_customenum_description" translatable="false">Options for Wi-Fi network usage</string>
+    <string name="wifi_metered_auto_purpose" translatable="false">Detect automatically</string>
+    <string name="wifi_metered_metered_purpose" translatable="false">Treat as metered</string>
+    <string name="wifi_metered_unmetered_purpose" translatable="false">Treat as unmetered</string>
+    <string name="wifi_share_network_purpose" translatable="false">Whether the Wi-Fi network is shared with other users on the device</string>
+    <string name="wifi_allow_edit_network_purpose" translatable="false">Whether other users on the device are allowed to edit this saved Wi-Fi network</string>
     <string name="zen_mode_dnd_active_purpose" translatable="false">Whether Do Not Disturb mode is active</string>
     <string name="zen_mode_bedtime_active_purpose" translatable="false">Whether Bedtime mode is active</string>
-    <string name="nfc_enabled_purpose" translatable="false">Whether NFC is enabled</string>
     <string name="mobile_network_data_roaming_enabled_purpose" translatable="false">Whether data roaming is enabled for the mobile network.</string>
     <string name="auto_select_network_purpose" translatable="false">Whether the device automatically selects the best available mobile network or requires the user to manually choose one.</string>
+    <string name="billing_cycle_pref_screen_api_purpose" translatable="false">Allows users to configure mobile data usage cycles, set data usage warnings, and establish hard data limits to manage cellular data consumption.</string>
+    <string name="data_warning_switch_purpose" translatable="false">Whether to enable mobile data usage warnings when approaching the set limit.</string>
+    <string name="data_warning_value_purpose" translatable="false">The data warning value in bytes. The valid range can be a positive long integer or -1 (meaning the Data warning function is turned off).</string>
+    <string name="data_limit_switch_purpose" translatable="false">Whether to enable mobile data usage limits.</string>
+    <string name="data_limit_value_purpose" translatable="false">The data limit value in bytes. The valid range can be a positive long integer or -1 (meaning the Data limit function is turned off).</string>
+    <!-- Hearing device control screen start -->
+    <string name="hearing_device_control_purpose" translatable="false">Allows users to directly adjust and control current active settings, such as switching preset programs, changing ambient volume or configuring the input microphone routing, for a specific connected hearing device.</string>
+    <string name="hearing_device_bluetooth_address_purpose" translatable="false">The MAC address of the connected Bluetooth hearing device.</string>
+    <string name="hearing_device_bluetooth_address_description" translatable="false">A MAC address of a connected Bluetooth hearing device.</string>
+    <string name="hearing_device_ambient_volume_purpose" translatable="false">Allows the user to view or adjust the current ambient volume level of the hearing device.</string>
+    <string name="hearing_device_preset_purpose" translatable="false">Allows the user to view or change the active preset program (e.g. Restaurant, Outdoors) currently running on the hearing device.</string>
+    <string name="hearing_device_preset_description" translatable="false">A preset program (e.g. Restaurant, Outdoors) of a hearing device.</string>
+    <!-- Hearing device control screen end -->
+    <string name="ethernet_screen_purpose" translatable="false">Allows the user to view the connectivity status, network configuration details (such as IP address and DNS), and data usage for a wired Ethernet connection.</string>
+    <string name="manage_storage_screen_purpose" translatable="false">Allows the user to enable and configure the Storage manager to automatically free up device space by removing photos and videos that have already been backed up to the cloud.</string>
+    <string name="files_browse_purpose" translatable="false">Allows the user to browse, search, and manage files stored on the device across different categories like images, videos, and downloads to help identify and remove content to free up storage space.</string>
+    <string name="device_finders_subpage_screen_purpose" translatable="false">Provides options and settings for device finding services, allowing the user to locate, lock, or erase a lost device.</string>
+    <string name="mouse_keys_screen_purpose" translatable="false">Allows users to manage mouse keys settings, enabling them to control the mouse pointer using the physical keyboard.</string>
+    <string name="mouse_keys_main_switch_purpose" translatable="false">Controls whether the mouse keys feature is enabled, allowing the mouse pointer to be moved using the physical keyboard.</string>
+    <string name="mouse_keys_shortcut_preference_purpose" translatable="false">Controls whether the accessibility shortcut is enabled for quickly toggling the mouse keys feature.</string>
+    <string name="mouse_keys_acceleration_slider_purpose" translatable="false">Controls the acceleration of the mouse pointer when moved using the physical keyboard.</string>
+    <string name="mouse_keys_max_speed_slider_purpose" translatable="false">Controls the maximum speed of the mouse pointer when moved using the physical keyboard.</string>
+    <string name="mouse_keys_use_primary_keys_preference_purpose" translatable="false">Controls whether the primary keys (letters and numbers) on the physical keyboard can be used to control the mouse pointer.</string>
+    <!-- Gesture Navigation Settings screen begin -->
+    <string name="gesture_navigation_settings_screen_purpose" translatable="false">Allows users to configuring Gesture Navigation settings and access the Gesture Navigation Demo.</string>
+    <string name="use_assistant_gesture_corner_swipe_purpose" translatable="false">Whether to enable swipe up to invoke assistant.</string>
+    <string name="use_gesture_left_back_sensitivity_purpose" translatable="false">Back sensitivity level of the left edge with normal value 1 in range of 0 to 2. Value 0 has the lowest sensitivity level and value 2 has the highest sensitivity level.</string>
+    <string name="use_gesture_right_back_sensitivity_purpose" translatable="false">Back sensitivity level of the right edge with normal value 1 in range of 0 to 2. Value 0 has the lowest sensitivity level and 2 has the highest sensitivity level.</string>
+    <!-- Gesture Navigation Settings screen end -->
+    <!-- Gesture Navigation Demo Api screen begin -->
+    <string name="gesture_navigation_tutorial_purpose" translatable="false">Learn how to use gestures to navigate between screens on your phone and discover navigation best practices.</string>
+    <!-- Gesture Navigation Demo Api screen end -->
+    <!-- Gesture Navigation Mode screen begin -->
+    <string name="gesture_navigation_mode_screen_purpose" translatable="false">Allows users to manage the device\'s navigation mode. This includes choosing between Gesture Navigation and 3-Button Navigation.</string>
+    <string name="use_navigation_mode_purpose" translatable="false">Picker between available navigation modes.</string>
+    <!-- Gesture Navigation Mode screen end -->
+    <string name="keyboard_repeat_keys_screen_purpose" translatable="false">Allows users to manage physical keyboard repeat key settings, including enabling or disabling repeat keys, adjusting the delay before a key starts repeating, and setting the rate at which a key repeats.</string>
+    <string name="keyboard_repeat_keys_toggle_purpose" translatable="false">Controls whether pressing and holding a key on a physical keyboard will repeatedly input that key.</string>
+    <string name="keyboard_repeat_keys_timeout_purpose" translatable="false">Controls the amount of time a physical keyboard key must be held down before it starts repeating.</string>
+    <string name="keyboard_repeat_keys_delay_purpose" translatable="false">Controls the speed or rate at which a physical keyboard key repeats once it has started repeating.</string>
+    <!-- System Settings screen begin -->
+    <string name="system_settings_screen_purpose" translatable="false">Allows users to modify settings that are directly available within the System Settings page. This includes modifying the circle to search toggle.</string>
+    <string name="search_gesture_press_hold_purpose" translatable="false">Whether touch and hold of the home button or the navigation handle will enter circle to search mode.</string>
+    <!-- System Settings screen end -->
+    <string name="app_lock_settings_screen_purpose" translatable="false">Allows users to configure app lock settings and select which apps require authentication for access.</string>
+    <string name="private_space_auth_purpose" translatable="false">Authenticates to open and manage an existing private Space or initiates the setup of a new private space</string>
+    <!-- Binary Transparency screen begin -->
+    <string name="binary_transparency_screen_purpose" translatable="false">Allows users to verify the integrity of their device by validating its software information locally or via a trusted device.</string>
+    <!-- Binary Transparency screen end -->
+    <!-- 3 Button Navigation Settings screen begin -->
+    <string name="three_button_nav_settings_screen_purpose" translatable="false">Allows users to configure Three Button Navigation settings such as the button order.</string>
+    <string name="button_order_purpose" translatable="false">Allows users to configure the button order displayed on the 3-button navigation bar.</string>
+    <string name="button_order_options_description" translatable="false">Options for the order of the navigation buttons.</string>
+    <!-- 3 Button Navigation Settings screen end -->
+    <!-- Status Bar settings begin -->
+    <string name="status_bar_settings_screen_purpose" translatable="false">Manage status bar settings</string>
+    <string name="status_bar_agent_task_toggle_purpose" translatable="false">Allows users to allow or disallow the assistant agent showing updates for state and tasks in the Status Bar.</string>
+    <string name="battery_percentage_visibility_toggle_purpose" translatable="false">Control whether the battery percentage text is shown next to the battery icon in the status bar.</string>
+    <string name="mute_icon_visibility_toggle_purpose" translatable="false">Control visibility of the mute icon, which indicates if the phone is set to silent or mute.</string>
+    <string name="vibrate_icon_visibility_toggle_purpose" translatable="false">Control visibility of the vibrate icon, which indicates if the phone is set to vibrate mode.</string>
+    <string name="notification_icons_status_visibility_toggle_purpose" translatable="false">Control visibility of notification icons in the status bar (e.g. show all, hide silent, or show none).</string>
+    <!-- Status Bar settings end -->
+    <!-- App Pinning Screen API -->
+    <string name="screen_pinning_settings_screen_purpose" translatable="false">Allows users to configure app pinning, which locks the device to a single app to prevent access to other apps and data.</string>
+    <string name="screen_pinning_use_app_pinning_purpose" translatable="false">Whether app pinning is enabled. When enabled, you can pin apps to keep them in view.</string>
+    <string name="screen_pinning_use_screen_lock_purpose" translatable="false">Whether to require unlocking the device (PIN, pattern, or password) before unpinning an app.</string>
+    <string name="game_controller_device_descriptor_param_purpose" translatable="false">Which game controller to manage settings for.</string>
+    <string name="game_controller_device_descriptor_param_description" translatable="false">The unique descriptor string identifying the game controller device.</string>
+    <string name="game_controller_screen_purpose" translatable="false">Allows users to customize button and axis remapping for connected game controllers.</string>
+    <string name="game_controller_list_screen_purpose" translatable="false">Allows users to view a list of connected game controllers and select one to configure its settings.</string>
+    <string name="physical_keyboard_screen_purpose" translatable="false">Allows users to manage settings specific to connected physical hardware keyboards, such as keyboard layouts and shortcuts.</string>
+    <string name="keyboard_layout_picker_device_descriptor_param_purpose" translatable="false">Which physical keyboard to select the layout for.</string>
+    <string name="keyboard_layout_picker_device_descriptor_param_description" translatable="false">The unique descriptor string identifying the physical keyboard device.</string>
+    <string name="keyboard_layout_picker_screen_purpose" translatable="false">Allows users to select and configure the keyboard layout (such as QWERTY, Dvorak) for a connected physical keyboard.</string>
+
+    <string name="work_mode_purpose" translatable="false">Whether to pause work apps.</string>
+    <string name="contacts_search_purpose" translatable="false">Whether work apps should show up alongside personal apps in the search functionality.</string>
+    <string name="contacts_search_preference_availability" translatable="false">Whether the functionality of work apps showing up in search is available or not.</string>
+    <string name="contacts_search_set_precondition" translatable="false">Requirements for toggling whether work apps show up in personal apps search.</string>
+    <string name="auto_rotate_preference_purpose" translatable="false">Whether automatic screen rotation is enabled.</string>
+    <string name="face_based_auto_rotate_preference_purpose" translatable="false">Whether camera-based face detection screen rotation is enabled.</string>
+    <string name="gesture_double_tap_screen_to_sleep_screen_purpose" translatable="false">Allows the user to locate the double tap to sleep gesture settings page.</string>
+    <string name="gesture_double_tap_screen_to_sleep_switch_purpose" translatable="false">Allows the user to enable or disable the feature that turns the screen off when double tapping an empty space on the lock screen or home screen.</string>
+
+    <!-- Associated Devices -->
+    <string name="associated_device_list_screen_purpose" translatable="false">Allows users to view a list of associated devices and manage their settings.</string>
+    <string name="associated_device_details_screen_purpose" translatable="false">Allows configuring trust settings and viewing details for a specific associated device, including enabling UI Automation and Personal Context Sync.</string>
+    <string name="associated_device_id_parameter_purpose" translatable="false">The unique association ID representing the specific associated device to be configured.</string>
+    <string name="associated_device_screen_automation_purpose" translatable="false">Whether the associated device is allowed to perform context-aware AI screen automation.</string>
+    <string name="associated_device_proactive_assistance_purpose" translatable="false">Whether the associated device is allowed to sync context data for personalized proactive assistance.</string>
+    <string name="device_access_since_last_unlock_purpose" translatable="false">Allows users to configure how long associated devices retain access after their phone is unlocked.</string>
+
+    <string name="personal_context_settings_purpose" translatable="false">Allows users to manage Proactive Assistance settings, including enabling or disabling the Proactive Assistance feature.</string>
+    <string name="personal_context_main_switch_purpose" translatable="false">Whether the Proactive Assistance feature is enabled, allowing it to use screen content, notifications, and app data to show suggestions.</string>
+
+    <!-- Recently opened apps purposes -->
+    <string name="recently_opened_apps_screen_purpose" translatable="false">Provides information about recently opened applications and their usage statistics.</string>
+    <string name="recently_opened_apps_package_purpose" translatable="false">The package name of the recently opened application.</string>
+    <string name="recently_opened_apps_precondition" translatable="false">The application must be among the top recently opened apps by the user.</string>
+    <string name="recently_opened_apps_not_recent_reason" translatable="false">This application is not currently among the top recently opened applications.</string>
+
+    <string name="physical_keyboard_attached_purpose" translatable="false">Whether or not a physical keyboard is attached</string>
+    <string name="security_settings_face_pref_screen_purpose" translatable="false">Allows users to set up and manage face unlock settings, such as unlocking the device, authenticating within apps (if supported), requiring attention or confirmation, and skipping the lockscreen.</string>
+    <string name="security_settings_fingerprint_pref_screen_purpose" translatable="false">Allows users to set up and manage fingerprint unlock settings, such as unlocking the device, authenticating within apps, and managing fingerprint models.</string>
 </resources>

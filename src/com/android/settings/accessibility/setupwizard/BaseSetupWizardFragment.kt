@@ -22,10 +22,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.IdRes
 import androidx.annotation.LayoutRes
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.google.android.setupdesign.GlifRecyclerLayout
+import com.google.android.setupdesign.items.AbstractItemHierarchy
 import com.google.android.setupdesign.items.IItem
-import com.google.android.setupdesign.items.Item
 import com.google.android.setupdesign.items.RecyclerItemAdapter
 
 /** Base fragment for Accessibility Setup Wizard screens that utilize a [GlifRecyclerLayout]. */
@@ -34,9 +35,11 @@ abstract class BaseSetupWizardFragment : Fragment(), RecyclerItemAdapter.OnItemS
 
     @get:IdRes abstract val glifLayoutId: Int
 
-    abstract fun createControllers(adapter: RecyclerItemAdapter): Map<Int, BaseItemController>
+    abstract fun createControllers(adapter: RecyclerItemAdapter): Map<Int, BaseItemController<*>>
 
-    private var controllers: Map<Int, BaseItemController> = emptyMap()
+    private var controllers: Map<Int, BaseItemController<*>> = emptyMap()
+
+    private var focusDelegate: SudRecyclerViewFocusDelegate? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -48,15 +51,42 @@ abstract class BaseSetupWizardFragment : Fragment(), RecyclerItemAdapter.OnItemS
         super.onViewCreated(view, savedInstanceState)
 
         val layout = view.findViewById<GlifRecyclerLayout>(glifLayoutId)
+        ViewCompat.setAccessibilityPaneTitle(view, layout.headerText)
         val adapter = layout.adapter as RecyclerItemAdapter
         adapter.setOnItemSelectedListener(this)
 
         controllers = createControllers(adapter)
         controllers.values.forEach { it.initialize() }
+        if (savedInstanceState != null) {
+            controllers.forEach { (id, controller) ->
+                val controllerState = savedInstanceState.getBundle(getControllerKey(id))
+                if (controllerState != null) {
+                    controller.onRestoreInstanceState(controllerState)
+                }
+            }
+        }
+
+        val recyclerView = layout.recyclerView
+        // Disable RecyclerView item animations to prevent unwanted visual flicker or jank
+        recyclerView.setItemAnimator(null)
+        focusDelegate = SudRecyclerViewFocusDelegate(recyclerView)
+        focusDelegate?.onRestoreInstanceState(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        focusDelegate?.onSaveInstanceState(outState)
+        controllers.forEach { (id, controller) ->
+            val controllerState = Bundle()
+            controller.onSaveInstanceState(controllerState)
+            if (!controllerState.isEmpty) {
+                outState.putBundle(getControllerKey(id), controllerState)
+            }
+        }
     }
 
     override fun onItemSelected(item: IItem) {
-        val itemId = (item as? Item)?.id ?: return
+        val itemId = (item as? AbstractItemHierarchy)?.getId() ?: return
         controllers[itemId]?.onItemSelected(requireActivity())
     }
 
@@ -70,6 +100,24 @@ abstract class BaseSetupWizardFragment : Fragment(), RecyclerItemAdapter.OnItemS
         controllers.values.forEach { it.onStop() }
     }
 
-    protected fun findItem(adapter: RecyclerItemAdapter, @IdRes id: Int): Item? =
-        adapter.findItemById(id)?.getItemAt(0) as? Item
+    @Suppress("UNCHECKED_CAST")
+    protected fun <T : IItem> findItem(adapter: RecyclerItemAdapter, @IdRes id: Int): T? =
+        adapter.findItemById(id)?.let { (it as? T) ?: (it.getItemAt(0) as? T) }
+
+    /**
+     * Generates a unique state key for a controller based on its ID.
+     *
+     * Using a prefixed string instead of the raw integer ID prevents potential key collisions with
+     * other internal fragment state or system-level Bundle keys.
+     */
+    private fun getControllerKey(id: Int): String = "$KEY_CONTROLLER_PREFIX$id"
+
+    companion object {
+        /**
+         * Prefix used for controller state keys in the saved instance state [Bundle]. This provides
+         * a namespace for controller data, making the bundle easier to debug and safer from key
+         * collisions.
+         */
+        private const val KEY_CONTROLLER_PREFIX = "controller_state_"
+    }
 }

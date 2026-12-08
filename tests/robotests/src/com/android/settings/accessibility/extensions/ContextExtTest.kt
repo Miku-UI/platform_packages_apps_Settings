@@ -42,26 +42,30 @@ class ContextExtTest {
 
     @Test
     @TestParameters(
-        "{supportMagnificationArea: false, hasWindowMagnificationFeature: false, expectSupported: false}",
-        "{supportMagnificationArea: false, hasWindowMagnificationFeature: true, expectSupported: false}",
-        "{supportMagnificationArea: true, hasWindowMagnificationFeature: false, expectSupported: false}",
-        "{supportMagnificationArea: true, hasWindowMagnificationFeature: true, expectSupported: true}",
+        "{hasWindowMagnificationFeature: false, expectSupported: false}",
+        "{hasWindowMagnificationFeature: true, expectSupported: true}",
     )
     fun isWindowMagnificationSupported(
-        supportMagnificationArea: Boolean,
         hasWindowMagnificationFeature: Boolean,
         expectSupported: Boolean,
     ) {
-        SettingsShadowResources.overrideResource(
-            com.android.internal.R.bool.config_magnification_area,
-            supportMagnificationArea,
-        )
         shadowPackageManager.setSystemFeature(
             PackageManager.FEATURE_WINDOW_MAGNIFICATION,
             hasWindowMagnificationFeature,
         )
 
         assertThat(appContext.isWindowMagnificationSupported()).isEqualTo(expectSupported)
+    }
+
+    @Test
+    @TestParameters(
+        "{hasPcFeature: false, expectedReturnValue: false}",
+        "{hasPcFeature: true, expectedReturnValue: true}",
+    )
+    fun isDesktop(hasPcFeature: Boolean, expectedReturnValue: Boolean) {
+        shadowPackageManager.setSystemFeature(PackageManager.FEATURE_PC, hasPcFeature)
+
+        assertThat(appContext.isDesktop()).isEqualTo(expectedReturnValue)
     }
 
     @Test
@@ -86,7 +90,25 @@ class ContextExtTest {
     }
 
     @Test
-    fun isInSetupWizard_contextIsNotActivity_returnFalse() {
+    fun isInSetupWizard_contextIsApplicationContext_returnFalse() {
         assertThat(appContext.isInSetupWizard()).isFalse()
+    }
+
+    @Test
+    fun isInSetupWizard_contextIsContextWrapper_returnTrue() {
+        var activityController: ActivityController<ComponentActivity>? = null
+        try {
+            activityController =
+                ActivityController.of(
+                        ComponentActivity(),
+                        Intent().apply { putExtra(EXTRA_IS_SETUP_FLOW, true) },
+                    )
+                    .create()
+            val contextWrapper = android.content.ContextWrapper(activityController.get())
+
+            assertThat(contextWrapper.isInSetupWizard()).isTrue()
+        } finally {
+            activityController?.destroy()
+        }
     }
 }

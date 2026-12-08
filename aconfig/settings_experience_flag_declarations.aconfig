@@ -12,11 +12,9 @@ flag {
 }
 
 flag {
-    name: "receive_troubleshooting_message"
+    name: "receive_troubleshooting_message_on_internet_dialog"
     namespace: "settings_experience"
     description: "Receive troubleshooting messages from another process."
-    bug: "443861431"
-    metadata {
-        purpose: PURPOSE_BUGFIX
-    }
+    bug: "473410103"
 }
+

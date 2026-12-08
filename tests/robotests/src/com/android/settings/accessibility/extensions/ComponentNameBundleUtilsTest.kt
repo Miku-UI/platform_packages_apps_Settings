@@ -141,8 +141,10 @@ class ComponentNameBundleUtilsTest {
     }
 
     private fun setCatalystUseKeyParameters(value: Boolean) {
-        CatalystFlagProviderFactory.setProvider(object : CatalystFlagProvider {
-            override fun catalystUseKeyParameters() = value
-        })
+        CatalystFlagProviderFactory.setProvider(
+            object : CatalystFlagProvider {
+                override fun catalystUseKeyParameters() = value
+            }
+        )
     }
 }

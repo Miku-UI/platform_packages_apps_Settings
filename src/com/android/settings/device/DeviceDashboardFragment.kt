@@ -16,20 +16,26 @@
 
 package com.android.settings.device
 
-import android.os.Bundle
+import android.app.settings.SettingsEnums
 import android.content.Context
+import android.os.Bundle
 import android.provider.SearchIndexableResource
 import com.android.settings.R
 import com.android.settings.dashboard.DashboardFragment
+import com.android.settings.print.PrintSettingPreferenceController
 import com.android.settings.search.BaseSearchIndexProvider
 import com.android.settings.utils.DesktopSettingsUtils
 import com.android.settingslib.search.SearchIndexable
-import android.app.settings.SettingsEnums
 
 @SearchIndexable(forTarget = SearchIndexable.ALL)
 class DeviceDashboardFragment : DashboardFragment() {
 
     override fun getMetricsCategory(): Int = SettingsEnums.SETTINGS_DEVICE_CATEGORY
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        use(PrintSettingPreferenceController::class.java).init(this)
+    }
 
     override fun onCreate(icicle: Bundle?) {
         super.onCreate(icicle)
@@ -51,7 +57,7 @@ class DeviceDashboardFragment : DashboardFragment() {
             object : BaseSearchIndexProvider() {
                 override fun getXmlResourcesToIndex(
                     context: Context,
-                    enabled: Boolean
+                    enabled: Boolean,
                 ): List<SearchIndexableResource> {
                     val result = ArrayList<SearchIndexableResource>()
                     if (DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(context)) {

@@ -32,7 +32,6 @@ import androidx.annotation.Nullable;
 import com.android.internal.util.ArrayUtils;
 import com.android.settings.core.InstrumentedPreferenceFragment;
 import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoController;
-import com.android.settings.fuelgauge.batteryusage.BatteryAdvanceInfoDialog;
 import com.android.settings.fuelgauge.batteryusage.BatteryDiffData;
 import com.android.settings.fuelgauge.batteryusage.BatteryEvent;
 import com.android.settings.fuelgauge.batteryusage.DataProcessor;
@@ -190,18 +189,21 @@ public class PowerUsageFeatureProviderImpl implements PowerUsageFeatureProvider 
 
     @Override
     @Nullable
-    public BatteryAdvanceInfoDialog getBatteryAdvanceInfoDialog() {
+    public BatteryAdvanceInfoController getBatteryAdvanceInfoController(
+            Context context,
+            Lifecycle lifecycle,
+            InstrumentedPreferenceFragment fragment,
+            BatteryAdvanceInfoController.BatteryAdvanceInfoCallback callback) {
         return null;
     }
 
     @Override
-    @Nullable
-    public BatteryAdvanceInfoController getBatteryAdvanceInfoController(
-            Context context,
-            Lifecycle lifecycle,
-            InstrumentedPreferenceFragment fragment) {
-        return null;
+    public boolean isBatteryAdvanceInfoVersionEligible(Context context) {
+        return false;
     }
+
+    @Override
+    public void launchBatteryAdvanceInfoMenu(Context context) {}
 
     @Override
     public boolean isSmartBatterySupported() {
@@ -303,6 +305,11 @@ public class PowerUsageFeatureProviderImpl implements PowerUsageFeatureProvider 
 
     @Override
     public boolean isBatteryUsageReattributeEnabled() {
+        return false;
+    }
+
+    @Override
+    public boolean isAccumulatedBatteryUsageStatsDumpEnabled() {
         return false;
     }
 

@@ -26,8 +26,8 @@ import android.os.UserHandle;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.android.settings.flags.Flags;
 import com.android.settingslib.bluetooth.BluetoothUtils;
+import com.android.settingslib.bluetooth.CachedBluetoothDevice;
 import com.android.settingslib.bluetooth.LocalBluetoothManager;
 
 /**
@@ -66,8 +66,13 @@ public final class BluetoothPairingRequest extends BroadcastReceiver {
                     + " isLateBonding="
                     + mBluetoothManager.getCachedDeviceManager().isLateBonding(device));
 
-            if (Flags.enableBondingLossUiFix()
-                    && pairingContext == BluetoothDevice.PAIRING_CONTEXT_REPAIRING
+            CachedBluetoothDevice cachedDevice =
+                    mBluetoothManager.getCachedDeviceManager().findDevice(device);
+            if (cachedDevice != null) {
+                cachedDevice.setPairingVariant(pairingVariant);
+            }
+
+            if (pairingContext == BluetoothDevice.PAIRING_CONTEXT_REPAIRING
                     && BluetoothUtils.isExclusivelyManagedBluetoothDevice(context, device)) {
                 Log.d(TAG, "Skip handling repairing for exclusively-managed device.");
                 return;

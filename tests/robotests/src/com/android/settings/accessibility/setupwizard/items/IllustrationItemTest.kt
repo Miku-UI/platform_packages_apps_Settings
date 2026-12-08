@@ -38,11 +38,19 @@ import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.common.truth.Truth.assertThat
 import com.google.testing.junit.testparameterinjector.TestParameters
 import java.io.ByteArrayInputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.clearInvocations
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -51,15 +59,44 @@ import org.mockito.kotlin.stub
 import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestParameterInjector
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowLooper
 
 /** Tests for [IllustrationItem]. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestParameterInjector::class)
 class IllustrationItemTest {
 
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val illustrationItem: IllustrationItem = IllustrationItem()
-    private val rootView: View =
-        LayoutInflater.from(context).inflate(R.layout.setup_illustration_item, null)
+    private var _rootView: View? = null
+    private var rootView: View
+        get() {
+            if (_rootView == null) {
+                _rootView =
+                    LayoutInflater.from(context).inflate(R.layout.setup_illustration_item, null)
+            }
+            return _rootView!!
+        }
+        set(value) {
+            _rootView = value
+        }
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        _rootView?.findViewById<LottieAnimationView>(R.id.sud_item_illustration)?.let {
+            it.setImageDrawable(null)
+            it.cancelAnimation()
+        }
+        _rootView = null
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun onBindView_setsImageDrawable() {
@@ -67,6 +104,7 @@ class IllustrationItemTest {
         illustrationItem.imageDrawable = drawable
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         val illustrationView =
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
@@ -86,6 +124,7 @@ class IllustrationItemTest {
         illustrationItem.imageResId = resId
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         val illustrationView =
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
@@ -98,6 +137,7 @@ class IllustrationItemTest {
         illustrationItem.onBindListener = listener
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         val illustrationView =
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
@@ -110,16 +150,20 @@ class IllustrationItemTest {
         illustrationItem.contentDescription = testDescription
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         val illustrationView =
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
-        assertThat(illustrationView.contentDescription.toString()).isEqualTo(testDescription)
+        assertThat(illustrationView.contentDescription).isEqualTo(testDescription)
     }
 
     @Test
     fun onBindView_isLottieAnimationButNoDescription_setsDefaultContentDescription() {
         val imageUri = Uri.parse("content://test/lottie.json")
-        val rootView =
+        val contentResolver = shadowOf(context.contentResolver)
+        val validLottieJson = "{}".toByteArray()
+        contentResolver.registerInputStream(imageUri, ByteArrayInputStream(validLottieJson))
+        rootView =
             setupMockLottieAnimationView<AnimationDrawable>(
                 context,
                 imageUri,
@@ -131,6 +175,7 @@ class IllustrationItemTest {
         illustrationItem.contentDescription = null
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         val defaultDescription =
             context.getString(IllustrationR.string.settingslib_illustration_content_description)
@@ -140,7 +185,10 @@ class IllustrationItemTest {
     @Test
     fun onBindView_updatesAccessibilityActions() {
         val imageUri = Uri.parse("content://test/lottie.json")
-        val rootView =
+        val contentResolver = shadowOf(context.contentResolver)
+        val validLottieJson = "{}".toByteArray()
+        contentResolver.registerInputStream(imageUri, ByteArrayInputStream(validLottieJson))
+        rootView =
             setupMockLottieAnimationView<AnimationDrawable>(
                 context,
                 imageUri,
@@ -151,6 +199,7 @@ class IllustrationItemTest {
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         assertThat(illustrationView.accessibilityDelegate).isNotNull()
     }
@@ -177,7 +226,7 @@ class IllustrationItemTest {
 
     @Test
     fun setImageDrawable_clearsOtherResources() {
-        illustrationItem.imageUri = Uri.parse("content://test")
+        illustrationItem.imageResId = 123
 
         val drawable = ColorDrawable(Color.BLUE)
         illustrationItem.imageDrawable = drawable
@@ -187,7 +236,7 @@ class IllustrationItemTest {
 
     @Test
     fun setImageResId_clearsOtherResources() {
-        illustrationItem.imageUri = Uri.parse("content://test")
+        illustrationItem.imageDrawable = ColorDrawable(Color.RED)
 
         val resId = 101
         illustrationItem.imageResId = resId
@@ -199,10 +248,11 @@ class IllustrationItemTest {
     fun playAnimationWithUri_animatedVectorDrawable_success() {
         val mockDrawable = mock<AnimatedVectorDrawable>()
         val imageUri = Uri.parse("content://test")
-        val rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
+        rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         verify(mockDrawable).start()
     }
@@ -211,10 +261,11 @@ class IllustrationItemTest {
     fun playAnimationWithUri_animatedImageDrawable_success() {
         val mockDrawable = mock<AnimatedImageDrawable>()
         val imageUri = Uri.parse("content://test")
-        val rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
+        rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         verify(mockDrawable).start()
     }
@@ -223,18 +274,19 @@ class IllustrationItemTest {
     fun playAnimationWithUri_animationDrawable_success() {
         val mockDrawable = mock<AnimationDrawable>()
         val imageUri = Uri.parse("content://test")
-        val rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
+        rootView = setupMockLottieAnimationView(context, imageUri, mockDrawable)
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         verify(mockDrawable).start()
     }
 
     @Test
     fun playLottieAnimationWithUri_verifyFailureListener() {
-        val imageUri = Uri.parse("content://test")
-        val rootView =
+        val imageUri = Uri.parse("content://test/lottie.json")
+        rootView =
             setupMockLottieAnimationView<AnimatedVectorDrawable>(
                 context,
                 imageUri,
@@ -244,6 +296,7 @@ class IllustrationItemTest {
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         verify(animationView).setFailureListener(any())
     }
@@ -251,10 +304,7 @@ class IllustrationItemTest {
     @Test
     fun handleAnimationControl_animatedDrawable_togglesPauseAndResume() {
         val imageUri = Uri.parse("content://test/lottie.json")
-        val contentResolver = shadowOf(context.contentResolver)
-        val validLottieJson = "{}".toByteArray()
-        contentResolver.registerInputStream(imageUri, ByteArrayInputStream(validLottieJson))
-        val rootView =
+        rootView =
             setupMockLottieAnimationView<AnimationDrawable>(
                 context,
                 imageUri,
@@ -264,6 +314,7 @@ class IllustrationItemTest {
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
         assertThat(illustrationItem.isLottieAnimation).isTrue()
         clearInvocations(illustrationView)
 
@@ -279,6 +330,8 @@ class IllustrationItemTest {
         val drawable = ColorDrawable(Color.RED)
         illustrationItem.imageDrawable = drawable
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
+
         val illustrationView =
             spy(rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration))
 
@@ -291,7 +344,7 @@ class IllustrationItemTest {
     @Test
     fun handleImageWithAnimation_withLottieRes_setsIsLottieAnimationTrue() {
         val imageUri = Uri.parse("content://test/lottie.json")
-        val rootView =
+        rootView =
             setupMockLottieAnimationView<AnimationDrawable>(
                 context,
                 imageUri,
@@ -300,6 +353,7 @@ class IllustrationItemTest {
 
         illustrationItem.imageUri = imageUri
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         assertThat(illustrationItem.isLottieAnimation).isTrue()
     }
@@ -310,6 +364,7 @@ class IllustrationItemTest {
         illustrationItem.imageDrawable = drawable
 
         illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         assertThat(illustrationItem.isLottieAnimation).isFalse()
     }
@@ -324,17 +379,20 @@ class IllustrationItemTest {
             rootView.findViewById<LottieAnimationView>(R.id.sud_item_illustration)
         val spyRes =
             spy(context.resources).stub {
-                on { openRawResource(resId) } doReturn
-                    ByteArrayInputStream(data.map { it.toByte() }.toByteArray())
+                on { openRawResource(resId) } doAnswer
+                    {
+                        ByteArrayInputStream(data.map { it.toByte() }.toByteArray())
+                    }
             }
         val spyView = spy(illustrationView).stub { on { resources } doReturn spyRes }
-        val spyRootView =
+        rootView =
             spy(rootView).stub {
                 on { findViewById<View>(R.id.sud_item_illustration) } doReturn spyView
             }
 
         illustrationItem.imageResId = resId
-        illustrationItem.onBindView(spyRootView)
+        illustrationItem.onBindView(rootView)
+        ShadowLooper.idleMainLooper()
 
         assertThat(spyView.visibility).isEqualTo(expected)
     }
@@ -358,13 +416,14 @@ class IllustrationItemTest {
                     on { drawable } doReturn mockDrawable
                     on { postDelayed(runnableCaptor.capture(), any()) } doReturn true
                 }
-            val spyRootView =
+            rootView =
                 spy(rootView).stub {
                     on { findViewById<View>(R.id.sud_item_illustration) } doReturn spyView
                 }
 
             illustrationItem.imageResId = R.raw.accessibility_color_inversion_banner
-            illustrationItem.onBindView(spyRootView)
+            illustrationItem.onBindView(rootView)
+            ShadowLooper.idleMainLooper()
 
             verify(mockDrawable, never()).start()
             verify(spyView).postDelayed(any(), any())
@@ -392,13 +451,14 @@ class IllustrationItemTest {
                     on { context } doReturn spyContext
                     on { drawable } doReturn mockDrawable
                 }
-            val spyRootView =
+            rootView =
                 spy(rootView).stub {
                     on { findViewById<View>(R.id.sud_item_illustration) } doReturn spyView
                 }
 
             illustrationItem.imageResId = R.raw.accessibility_color_inversion_banner
-            illustrationItem.onBindView(spyRootView)
+            illustrationItem.onBindView(rootView)
+            ShadowLooper.idleMainLooper()
 
             verify(mockDrawable).start()
         } finally {

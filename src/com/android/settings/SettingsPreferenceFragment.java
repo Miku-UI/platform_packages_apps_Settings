@@ -20,6 +20,7 @@ import static com.android.settings.SettingsActivity.EXTRA_FRAGMENT_ARG_KEY;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.WindowConfiguration;
 import android.app.admin.DevicePolicyManager;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -27,6 +28,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
@@ -55,6 +57,7 @@ import com.android.settings.restriction.UserRestrictionBindingHelper;
 import com.android.settings.support.actionbar.HelpResourceProvider;
 import com.android.settings.widget.HighlightablePreferenceGroupAdapter;
 import com.android.settings.widget.LoadingViewController;
+import com.android.settings.widget.SingleFocusScrollLinearLayoutManager;
 import com.android.settingslib.CustomDialogPreferenceCompat;
 import com.android.settingslib.CustomEditTextPreferenceCompat;
 import com.android.settingslib.core.instrumentation.Instrumentable;
@@ -179,6 +182,16 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
         RecyclerView recyclerView =
                 super.onCreateRecyclerView(inflater, parent, savedInstanceState);
         recyclerView.setFocusable(false);
+        boolean isFreeform =
+                (getResources().getConfiguration().windowConfiguration.getWindowingMode()
+                        == WindowConfiguration.WINDOWING_MODE_FREEFORM);
+        if (isFreeform) {
+            int bottomPadding = getResources().getDimensionPixelSize(
+                    R.dimen.dashboard_padding_bottom);
+            recyclerView.setClipToPadding(false);
+            recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
+                    recyclerView.getPaddingRight(), bottomPadding);
+        }
         return AccessibilityFragmentUtils.addCollectionInfoToAccessibilityDelegate(recyclerView);
     }
 
@@ -407,7 +420,7 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
 
     @Override
     public RecyclerView.LayoutManager onCreateLayoutManager() {
-        mLayoutManager = new LinearLayoutManager(getContext());
+        mLayoutManager = new SingleFocusScrollLinearLayoutManager(getContext());
         return mLayoutManager;
     }
 

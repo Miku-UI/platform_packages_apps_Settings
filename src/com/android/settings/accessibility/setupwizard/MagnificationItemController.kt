@@ -16,18 +16,23 @@
 
 package com.android.settings.accessibility.setupwizard
 
+import android.app.settings.SettingsEnums
 import androidx.fragment.app.FragmentActivity
 import com.android.settings.R
 import com.google.android.setupdesign.items.Item
 
 /** Controller for the Magnification item in the Accessibility Setup Wizard. */
-class MagnificationItemController(item: Item) : BaseItemController(item) {
+class MagnificationItemController(item: Item) : BaseItemController<Item>(item) {
+
+    override val metricsCategory: Int = SettingsEnums.SUW_ACCESSIBILITY_TOGGLE_SCREEN_MAGNIFICATION
 
     override fun bindData(item: Item) {}
 
     override fun onItemSelected(activity: FragmentActivity) {
+        logItemClick(activity)
         activity.supportFragmentManager
             .beginTransaction()
+            .setSetupWizardTransition(activity)
             .replace(R.id.fragment_container, MagnificationSetupWizardFragment())
             .addToBackStack(null)
             .commit()

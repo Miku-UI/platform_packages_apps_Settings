@@ -27,7 +27,9 @@ import android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
 import com.android.settings.R
 import com.android.settings.core.BasePreferenceController.AVAILABLE
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -46,12 +48,9 @@ class AutoBrightnessApiScreen :
         alreadyPartiallyMigrated = AutoBrightnessScreen::class,
     ) {
     init {
-        flag {
-            Flags.catalystMigration26q2() &&
-                com.android.server.display.feature.flags.Flags.displaySettingsApiScreenSupport()
-        }
+        flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.auto_brightness_preconditions) {
+        precondition(R.string.auto_brightness_preconditions) {
             if (context.autoBrightnessAvailabilityStatus == AVAILABLE) {
                 Allowed
             } else {
@@ -63,7 +62,9 @@ class AutoBrightnessApiScreen :
             key = PREFERENCE_KEY,
             type = AnyBoolean,
             purpose = R.string.auto_brightness_purpose,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 execute {
                     Settings.System.getInt(
@@ -75,7 +76,7 @@ class AutoBrightnessApiScreen :
             }
             set {
                 permissions(WRITE_SETTINGS)
-                preconditions(R.string.auto_brightness_preconditions) {
+                precondition(R.string.auto_brightness_preconditions) {
                     if (
                         UserManager.get(context)
                             .hasBaseUserRestriction(
@@ -103,7 +104,7 @@ class AutoBrightnessApiScreen :
 
     companion object {
         const val KEY = "api_auto_brightness_entry"
-        const val PREFERENCE_KEY = "auto_brightness_entry_preference"
+        const val PREFERENCE_KEY = "prf_adaptive_brightness_enabled"
     }
 }
 // LINT.ThenChange(AutoBrightnessSettings.java, AutoBrightnessPreferenceController.java)

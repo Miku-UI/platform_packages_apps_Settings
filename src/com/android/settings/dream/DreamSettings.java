@@ -25,6 +25,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.ContentObserver;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,8 +34,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CompoundButton;
-import android.widget.CompoundButton.OnCheckedChangeListener;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -51,14 +50,15 @@ import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.dream.DreamBackend;
 import com.android.settingslib.dream.DreamBackend.WhenToDream;
 import com.android.settingslib.search.SearchIndexable;
-import com.android.settingslib.widget.MainSwitchPreference;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // LINT.IfChange
 @SearchIndexable
-public class DreamSettings extends DashboardFragment implements OnCheckedChangeListener {
+public class DreamSettings extends DashboardFragment {
 
     private static final String TAG = "DreamSettings";
     static final String WHILE_CHARGING_ONLY = "while_charging_only";
@@ -69,7 +69,6 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
     private static final String SPACE_PREF_KEY = "dream_space_preference";
     private static final long DREAMS_LIST_REFRESH_DELAY_MS = 1000;
 
-    private MainSwitchPreference mMainSwitchPreference;
     private Button mPreviewButton;
     private Preference mComplicationsTogglePreference;
     private Preference mHomeControllerTogglePreference;
@@ -82,8 +81,7 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
 
     /** A callback that is invoked whenever the selected dream changes. */
     private final DreamPickerController.Callback mCallback = () ->
-            updateSelectedDreamSettingsState(
-                    mMainSwitchPreference != null ? mMainSwitchPreference.isChecked() : false);
+            updateSelectedDreamSettingsState(DreamBackend.getInstance(getContext()).isEnabled());
 
     private final Runnable mRefreshDreamsListRunnable = this::refreshDreamsList;
     private BroadcastReceiver mPackageObserver;
@@ -197,8 +195,19 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
     @VisibleForTesting
     static CharSequence getSummaryTextFromBackend(DreamBackend backend, Context context) {
         if (backend.isEnabled()) {
-            return context.getString(R.string.screensaver_settings_summary_on,
-                    backend.getActiveDreamName());
+            final int selectedCount = backend.getActiveDreams().size();
+
+            if (selectedCount > 1) {
+                int extraCount = selectedCount - 1;
+                String pattern = context.getString(R.string.screensaver_settings_summary_multiple);
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("dream_name", backend.getActiveDreamName());
+                arguments.put("count", extraCount);
+                return android.icu.text.MessageFormat.format(pattern, arguments);
+            } else {
+                return context.getString(R.string.screensaver_settings_summary_on,
+                        backend.getActiveDreamName());
+            }
         } else {
             return context.getString(R.string.screensaver_settings_summary_off);
         }
@@ -265,11 +274,6 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
                 DreamHomeControlsPreferenceController.PREF_KEY
         );
 
-        mMainSwitchPreference = findPreference(MAIN_SWITCH_PREF_KEY);
-        if (mMainSwitchPreference != null) {
-            mMainSwitchPreference.addOnSwitchChangeListener(this);
-        }
-
         setAllPreferencesEnabled(dreamBackend.isEnabled());
 
         if (mDreamPickerController != null) {
@@ -283,13 +287,35 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
         if (dreamsV2()) {
             removePreference(SPACE_PREF_KEY);
         }
+
+        getContext().getContentResolver().registerContentObserver(
+                android.provider.Settings.Secure.getUriFor(
+                        android.provider.Settings.Secure.SCREENSAVER_ENABLED),
+                false, mSettingsObserver);
     }
+
+    private final ContentObserver mSettingsObserver = new ContentObserver(mHandler) {
+        @Override
+        public void onChange(boolean selfChange) {
+            if (getContext() == null) {
+                return;
+            }
+            final DreamBackend backend = DreamBackend.getInstance(getContext());
+            final boolean isEnabled = backend.isEnabled();
+            setAllPreferencesEnabled(isEnabled);
+            if (!dreamsV2() && mPreviewButton != null) {
+                mPreviewButton.setVisibility(isEnabled ? View.VISIBLE : View.GONE);
+                updatePaddingForPreviewButton();
+            }
+        }
+    };
 
     @Override
     public void onDestroy() {
         if (mDreamPickerController != null) {
             mDreamPickerController.removeCallback(mCallback);
         }
+        getContext().getContentResolver().unregisterContentObserver(mSettingsObserver);
 
         super.onDestroy();
     }
@@ -427,15 +453,6 @@ public class DreamSettings extends DashboardFragment implements OnCheckedChangeL
         mPreviewButton.post(() -> {
             mRecyclerView.setPadding(0, 0, 0, mPreviewButton.getMeasuredHeight());
         });
-    }
-
-    @Override
-    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-        setAllPreferencesEnabled(isChecked);
-        if (!dreamsV2()) {
-            mPreviewButton.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-            updatePaddingForPreviewButton();
-        }
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

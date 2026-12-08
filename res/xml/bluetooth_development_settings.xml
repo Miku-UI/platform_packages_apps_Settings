@@ -51,20 +51,6 @@
             android:fragment=
                 "com.android.settings.development.snooplogger.SnoopLoggerFiltersDashboard" />
 
-        <ListPreference
-            android:key="bt_hci_snoop_log_filter_pbap"
-            android:title="@string/bt_hci_snoop_log_filter_pbap_title"
-            android:dialogTitle="@string/bt_hci_snoop_log_filter_summary"
-            android:entries="@array/bt_hci_snoop_log_profile_filter_entries"
-            android:entryValues="@array/bt_hci_snoop_log_profile_filter_values" />
-
-        <ListPreference
-            android:key="bt_hci_snoop_log_filter_map"
-            android:title="@string/bt_hci_snoop_log_filter_map_title"
-            android:dialogTitle="@string/bt_hci_snoop_log_filter_summary"
-            android:entries="@array/bt_hci_snoop_log_profile_filter_entries"
-            android:entryValues="@array/bt_hci_snoop_log_profile_filter_values" />
-
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -76,11 +62,6 @@
             android:key="bluetooth_show_devices_without_names"
             android:title="@string/bluetooth_show_devices_without_names"
             android:summary="@string/bluetooth_show_devices_without_names_summary" />
-
-        <SwitchPreferenceCompat
-            android:key="bluetooth_disable_absolute_volume"
-            android:title="@string/bluetooth_disable_absolute_volume"
-            android:summary="@string/bluetooth_disable_absolute_volume_summary" />
 
         <ListPreference
             android:key="bluetooth_select_avrcp_version"
@@ -135,7 +116,7 @@
             android:title="@string/bluetooth_select_a2dp_codec_type"
             android:dialogTitle="@string/bluetooth_select_a2dp_codec_type_dialog_title"/>
 
-        <com.android.settings.development.bluetooth.BluetoothSampleRateDialogPreference
+        <com.android.settings.development.bluetooth.SampleRateDialogPreference
             android:key="bluetooth_sample_rate_settings"
             android:title="@string/bluetooth_select_a2dp_codec_sample_rate"
             android:dialogTitle="@string/bluetooth_select_a2dp_codec_sample_rate_dialog_title"
@@ -143,7 +124,7 @@
             android:positiveButtonText=""
             android:negativeButtonText="@string/dlg_ok"/>
 
-        <com.android.settings.development.bluetooth.BluetoothBitPerSampleDialogPreference
+        <com.android.settings.development.bluetooth.BitPerSampleDialogPreference
             android:key="bluetooth_bit_per_sample_settings"
             android:title="@string/bluetooth_select_a2dp_codec_bits_per_sample"
             android:dialogTitle="@string/bluetooth_select_a2dp_codec_bits_per_sample_dialog_title"
@@ -151,7 +132,7 @@
             android:positiveButtonText=""
             android:negativeButtonText="@string/dlg_ok"/>
 
-        <com.android.settings.development.bluetooth.BluetoothChannelModeDialogPreference
+        <com.android.settings.development.bluetooth.ChannelModeDialogPreference
             android:key="bluetooth_channel_mode_settings"
             android:title="@string/bluetooth_select_a2dp_codec_channel_mode"
             android:dialogTitle="@string/bluetooth_select_a2dp_codec_channel_mode_dialog_title"
@@ -159,10 +140,10 @@
             android:positiveButtonText=""
             android:negativeButtonText="@string/dlg_ok"/>
 
-        <com.android.settings.development.bluetooth.BluetoothQualityDialogPreference
-            android:key="bluetooth_a2dp_ldac_playback_quality"
-            android:title="@string/bluetooth_select_a2dp_codec_ldac_playback_quality"
-            android:dialogTitle="@string/bluetooth_select_a2dp_codec_ldac_playback_quality_dialog_title"
+        <com.android.settings.development.bluetooth.QualityDialogPreference
+            android:key="bluetooth_a2dp_codec_playback_quality"
+            android:title="@string/bluetooth_select_a2dp_codec_playback_quality"
+            android:dialogTitle="@string/bluetooth_select_a2dp_codec_playback_quality"
             android:dialogLayout="@layout/bluetooth_audio_quality_dialog"
             android:positiveButtonText=""
             android:negativeButtonText="@string/dlg_ok"/>
@@ -173,6 +154,18 @@
             android:dialogTitle="@string/bluetooth_max_connected_audio_devices_dialog_title"
             android:entries="@array/bluetooth_max_connected_audio_devices"
             android:entryValues="@array/bluetooth_max_connected_audio_devices_values" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="bluetooth_advanced_category"
+        android:title="@string/bluetooth_advanced_category"
+        android:order="150">
+
+        <SwitchPreferenceCompat
+            android:key="bt_force_service_discovery"
+            android:title="@string/bt_force_service_discovery_title"
+            android:summary="@string/bt_force_service_discovery_summary" />
 
     </PreferenceCategory>
 

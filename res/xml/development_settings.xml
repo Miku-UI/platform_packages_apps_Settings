@@ -85,11 +85,20 @@
             android:title="@string/enable_16k_pages"
             android:summary="@string/enable_16k_pages_summary"/>
 
+        <SwitchPreferenceCompat
+            android:key="disable_userspace_aoa"
+            android:title="@string/disable_userspace_aoa_title"
+            android:summary="@string/disable_userspace_aoa_summary" />
+
         <Preference
             android:key="running_apps"
             android:title="@string/runningservices_settings_title"
             android:summary="@string/runningservices_settings_summary"
-            android:fragment="com.android.settings.applications.RunningServices" />
+            android:fragment="@string/config_running_services_fragment">
+            <intent
+                android:targetPackage="@string/config_running_services_package"
+                android:targetClass="@string/config_running_services_activity"/>
+        </Preference>
 
         <com.android.settings.development.ColorModePreference
             android:key="picture_color_mode"
@@ -460,11 +469,6 @@
             android:title="@string/transparent_navigation_bar"
             android:summary="@string/transparent_navigation_bar_summary" />
 
-        <com.android.settings.accessibility.colorandmotion.ui.TextCursorBlinkRateSliderPreference
-            android:key="accessibility_text_cursor_blink_interval_ms"
-            android:title="@string/accessibility_text_cursor_blink_rate_title"
-            android:summary="@string/accessibility_text_cursor_blink_rate_summary" />
-
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -498,10 +502,6 @@
             android:key="hwui_force_dark"
             android:title="@string/hwui_force_dark_title"
             android:summary="@string/hwui_force_dark_summary" />
-
-        <SwitchPreferenceCompat
-            android:key="enable_blurs_on_windows"
-            android:title="@string/window_blurs"/>
 
         <SwitchPreferenceCompat
             android:key="force_msaa"

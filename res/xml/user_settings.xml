@@ -57,12 +57,14 @@
         android:key="user_add"
         android:title="@string/user_add_user_or_profile_menu"
         android:icon="@drawable/ic_add_40dp"
+        settings:userRestriction="no_add_user"
         android:order="20"/>
 
     <com.android.settingslib.RestrictedPreference
         android:key="supervised_user_add"
         android:title="@*android:string/supervised_user_creation_label"
         android:icon="@drawable/ic_add_40dp"
+        settings:userRestriction="no_add_user"
         android:order="25"/>
 
     <PreferenceCategory
@@ -82,6 +84,7 @@
         android:key="guest_add"
         android:title="@string/guest_new_guest"
         android:icon="@drawable/ic_add_40dp"
+        settings:userRestriction="no_add_user"
         android:order="55"/>
 
     <com.android.settingslib.RestrictedSwitchPreference
@@ -105,18 +108,23 @@
         android:singleLineTitle="false"
         android:order="65"/>
 
-    <com.android.settingslib.RestrictedSwitchPreference
-        android:key="user_settings_add_users_when_locked"
-        android:title="@string/user_add_on_lockscreen_menu"
-        android:singleLineTitle="false"
-        android:order="105"
-        settings:allowDividerAbove="true"/>
+    <PreferenceCategory
+        android:key="user_settings_category"
+        android:order="100">
 
-    <com.android.settingslib.RestrictedPreference
-        android:key="timeout_to_dock_user_preference"
-        android:title="@string/switch_to_dock_user_when_docked"
-        android:order="106"
-        android:fragment="com.android.settings.users.TimeoutToDockUserSettings"
-        settings:controller="com.android.settings.users.TimeoutToDockUserPreferenceController"/>
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="user_settings_add_users_when_locked"
+            android:title="@string/user_add_on_lockscreen_menu"
+            android:singleLineTitle="false"
+            android:order="105"/>
+
+        <com.android.settingslib.RestrictedPreference
+            android:key="timeout_to_dock_user_preference"
+            android:title="@string/switch_to_dock_user_when_docked"
+            android:order="106"
+            android:fragment="com.android.settings.users.TimeoutToDockUserSettings"
+            settings:controller="com.android.settings.users.TimeoutToDockUserPreferenceController"/>
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

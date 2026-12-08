@@ -199,33 +199,39 @@ public final class AccessibilityUtil {
 
     /** Determines if a touch shortcut should be made available. */
     public static boolean isTouchShortcutAvailable(Context context) {
-        final boolean isTouchEnabled = context.getPackageManager()
+        return context.getPackageManager()
                 .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
                 || context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FAKETOUCH);
-
-        return isTouchEnabled
-                || !com.android.settings.accessibility.Flags.desktopMagnificationSettingsPolish();
     }
 
     /**
-     * Gets the corresponding fragment type of a given accessibility service.
+     * Returns the fragment type of the given AccessibilityServiceInfo.
      *
-     * @param accessibilityServiceInfo The accessibilityService's info
-     * @return int from {@link AccessibilityServiceFragmentType}
+     * @param info The AccessibilityServiceInfo.
+     * @return Fragment type if the service doesn't have the main switch (e.g., it has
+     * {@link AccessibilityServiceInfo#FLAG_REQUEST_ACCESSIBILITY_BUTTON} or
+     * {@link AccessibilityServiceInfo#FLAG_REQUIRE_SHORTCUT}), so it needs to be
+     * INVISIBLE_TOGGLE.
      */
     static @AccessibilityServiceFragmentType int getAccessibilityServiceFragmentType(
-            AccessibilityServiceInfo accessibilityServiceInfo) {
-        final int targetSdk = accessibilityServiceInfo.getResolveInfo()
+            AccessibilityServiceInfo info) {
+        final int targetSdk = info.getResolveInfo()
                 .serviceInfo.applicationInfo.targetSdkVersion;
-        final boolean requestA11yButton = (accessibilityServiceInfo.flags
-                & AccessibilityServiceInfo.FLAG_REQUEST_ACCESSIBILITY_BUTTON) != 0;
 
         if (targetSdk <= Build.VERSION_CODES.Q) {
             return AccessibilityServiceFragmentType.VOLUME_SHORTCUT_TOGGLE;
         }
-        return requestA11yButton
-                ? AccessibilityServiceFragmentType.INVISIBLE_TOGGLE
-                : AccessibilityServiceFragmentType.TOGGLE;
+
+        final boolean hasA11yButton = (info.flags
+                & AccessibilityServiceInfo.FLAG_REQUEST_ACCESSIBILITY_BUTTON) != 0;
+        final boolean hasRequireShortcut = android.view.accessibility.Flags.newShortcutLifecycle()
+                && (info.flags & AccessibilityServiceInfo.FLAG_REQUIRE_SHORTCUT) != 0;
+
+        if (hasA11yButton || hasRequireShortcut) {
+            return AccessibilityServiceFragmentType.INVISIBLE_TOGGLE;
+        }
+
+        return AccessibilityServiceFragmentType.TOGGLE;
     }
 
     /**
@@ -248,7 +254,7 @@ public final class AccessibilityUtil {
         }
         int shortcutTypes = UserShortcutType.DEFAULT;
         for (int shortcutType : AccessibilityUtil.SHORTCUTS_ORDER_IN_UI) {
-            if (shortcutType == KEY_GESTURE && !isKeyboardShortcutSettingAvailable()) {
+            if (shortcutType == KEY_GESTURE && !Flags.enableKeyGestureShortcutSettings()) {
                 continue;
             }
             if (ShortcutUtils.isShortcutContained(
@@ -324,7 +330,7 @@ public final class AccessibilityUtil {
         final List<CharSequence> list = new ArrayList<>();
 
         for (int shortcutType : AccessibilityUtil.SHORTCUTS_ORDER_IN_UI) {
-            if (!isKeyboardShortcutSettingAvailable()) {
+            if (!Flags.enableKeyGestureShortcutSettings()) {
                 shortcutTypes = removeTypeFromShortcutTypes(shortcutTypes, KEY_GESTURE);
             }
 
@@ -342,6 +348,8 @@ public final class AccessibilityUtil {
                             R.string.accessibility_shortcut_triple_tap_keyword);
                     case KEY_GESTURE -> context.getText(
                             R.string.accessibility_shortcut_keyboard_keyword);
+                    case TOP_ROW_KEY -> context.getText(
+                            R.string.accessibility_shortcut_top_row_key_keyword);
                     default -> "";
                 });
             }
@@ -362,8 +370,49 @@ public final class AccessibilityUtil {
      * @return true if the keyboard shortcut setting is available for use, false otherwise.
      */
     public static boolean isKeyboardShortcutSettingAvailable() {
-        return Flags.enableKeyGestureShortcutSettings()
+        return isKeyGestureShortcutSettingsEnabled()
                 && InputPeripheralsSettingsUtils.isHardKeyboard();
+    }
+
+    /** Safely checks if enableMouseKeyEnhancement flag is enabled. */
+    public static boolean isMouseKeyEnhancementEnabled() {
+        try {
+            return FlagsWrapper.enableMouseKeyEnhancement();
+        } catch (LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Safely checks if enableMagnificationOneFingerPanningGesture flag is enabled. */
+    public static boolean isMagnificationOneFingerPanningGestureEnabled() {
+        try {
+            return FlagsWrapper.enableMagnificationOneFingerPanningGesture();
+        } catch (LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Safely checks if enableKeyGestureShortcutSettings flag is enabled. */
+    public static boolean isKeyGestureShortcutSettingsEnabled() {
+        try {
+            return FlagsWrapper.isKeyGestureShortcutSettingsEnabled();
+        } catch (LinkageError e) {
+            return false;
+        }
+    }
+
+    private static class FlagsWrapper {
+        static boolean enableMouseKeyEnhancement() {
+            return Flags.enableMouseKeyEnhancement();
+        }
+
+        static boolean enableMagnificationOneFingerPanningGesture() {
+            return Flags.enableMagnificationOneFingerPanningGesture();
+        }
+
+        static boolean isKeyGestureShortcutSettingsEnabled() {
+            return Flags.enableKeyGestureShortcutSettings();
+        }
     }
 
     /**

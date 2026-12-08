@@ -29,6 +29,8 @@ import android.hardware.usb.UsbManager;
 import android.hardware.usb.UsbPort;
 import android.hardware.usb.UsbPortStatus;
 import android.net.TetheringManager;
+import android.util.Log;
+
 import android.os.UserHandle;
 import android.os.UserManager;
 
@@ -45,6 +47,8 @@ import java.util.Map;
  * Provides access to underlying system USB functionality.
  */
 public class UsbBackend {
+
+    private static final String TAG = "UsbBackend";
 
     // extend this value from 3s to 4s because of switching data role
     // in USB driver side takes about 3s in some devices, plus the usb
@@ -100,7 +104,13 @@ public class UsbBackend {
     }
 
     public void setDefaultUsbFunctions(long functions) {
-        mUsbManager.setScreenUnlockedFunctions(functions);
+        long cleanFunctions = functions & ~UsbManager.FUNCTION_ADB;
+        if (UsbManager.areSettableFunctions(cleanFunctions)) {
+            mUsbManager.setScreenUnlockedFunctions(cleanFunctions);
+        } else {
+            Log.w(TAG, "Attempt to set invalid default USB functions: "
+                    + functions + " (cleansed: " + cleanFunctions + ")");
+        }
     }
 
     public boolean areFunctionsSupported(long functions) {
@@ -211,6 +221,37 @@ public class UsbBackend {
 
     public Map<String, UsbDevice> getUsbDevices() {
         return mUsbManager.getDeviceList();
+    }
+
+    /**
+     * Checks if a specific {@link UsbDevice} is currently connected.
+     *
+     * @param usbDevice - {@link UsbDevice} to check for connection status.
+     * @return {@code true} if the device is currently connected and recognized by the system;
+     *     {@code false} otherwise.
+     */
+    public boolean isUsbDeviceConnected(@NonNull UsbDevice usbDevice) {
+        return getUsbDevices().containsKey(usbDevice.getDeviceName());
+    }
+
+    /**
+     * Returns the list of packages that have permission to access the given {@link UsbDevice}.
+     *
+     * @param device - {@link UsbDevice} to check for permissions.
+     * @return List of package names.
+     */
+    public List<String> getPackagesWithPermission(@NonNull UsbDevice device) {
+        return mUsbManager.getPackagesWithPermission(device);
+    }
+
+    /**
+     * Revokes access to the {@link UsbDevice} for the given app.
+     *
+     * @param device - {@link UsbDevice} to remove permissions from.
+     * @param packageName - App that should have access revoked.
+     */
+    public void revokeDevicePermission(@NonNull UsbDevice device, @NonNull String packageName) {
+        mUsbManager.revokePermission(device, packageName);
     }
 
     /**

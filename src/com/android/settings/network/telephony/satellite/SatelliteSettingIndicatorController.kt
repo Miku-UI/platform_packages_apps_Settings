@@ -109,9 +109,6 @@ class SatelliteSettingIndicatorController(context: Context?, preferenceKey: Stri
             supportedService.setTitle(R.string.title_supported_service_for_manual_type)
             supportedService.setSummary(R.string.summary_supported_service_for_manual_type)
         } else {
-            if (Flags.newSatelliteIcon()) {
-                supportedService.icon = SatelliteSettingIconDrawable(mContext)
-            }
             connectionGuide.setTitle(R.string.title_satellite_connection_guide)
             connectionGuide.setSummary(R.string.summary_satellite_connection_guide)
             supportedService.setTitle(R.string.title_supported_service)
@@ -152,12 +149,10 @@ class SatelliteSettingIndicatorController(context: Context?, preferenceKey: Stri
         }
 
         if (isCarrierRoamingNtnConnectedTypeHybrid) {
-            if (repository.isSatelliteEntitlementSupported(mSubId)) {
-                if (SatelliteCarrierSettingUtils.isSatelliteAccountEligible(mContext, mSubId)) {
-                    return true
-                } else {
-                    return mIsSmsAvailable
-                }
+            if (SatelliteCarrierSettingUtils.isSatelliteAccountEligible(mContext, mSubId)) {
+                return true
+            } else {
+                return mIsSmsAvailable
             }
         }
 

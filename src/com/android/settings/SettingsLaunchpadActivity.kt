@@ -33,6 +33,7 @@ import com.android.settings.activityembedding.ActivityEmbeddingUtils
 import com.android.settings.activityembedding.EmbeddedDeepLinkUtils.getTrampolineIntent
 import com.android.settings.core.PreferenceScreenMixin
 import com.android.settings.core.SubSettingLauncher
+import com.android.settings.overlay.FeatureFactory
 import com.android.settings.spa.SpaActivity.Companion.getSpaActivityIntent
 import com.android.settings.spa.SpaActivity.Companion.startSpaActivity
 import com.android.settingslib.core.instrumentation.Instrumentable.METRICS_CATEGORY_UNKNOWN
@@ -48,9 +49,7 @@ import com.android.settingslib.metadata.PreferenceScreenMetadata.Companion.EXTRA
 import com.android.settingslib.metadata.PreferenceScreenMetadata.Companion.EXTRA_SCREEN_KEY
 import com.android.settingslib.metadata.PreferenceScreenRegistry
 import com.android.settingslib.metadata.PreferenceSearchIndexablesProvider
-import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.isExposable
-import com.android.settingslib.metadata.preferencesapi.ApiOperationContext
 import com.android.settingslib.metadata.preferencesapi.FlagContext
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -92,6 +91,8 @@ open class SettingsLaunchpadActivity : Activity() {
             }
 
             processIntentAndLaunch()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in SettingsLaunchpadActivity#onCreate", e)
         } finally {
             finish()
         }
@@ -145,6 +146,8 @@ open class SettingsLaunchpadActivity : Activity() {
 
         val menuKey = resolveMenuKey(screenMetadata)
 
+        val apiContext = PreferenceScreenRegistry.apiContextGenerator.invoke(applicationContext)
+
         if (screenMetadata is PreferencesApiScreen) {
             val checkScreenFlag = screenMetadata.flag?.check(FlagContext(this)) ?: true
             if (!checkScreenFlag) { // Do not launch the screen if flag is disabled.
@@ -155,10 +158,9 @@ open class SettingsLaunchpadActivity : Activity() {
             // Check screen-specific permissions unless the caller holds trusted system-level
             // permissions.
             val launchedUid = getLaunchedFromUid()
-            val isTrustedCaller =
-                TRUSTED_SCREEN_BYPASS_PERMISSIONS.any { permission ->
-                    validatePermission(permission, launchedUid) == PackageManager.PERMISSION_GRANTED
-                }
+            val isTrustedCaller = TRUSTED_SCREEN_BYPASS_PERMISSIONS.any { permission ->
+                validatePermission(permission, launchedUid) == PackageManager.PERMISSION_GRANTED
+            }
 
             if (!isTrustedCaller) {
                 val screenPermissions = screenMetadata.screenPermissions
@@ -168,23 +170,20 @@ open class SettingsLaunchpadActivity : Activity() {
                 }
             }
 
-            val opContext =
-                ApiOperationContext(
-                    context = this@SettingsLaunchpadActivity.applicationContext,
-                    parameters = screenMetadata.keyParameters ?: ValidatedKeyParameters.EMPTY,
-                )
-
             try {
                 // Precondition checks are suspend functions. Since this is a trampoline
                 // activity that should execute quickly, we use runBlocking. This assumes
                 // the precondition checks are fast and won't cause ANRs.
-                val screenPreconditionsCheck =
-                    runBlocking { screenMetadata.screenPreconditions?.check(opContext) } ?: Allowed
+                val screenPreconditionsCheck = runBlocking {
+                    screenMetadata.evaluatePreconditions(applicationContext, apiContext)
+                }
                 if (
                     screenPreconditionsCheck != Allowed
                 ) { // Do not launch the screen if preconditions are not met.
                     val reason =
-                        (screenPreconditionsCheck as Disallowed).getReason(opContext.context)
+                        (screenPreconditionsCheck as Disallowed).getReason(
+                            this@SettingsLaunchpadActivity
+                        )
                     Log.w(
                         TAG,
                         "Screen preconditions not met for key '$screenKey' with reason: $reason. Aborting launch.",
@@ -192,7 +191,8 @@ open class SettingsLaunchpadActivity : Activity() {
                     return
                 }
             } catch (ex: Exception) {
-                // this can happen when a client wants to open a package that doesn't exist on device
+                // this can happen when a client wants to open a package that doesn't exist on
+                // device
                 Log.e(TAG, "Screen precondition check threw an exception for key: $screenKey", ex)
                 return
             }
@@ -209,12 +209,20 @@ open class SettingsLaunchpadActivity : Activity() {
         }
 
         // Does this screenMetadata define a custom launch intent?
-        val metadataIntent = screenMetadata.getLaunchIntent(this, null)
-        if (metadataIntent != null &&
-            metadataIntent.action != PreferenceScreenMetadata.LAUNCH_SETTINGS_PAGES_ACTION
+        val metadataIntent =
+            (screenMetadata as? PreferencesApiScreen)?.getLaunchIntent(this, apiContext, null)
+                ?: screenMetadata.getLaunchIntent(this, null)
+
+        if (
+            metadataIntent != null &&
+                metadataIntent.action != PreferenceScreenMetadata.LAUNCH_SETTINGS_PAGES_ACTION
         ) {
             try {
-                startActivity(metadataIntent.addFlags(FLAG_ACTIVITY_NEW_TASK))
+                startScreen(
+                    menuKey,
+                    { metadataIntent },
+                    { startActivity(metadataIntent.addFlags(FLAG_ACTIVITY_NEW_TASK)) },
+                )
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to launch custom intent for $screenKey", e)
             }
@@ -243,7 +251,7 @@ open class SettingsLaunchpadActivity : Activity() {
             screenArgsBundle,
             highlightKey,
             launchScreenExtra,
-            menuKey
+            menuKey,
         )
     }
 
@@ -281,11 +289,7 @@ open class SettingsLaunchpadActivity : Activity() {
         )
     }
 
-    private fun startScreen(
-        menuKey: String?,
-        intent: () -> Intent,
-        launch: () -> Unit,
-    ) {
+    private fun startScreen(menuKey: String?, intent: () -> Intent, launch: () -> Unit) {
         if (shouldLaunchDeepLinkTrampoline()) {
             val deepLinkIntent =
                 getTrampolineIntent(intent(), menuKey).addFlags(FLAG_ACTIVITY_NEW_TASK)
@@ -306,7 +310,7 @@ open class SettingsLaunchpadActivity : Activity() {
 
     private fun shouldBlockScreenLaunch(
         context: Context,
-        metadata: PreferenceScreenMetadata
+        metadata: PreferenceScreenMetadata,
     ): Boolean {
         // If the screen is not exposable => block.
         if (!metadata.isExposable(context)) {
@@ -325,7 +329,7 @@ open class SettingsLaunchpadActivity : Activity() {
 
     private fun shouldLaunchDeepLinkTrampoline(): Boolean {
         return ActivityEmbeddingUtils.isEmbeddingActivityEnabled(this) &&
-                !ActivityEmbeddingUtils.isAlreadyEmbedded(this)
+            !ActivityEmbeddingUtils.isAlreadyEmbedded(this)
     }
 
     private fun createScreenCoordinate(
@@ -335,7 +339,7 @@ open class SettingsLaunchpadActivity : Activity() {
         val screenCoordinate =
             if (
                 CatalystFlagProviderFactory.catalystUseKeyParameters() &&
-                PreferenceScreenRegistry.isParameterized(this, screenKey)
+                    PreferenceScreenRegistry.isParameterized(this, screenKey)
             ) {
                 PreferenceScreenCoordinate(
                     screenKey,
@@ -356,7 +360,7 @@ open class SettingsLaunchpadActivity : Activity() {
             Log.w(
                 TAG,
                 "launchedFromPackage is null. " +
-                        "Callers must use ActivityOptions.setShareIdentityEnabled(true).",
+                    "Callers must use ActivityOptions.setShareIdentityEnabled(true).",
             )
             return false
         }
@@ -364,6 +368,17 @@ open class SettingsLaunchpadActivity : Activity() {
         // If the caller is the app itself or a PCC isolated process of the app, allow it.
         if (PccAwareUidComparator.isSameApp(this, Process.myUid(), launchedFromUid)) {
             return true
+        }
+
+        // Check if the caller is a verified search result caller (e.g. SettingsIntelligence).
+        try {
+            FeatureFactory.featureFactory.searchFeatureProvider.verifyLaunchSearchResultPageCaller(
+                this,
+                launchedFromPackage,
+            )
+            return true
+        } catch (e: Exception) {
+            // Not a verified search caller, continue to check trampoline permissions.
         }
 
         return USE_TRAMPOLINE_PERMISSIONS.any { permission ->
@@ -382,8 +397,7 @@ open class SettingsLaunchpadActivity : Activity() {
     override fun getLaunchedFromPackage(): String? = super.getLaunchedFromPackage()
 
     /** Returns the UID of the application that launched this activity. */
-    @VisibleForTesting
-    override fun getLaunchedFromUid(): Int = super.getLaunchedFromUid()
+    @VisibleForTesting override fun getLaunchedFromUid(): Int = super.getLaunchedFromUid()
 
     companion object {
         const val EXTRA_HIGHLIGHT_KEY = "highlight_key"

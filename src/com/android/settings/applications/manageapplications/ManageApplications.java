@@ -77,15 +77,19 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemSelectedListener;
 import android.widget.Filter;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.SearchView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.Toolbar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -121,6 +125,8 @@ import com.android.settings.applications.AppInfoBase;
 import com.android.settings.applications.AppStateAlarmsAndRemindersBridge;
 import com.android.settings.applications.AppStateAppBatteryUsageBridge;
 import com.android.settings.applications.AppStateAppOpsBridge.PermissionState;
+import com.android.settings.applications.AppStateAssistantAudioBridge;
+import com.android.settings.applications.AppStateManageContactsBridge;
 import com.android.settings.applications.AppStateBaseBridge;
 import com.android.settings.applications.AppStateClonedAppsBridge;
 import com.android.settings.applications.AppStateInstallAppsBridge;
@@ -141,9 +147,11 @@ import com.android.settings.applications.UsageAccessDetails;
 import com.android.settings.applications.appinfo.AlarmsAndRemindersDetails;
 import com.android.settings.applications.appinfo.AppInfoDashboardFragment;
 import com.android.settings.applications.appinfo.AppLocaleDetails;
+import com.android.settings.applications.appinfo.AssistantAudioDetails;
 import com.android.settings.applications.appinfo.DrawOverlayDetails;
 import com.android.settings.applications.appinfo.ExternalSourcesDetails;
 import com.android.settings.applications.appinfo.LongBackgroundTasksDetails;
+import com.android.settings.applications.appinfo.ManageContactsDetails;
 import com.android.settings.applications.appinfo.ManageExternalStorageDetails;
 import com.android.settings.applications.appinfo.MediaManagementAppsDetails;
 import com.android.settings.applications.appinfo.TurnScreenOnDetails;
@@ -162,6 +170,7 @@ import com.android.settings.notification.app.AppNotificationSettings;
 import com.android.settings.spa.SpaActivity;
 import com.android.settings.spa.app.appinfo.AppInfoSettingsProvider;
 import com.android.settings.spa.app.appinfo.CloneAppInfoSettingsProvider;
+import com.android.settings.utils.HsuUtils;
 import com.android.settings.widget.LoadingViewController;
 import com.android.settings.wifi.AppStateChangeWifiStateBridge;
 import com.android.settings.wifi.ChangeWifiStateDetails;
@@ -174,12 +183,14 @@ import com.android.settingslib.applications.ApplicationsState.AppEntry;
 import com.android.settingslib.applications.ApplicationsState.AppFilter;
 import com.android.settingslib.applications.ApplicationsState.CompoundFilter;
 import com.android.settingslib.applications.ApplicationsState.VolumeFilter;
+import com.android.settingslib.flags.Flags;
 import com.android.settingslib.fuelgauge.PowerAllowlistBackend;
 import com.android.settingslib.utils.ThreadUtils;
 import com.android.settingslib.widget.SettingsSpinnerAdapter;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.focus.FocusRingDrawable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -278,6 +289,9 @@ public class ManageApplications extends InstrumentedFragment
     public static final int LIST_TYPE_USER_ASPECT_RATIO_APPS = 20;
     public static final int LIST_TYPE_NOTIFICATION_EXCLUDE_SUMMARIZATION = 21;
     public static final int LIST_TYPE_NOTIFICATION_EXCLUDE_CLASSIFICATION = 22;
+    public static final int LIST_TYPE_NOTIFICATION_EXCLUDE_SYSTEM_HIGHLIGHT = 23;
+    public static final int LIST_TYPE_MANAGE_ASSISTANT_AUDIO = 24;
+    public static final int LIST_TYPE_MANAGE_CONTACTS = 25;
 
     // List types that should show instant apps.
     public static final Set<Integer> LIST_TYPES_WITH_INSTANT = new ArraySet<>(Arrays.asList(
@@ -596,6 +610,10 @@ public class ManageApplications extends InstrumentedFragment
                 return SettingsEnums.CONFIG_NFC_TAG_APP_PREF;
             case LIST_TYPE_TURN_SCREEN_ON:
                 return SettingsEnums.SETTINGS_TURN_SCREEN_ON_ACCESS;
+            case LIST_TYPE_MANAGE_ASSISTANT_AUDIO:
+                return SettingsEnums.PAGE_UNKNOWN; // No specific metric enum yet
+            case LIST_TYPE_MANAGE_CONTACTS:
+                return SettingsEnums.MANAGE_CONTACTS;
             default:
                 return SettingsEnums.PAGE_UNKNOWN;
         }
@@ -720,8 +738,7 @@ public class ManageApplications extends InstrumentedFragment
                 startAppInfoFragment(WriteSettingsDetails.class, R.string.write_system_settings);
                 break;
             case LIST_TYPE_MANAGE_SOURCES:
-                startAppInfoFragment(ExternalSourcesDetails.class,
-                        com.android.settingslib.R.string.install_other_apps);
+                startAppInfoFragment(ExternalSourcesDetails.class, R.string.install_apps);
                 break;
             case LIST_TYPE_GAMES:
                 startAppInfoFragment(AppStorageSettings.class, R.string.game_storage_settings);
@@ -776,6 +793,14 @@ public class ManageApplications extends InstrumentedFragment
                 startAppInfoFragment(TurnScreenOnDetails.class,
                         com.android.settingslib.R.string.turn_screen_on_title);
                 break;
+            case LIST_TYPE_MANAGE_ASSISTANT_AUDIO:
+                startAppInfoFragment(AssistantAudioDetails.class,
+                        R.string.manage_assistant_audio_title);
+                break;
+            case LIST_TYPE_MANAGE_CONTACTS:
+                startAppInfoFragment(ManageContactsDetails.class,
+                        R.string.manage_contacts_title);
+                break;
             // TODO: Figure out if there is a way where we can spin up the profile's settings
             // process ahead of time, to avoid a long load of data when user clicks on a managed
             // app. Maybe when they load the list of apps that contains managed profile apps.
@@ -810,9 +835,62 @@ public class ManageApplications extends InstrumentedFragment
             if (mExpandSearch) {
                 searchMenuItem.expandActionView();
             }
+
+            if (Flags.enableFocusRings()) {
+                final TextView searchViewTextView = (TextView) mSearchView.findViewById(
+                        com.android.internal.R.id.search_src_text);
+                if (searchViewTextView != null) {
+                    final Drawable cursorDrawable = searchViewTextView.getTextCursorDrawable();
+                    if (cursorDrawable != null) {
+                        cursorDrawable.setTint(searchViewTextView.getCurrentTextColor());
+                    }
+                }
+
+                final View searchPlate = mSearchView.findViewById(
+                        com.android.internal.R.id.search_plate);
+                if (searchPlate != null) {
+                    searchPlate.setBackgroundResource(R.drawable.app_search_bar_background);
+                    final FocusRingDrawable focusRing = FocusRingDrawable.findAndMutate(
+                            searchPlate.getBackground());
+                    if (focusRing != null) {
+                        focusRing.setFocusRingStateSet(new int[] { android.R.attr.state_focused });
+                    }
+                }
+                mSearchView.post(() -> applyFocusRingOnBackButton(mSearchView));
+            }
         }
 
         updateOptionsMenu();
+    }
+
+    private void applyFocusRingOnBackButton(View searchView) {
+        final ImageButton btn = findToolbarBackButton(searchView);
+        if (btn != null) {
+            btn.setImageDrawable(getContext().getDrawable(
+                    com.android.settingslib.collapsingtoolbar.R.drawable
+                            .settingslib_expressive_icon_back));
+            btn.setBackground(null);
+        }
+    }
+
+    @Nullable
+    private ImageButton findToolbarBackButton(View searchView) {
+        final ViewParent parent = searchView.getParent();
+        if (parent instanceof Toolbar) {
+            final Toolbar toolbar = (Toolbar) parent;
+            final Drawable collapseIcon = toolbar.getCollapseIcon();
+            for (int i = 0; i < toolbar.getChildCount(); i++) {
+                final View child = toolbar.getChildAt(i);
+                if (child instanceof ImageButton) {
+                    final ImageButton btn = (ImageButton) child;
+                    final Drawable btnDrawable = btn.getDrawable();
+                    if ((collapseIcon != null && btnDrawable == collapseIcon)) {
+                        return btn;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -821,6 +899,9 @@ public class ManageApplications extends InstrumentedFragment
         mAppBarLayout.setExpanded(false /*expanded*/, false /*animate*/);
         // To prevent user can expand the collapsing tool bar view.
         ViewCompat.setNestedScrollingEnabled(mRecyclerView, false);
+        if (mSearchView != null && Flags.enableFocusRings()) {
+            mSearchView.post(() -> applyFocusRingOnBackButton(mSearchView));
+        }
         return true;
     }
 
@@ -1020,6 +1101,12 @@ public class ManageApplications extends InstrumentedFragment
         }
         if (mApplications.getApplicationCount() > applicationPosition) {
             ApplicationsState.AppEntry entry = mApplications.getAppEntry(applicationPosition);
+            if (android.multiuser.Flags.hsuAppManagement()
+                    && !HsuUtils.canControlHsuApp(getContext(), entry.info)) {
+                // Non-admin users are restricted from viewing or controlling HSU app details
+                // to prevent system-wide impact.
+                return;
+            }
             mCurrentPkgName = entry.info.packageName;
             mCurrentUid = entry.info.uid;
             startApplicationDetailsActivity();
@@ -1117,7 +1204,7 @@ public class ManageApplications extends InstrumentedFragment
         } else if (className.equals(WriteSettingsActivity.class.getName())) {
             screenTitle = R.string.write_settings;
         } else if (className.equals(ManageExternalSourcesActivity.class.getName())) {
-            screenTitle = com.android.settingslib.R.string.install_other_apps;
+            screenTitle = R.string.install_apps;
         } else if (className.equals(ChangeWifiStateActivity.class.getName())) {
             screenTitle = R.string.change_wifi_state_title;
         } else if (className.equals(ManageExternalStorageActivity.class.getName())) {
@@ -1354,6 +1441,10 @@ public class ManageApplications extends InstrumentedFragment
                 mExtraInfoBridge = new AppStateNfcTagAppsBridge(mContext, mState, this);
             } else if (mManageApplications.mListType == LIST_TYPE_TURN_SCREEN_ON) {
                 mExtraInfoBridge = new AppStateTurnScreenOnBridge(mContext, mState, this);
+            } else if (mManageApplications.mListType == LIST_TYPE_MANAGE_ASSISTANT_AUDIO) {
+                mExtraInfoBridge = new AppStateAssistantAudioBridge(mContext, mState, this);
+            } else if (mManageApplications.mListType == LIST_TYPE_MANAGE_CONTACTS) {
+                mExtraInfoBridge = new AppStateManageContactsBridge(mContext, mState, this);
             } else {
                 mExtraInfoBridge = null;
             }
@@ -1526,6 +1617,13 @@ public class ManageApplications extends InstrumentedFragment
                 } else {
                     filterObj = new CompoundFilter(filterObj,
                             ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER);
+                }
+                if (android.multiuser.Flags.hsuAppManagement()
+                        && UserManager.isHeadlessSystemUserMode()) {
+                    // In Headless System User Mode, hide HSU (user 0) apps by default unless
+                    // "Show System" is explicitly enabled from the options menu.
+                    filterObj = new CompoundFilter(filterObj,
+                            ApplicationsState.FILTER_NOT_HSU_USER);
                 }
             }
             if (mLastSortMode == R.id.sort_order_size) {
@@ -1787,8 +1885,7 @@ public class ManageApplications extends InstrumentedFragment
          */
         public boolean isEnabled(int position) {
             int itemViewType = getItemViewType(position);
-            if (itemViewType == VIEW_TYPE_EXTRA_VIEW || itemViewType == VIEW_TYPE_APP_HEADER
-                    || mManageApplications.mListType != LIST_TYPE_HIGH_POWER) {
+            if (itemViewType == VIEW_TYPE_EXTRA_VIEW || itemViewType == VIEW_TYPE_APP_HEADER) {
                 return true;
             }
 
@@ -1798,6 +1895,16 @@ public class ManageApplications extends InstrumentedFragment
                 return true;
             }
             ApplicationsState.AppEntry entry = mEntries.get(applicationPosition);
+            if (android.multiuser.Flags.hsuAppManagement()
+                    && !HsuUtils.canControlHsuApp(mContext, entry.info)) {
+                // In Headless System User Mode, HSU app entries are rendered as greyed out and
+                // unclickable for non-admin users to indicate restricted control privileges.
+                return false;
+            }
+
+            if (mManageApplications.mListType != LIST_TYPE_HIGH_POWER) {
+                return true;
+            }
 
             return !mBackend.isSysAllowlisted(entry.info.packageName)
                     && !mBackend.isDefaultActiveApp(entry.info.packageName, entry.info.uid);
@@ -1910,6 +2017,12 @@ public class ManageApplications extends InstrumentedFragment
                     break;
                 case LIST_TYPE_TURN_SCREEN_ON:
                     holder.setSummary(TurnScreenOnDetails.getSummary(mContext, entry));
+                    break;
+                case LIST_TYPE_MANAGE_ASSISTANT_AUDIO:
+                    holder.setSummary(AssistantAudioDetails.getSummary(mContext, entry));
+                    break;
+                case LIST_TYPE_MANAGE_CONTACTS:
+                    holder.setSummary(ManageContactsDetails.getSummary(mContext, entry));
                     break;
                 default:
                     holder.updateSizeText(entry, mManageApplications.mInvalidSizeStr, mWhichSize);

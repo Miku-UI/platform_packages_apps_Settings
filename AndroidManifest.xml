@@ -25,6 +25,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.PERSONAL_CONTEXT_WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_PRIVATE_COMPUTE_AUDIT_DATA" />
+    <uses-permission android:name="android.permission.MODIFY_PRIVATE_COMPUTE_AUDIT_STATE" />
     <uses-permission android:name="android.permission.DEVICE_POWER" />
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
     <uses-permission android:name="android.permission.CONTROL_UI_TRACING" />
@@ -42,6 +45,7 @@
     <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
     <uses-permission android:name="android.permission.MASTER_CLEAR" />
     <uses-permission android:name="com.google.android.googleapps.permission.GOOGLE_AUTH" android:maxSdkVersion="34"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
     <uses-permission android:name="android.permission.ACCESS_DOWNLOAD_MANAGER" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
@@ -52,6 +56,9 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.TETHER_PRIVILEGED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CLEAR_APP_USER_DATA" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -66,6 +73,7 @@
     <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY"/>
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <uses-permission android:name="android.permission.SET_SYSTEM_AUDIO_CAPTION"/>
     <uses-permission android:name="android.permission.BATTERY_STATS"/>
     <uses-permission android:name="com.android.launcher.permission.READ_SETTINGS" />
     <uses-permission android:name="com.android.launcher.permission.WRITE_SETTINGS" />
@@ -112,6 +120,8 @@
     <uses-permission android:name="android.permission.DELETE_PACKAGES"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.MANAGE_APP_OPS_RESTRICTIONS"/>
+    <uses-permission android:name="android.permission.GET_REGISTERED_APP_STORE_INFO"
+        android:featureFlag="android.permission.flags.registered_app_store" />
     <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
     <uses-permission android:name="android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS"/>
     <uses-permission android:name="android.permission.READ_PRINT_SERVICES" />
@@ -152,11 +162,12 @@
     <uses-permission android:name="android.permission.MANAGE_COMPANION_DEVICES" />
     <uses-permission android:name="android.permission.CONTROL_SIM_AUTO_PIN_MANAGEMENT" />
     <uses-permission android:name="android.permission.MANAGE_COMPUTER_CONTROL_CONSENT" />
+    <uses-permission android:name="android.permission.READ_CELL_BROADCASTS" />
 
     <application
             android:name=".SettingsApplication"
             android:label="@string/settings_label"
-            android:icon="@drawable/ic_launcher_settings"
+            android:icon="@mipmap/ic_launcher_settings"
             android:theme="@style/Theme.Settings"
             android:hardwareAccelerated="true"
             android:requiredForAllUsers="true"
@@ -164,6 +175,7 @@
             android:backupAgent="com.android.settings.backup.SettingsBackupHelper"
             android:restoreAnyVersion="true"
             android:usesCleartextTraffic="true"
+            android:networkSecurityConfig="@xml/network_security_config"
             android:defaultToDeviceProtectedStorage="true"
             android:directBootAware="true"
             android:appComponentFactory="androidx.core.app.CoreComponentFactory"
@@ -253,6 +265,15 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".development.VerboseVendorLoggingBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
@@ -370,6 +391,7 @@
             android:icon="@drawable/ic_homepage_connected_device">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+                <action android:name="android.settings.CONNECTED_DEVICES" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -379,6 +401,34 @@
                 android:value="@string/menu_key_connected_devices"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                 android:value="true" />
+        </activity>
+
+        <activity
+            android:name=".Settings$AudioStreamsQrScanActivity"
+            android:label="@string/audio_streams_main_page_scan_qr_code_title"
+            android:exported="false">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.BLUETOOTH_AUDIO_STREAMS_QR_SCAN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStreamsQrCodeScanFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_connected_devices"/>
+        </activity>
+
+        <activity
+            android:name=".Settings$AudioStreamDetailActivity"
+            android:label="@string/audio_streams_detail_page_title"
+            android:exported="false">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.BLUETOOTH_AUDIO_STREAM_DETAIL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStreamDetailsFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_connected_devices"/>
         </activity>
 
         <activity
@@ -780,6 +830,26 @@
                        android:value="@string/menu_key_connected_devices"/>
         </activity-alias>
 
+        <!-- Toplevel Bluetooth Page. -->
+        <activity
+            android:name="Settings$BluetoothSettingsDesktopActivity"
+            android:label="@string/bluetooth_settings_title"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter android:priority="10">
+                <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+                <action android:name="android.settings.BLUETOOTH_DASHBOARD_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.bluetooth.TopLevelBluetoothDashboardFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_bluetooth"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                       android:value="true" />
+        </activity>
+
         <!-- Keep compatibility with old shortcuts. -->
         <activity-alias android:name=".bluetooth.BluetoothSettings"
                         android:label="@string/devices_title"
@@ -1029,7 +1099,6 @@
 
         <activity android:name=".vpn2.AppExclusionActivity"
                   android:label="@string/vpn_app_exclusion"
-                  android:featureFlag="android.provider.expose_vpn_app_exclusion_settings"
                   android:exported="true"
                   android:theme="@style/Theme.Settings.NoActionBar">
             <intent-filter>
@@ -1109,6 +1178,20 @@
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                 android:value="true" />
         </activity>
+
+        <activity-alias
+            android:name=".HomeTimeZoneSettings"
+            android:targetActivity="Settings$DateTimeSettingsActivity"
+            android:exported="true"
+            android:featureFlag="android.timezone.flags.enable_home_time_zone_api">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.HOME_TIME_ZONE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.datetime.timezone.HomeTimeZoneSettings" />
+        </activity-alias>
 
         <activity
             android:name="Settings$LocalePickerActivity"
@@ -1221,6 +1304,21 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
                 android:value="com.android.settings.gestures.SystemNavigationGestureSettings"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_system"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                android:value="true"/>
+        </activity>
+
+        <activity android:name=".Settings$StatusBarSettingsActivity"
+            android:label="@string/status_bar_settings_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.settings.STATUS_BAR_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.notification.StatusBarSettings" />
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                 android:value="@string/menu_key_system"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
@@ -1355,21 +1453,6 @@
                        android:value="@string/menu_key_system"/>
         </activity>
 
-        <activity
-            android:name="Settings$ManageAssistActivity"
-            android:exported="true"
-            android:label="@string/assist_and_voice_input_title"
-            android:featureFlag="!android.permission.flags.assist_settings_privacy_improvements_enabled">
-            <intent-filter android:priority="1">
-                <action android:name="android.settings.VOICE_INPUT_SETTINGS" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
-                android:value="com.android.settings.applications.assist.ManageAssist" />
-            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
-                       android:value="@string/menu_key_apps"/>
-        </activity>
 
         <activity android:name="Settings$KeyboardLayoutPickerActivity"
             android:label="@string/keyboard_layout_picker_title"
@@ -1802,6 +1885,22 @@
             android:exported="true">
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                 android:value="@string/menu_key_about_device"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                android:value="true" />
+        </activity>
+
+        <activity
+            android:name=".Settings$PersonalContextSettingsActivity"
+            android:label="@string/personal_context_dashboard_title"
+            android:exported="false">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.PERSONAL_CONTEXT_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.personalcontext.PersonalContextSettings"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_personal_context"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                 android:value="true" />
         </activity>
@@ -2286,6 +2385,18 @@
                        android:value="com.android.settings.notification.SummarizationPreferenceFragment" />
         </activity>
 
+        <activity
+            android:name="Settings$NotificationHighlightsActivity"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.NOTIFICATION_INTELLIGENCE_HIGHLIGHTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.notification.SystemHighlightPreferenceFragment" />
+        </activity>
+
         <activity android:name=".notification.zen.ZenModeVoiceActivity"
                 android:theme="@*android:style/Theme.DeviceDefault.Settings.Dialog.NoActionBar"
                 android:exported="true"
@@ -2482,6 +2593,21 @@
                        android:value="true" />
         </activity>
 
+        <activity android:name="Settings$PccDashboardActivity"
+                  android:label="@string/pcc_audit_log_dashboard_title"
+                  android:exported="true"
+                  android:icon="@drawable/ic_settings_privacy"
+                  android:featureFlag="com.android.settings.flags.privacy_dashboard_pcc_audit_logs_enabled">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.PRIVATE_COMPUTE_CORE_AUDIT_LOG_DASHBOARD" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.privacy.pcc.PccDashboardFragment" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_privacy" />
+        </activity>
+
         <activity android:name="Settings$PrivacyControlsActivity"
                   android:label="@string/privacy_controls_title"
                   android:exported="true"
@@ -2492,6 +2618,21 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
                        android:value="com.android.settings.privacy.PrivacyControlsFragment" />
+        </activity>
+
+        <activity android:name=".safetycenter.ui.applock.AppLockAuthenticationActivity"
+                  android:featureFlag="android.security.app_lock_core"
+                  android:exported="true"
+                  android:theme="@*android:style/Theme.DeviceDefault.Settings.Dialog.NoActionBar"
+                  android:configChanges="orientation|keyboard|keyboardHidden|screenSize|screenLayout|smallestScreenSize">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.APP_LOCK_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_safety_center"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                       android:value="true" />
         </activity>
 
         <activity android:name="SetFullBackupPassword"
@@ -2674,7 +2815,7 @@
         </activity>
 
         <activity
-            android:name="Settings$AccessibilityEditShortcutsActivity"
+            android:name=".accessibility.AccessibilityEditShortcutsActivity"
             android:label="@string/accessibility_settings"
             android:exported="true"
             android:permission="android.permission.MANAGE_ACCESSIBILITY">
@@ -2698,6 +2839,25 @@
                 <action android:name="android.settings.ACCESSIBILITY_SETTINGS_FOR_SUW" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+        </activity>
+
+        <activity android:name=".accessibility.setupwizard.TextReadingSetupWizardActivity"
+            android:icon="@drawable/ic_font_download"
+            android:label="@string/accessibility_text_reading_options_title"
+            android:theme="@style/SudThemeGlif.DayNight"
+            android:exported="true"
+            android:featureFlag="com.android.settings.accessibility.enable_setuplib_in_a11y_setup_page">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.android.settings.suggested.category.DISPLAY_SETTINGS" />
+            </intent-filter>
+
+            <meta-data
+                android:name="com.android.settings.title"
+                android:resource="@string/accessibility_text_reading_options_suggestion_title" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
         </activity>
 
         <activity android:name=".accessibility.AccessibilitySettingsForSetupWizardActivity"
@@ -2739,8 +2899,6 @@
             android:featureFlag="!com.android.settings.accessibility.enable_setuplib_in_a11y_setup_page">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <!-- TODO(b/1352717): Consider replacing it with another category, temporarily
-                using an older one to avoid side problems. -->
                 <category android:name="com.android.settings.suggested.category.DISPLAY_SETTINGS" />
             </intent-filter>
 
@@ -2785,6 +2943,27 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
                 android:value="com.android.settings.accessibility.ToggleDaltonizerPreferenceFragment" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_accessibility"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                android:value="true" />
+        </activity>
+
+        <activity
+            android:name="Settings$AccessibilityColorFilterSettingsActivity"
+            android:exported="true"
+            android:featureFlag="android.view.accessibility.enable_color_filter"
+            android:label="@string/accessibility_display_color_filter_preference_title">
+            <intent-filter android:priority="1">
+                <action android:name="com.android.settings.ACCESSIBILITY_COLOR_FILTER_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.accessibility.colorfilter.ui.ColorFilterFragment" />
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                        android:value="@string/menu_key_accessibility"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
@@ -2960,9 +3139,8 @@
         <activity
             android:name=".supervision.SupervisionDashboardActivity"
             android:label="@string/supervision_settings_title"
-            android:exported="true"
-            android:featureFlag="android.app.supervision.flags.enable_supervision_settings_screen">
-            <intent-filter>
+            android:exported="true">
+            <intent-filter android:priority="1">
                 <action android:name="android.settings.SUPERVISION_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -2990,13 +3168,27 @@
         </activity>
 
         <activity
+            android:name=".supervision.applimits.view.SupervisionManageAllAppsActivity"
+            android:label="@string/supervision_manage_all_apps_title"
+            android:exported="true"
+            android:featureFlag="android.app.supervision.flags.enable_supervision_package_usage_apis">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.action.MANAGE_SUPERVISION_APP_LIMITS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_supervision" />
+        </activity>
+
+        <activity
             android:name=".supervision.credentialmanagement.SupervisionPinManagementActivity"
             android:label="@string/supervision_pin_management_preference_title"
             android:exported="true">
             <meta-data
                 android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                 android:value="@string/menu_key_supervision" />
-            <intent-filter>
+            <intent-filter android:priority="1">
                 <action android:name="android.settings.action.MANAGE_SUPERVISION_CREDENTIAL" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -3007,7 +3199,7 @@
             android:excludeFromRecents="true"
             android:theme="@style/Transparent"
             android:featureFlag="android.app.supervision.flags.supervision_manager_apis">
-            <intent-filter>
+            <intent-filter android:priority="1">
                 <action android:name="android.app.supervision.action.CONFIRM_SUPERVISION_CREDENTIALS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -3018,7 +3210,7 @@
             android:theme="@style/Transparent"
             android:exported="true"
             android:featureFlag="android.app.supervision.flags.supervision_manager_apis">
-            <intent-filter>
+            <intent-filter android:priority="1">
                 <action android:name="android.app.supervision.action.ENABLE_SUPERVISION" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -3029,7 +3221,7 @@
             android:excludeFromRecents="true"
             android:theme="@style/Transparent"
             android:featureFlag="android.app.supervision.flags.supervision_manager_apis">
-            <intent-filter>
+            <intent-filter android:priority="1">
                 <action android:name="android.app.supervision.action.DISABLE_SUPERVISION" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -3619,6 +3811,19 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".bluetooth.BluetoothPairingDeviceInfoDialog"
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible|adjustResize"
+            android:theme="@style/Theme.Settings.Transparent"
+            android:exported="false"
+            android:taskAffinity=".bluetooth.BluetoothPairingDeviceInfoDialog">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.DEVICE_TYPE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <activity android:name=".bluetooth.RequestPermissionActivity"
                   android:excludeFromRecents="true"
                   android:permission="android.permission.BLUETOOTH_CONNECT"
@@ -4081,7 +4286,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
-                android:value="com.android.settings.nfc.PaymentSettings" />
+                android:value="com.android.settings.nfc.DefaultPaymentSettings" />
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                        android:value="@string/menu_key_connected_devices"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
@@ -4164,6 +4369,18 @@
                        android:value="@string/menu_key_apps"/>
         </activity>
 
+        <activity-alias android:name="PeripheralCustomizationAppDetailIntent"
+            android:exported="true"
+            android:targetActivity=".spa.SpaAppBridgeActivity">
+            <intent-filter>
+                <action android:name="android.settings.MANAGE_PERIPHERAL_CUSTOMIZATION" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="package" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.spa.DESTINATION"
+                android:value="TogglePermissionAppInfoPage/PeripheralCustomization"/>
+        </activity-alias>
+
         <activity
             android:name="Settings$PictureInPictureSettingsActivity"
             android:exported="true"
@@ -4219,8 +4436,7 @@
         <activity
             android:name="Settings$SpecialAccessSettingsActivity"
             android:label="@string/special_access"
-            android:exported="true"
-            android:featureFlag="com.android.settings.flags.deeplink_apps_25q4">
+            android:exported="true">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.SPECIAL_ACCESS_SETTINGS"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -4583,6 +4799,14 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.telephony.action.2G_DISABLED_BY_CARRIER"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".network.telephony.cellularsecurity.SecurityEventReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
 
@@ -4930,7 +5154,7 @@
             android:name="Settings$ManageExternalSourcesActivity"
             android:knownActivityEmbeddingCerts="@array/config_known_host_certs"
             android:exported="true"
-            android:label="@string/install_other_apps">
+            android:label="@string/install_apps">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -4945,7 +5169,7 @@
 
         <activity android:name="Settings$ManageAppExternalSourcesActivity"
                   android:exported="true"
-                  android:label="@string/install_other_apps">
+                  android:label="@string/install_apps">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -4965,7 +5189,7 @@
                 android:launchMode="singleTop">
             <intent-filter android:priority="1">
                 <action android:name="android.settings.SHOW_ADMIN_SUPPORT_DETAILS" />
-                <action android:name="android.settings.ACTION_SHOW_SUSPENDED_PACKAGE_ADMIN_SUPPORT_DETAILS" />
+                <action android:name="android.settings.SHOW_SUSPENDED_PACKAGE_ADMIN_SUPPORT_DETAILS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -5010,6 +5234,39 @@
                        android:value="@string/menu_key_storage"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                        android:value="true" />
+        </activity>
+
+        <activity
+            android:name="Settings$ManageAssistantAudioActivity"
+            android:knownActivityEmbeddingCerts="@array/config_known_host_certs"
+            android:exported="true"
+            android:label="@string/manage_assistant_audio_title">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.MANAGE_ASSISTANT_AUDIO" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="package" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.applications.manageapplications.ManageApplications" />
+        </activity>
+
+        <activity
+            android:name="Settings$ManageContactsActivity"
+            android:knownActivityEmbeddingCerts="@array/config_known_host_certs"
+            android:exported="true"
+            android:featureFlag="android.permission.flags.manage_contacts_permission_enabled"
+            android:label="@string/manage_contacts_title">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.MANAGE_CONTACTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.MANAGE_CONTACTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="package" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.applications.manageapplications.ManageApplications" />
         </activity>
 
         <activity
@@ -5495,6 +5752,40 @@
         </activity>
 
         <activity
+            android:name=".Settings$PreviouslyBluetoothConnectedDeviceActivity"
+            android:label="@string/connected_device_saved_title"
+            android:exported="true"
+            android:enabled="false"
+            android:permission="android.permission.BLUETOOTH_CONNECT"
+            android:icon="@drawable/ic_homepage_connected_device">
+            <intent-filter android:priority="2">
+                <action android:name="com.android.settings.PREVIOUSLY_CONNECTED_DEVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.bluetooth.PreviouslyConnectedDeviceBluetoothDashboardFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_bluetooth"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                android:value="true" />
+        </activity>
+
+        <activity
+            android:name=".Settings$AssociatedDeviceListActivity"
+            android:label="@string/associated_device_title"
+            android:exported="true"
+            android:icon="@drawable/ic_homepage_connected_device">
+            <intent-filter android:priority="1">
+                <action android:name="com.android.settings.ASSOCIATED_DEVICE_LIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.connecteddevice.associateddevice.AssociatedDeviceListFragment"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                android:value="true" />
+        </activity>
+
+        <activity
             android:name="Settings$StylusUsiDetailsActivity"
             android:label="@string/stylus_device_details_title"
             android:exported="true">
@@ -5720,7 +6011,7 @@
         <receiver
             android:name=".media.BluetoothPairingReceiver"
             android:exported="true"
-            android:permission="android.permission.BLUETOOTH_CONNECT">
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED">
             <intent-filter>
                 <action android:name="com.android.settings.action.LAUNCH_BLUETOOTH_PAIRING"/>
             </intent-filter>
@@ -5838,6 +6129,16 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
+
+        <receiver android:name=".safetycenter.AppLockSafetySource$Receiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.android.settings.safetycenter.action.DISMISS_APP_LOCK_PROMO" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".biometrics.BiometricsSafetyReceiver"
+                  android:exported="false" />
 
         <activity
             android:name=".spa.SpaActivity"
@@ -6019,6 +6320,18 @@
         </activity>
 
         <activity
+            android:name="com.android.settings.Settings$AudioStreamsDashboardActivity"
+            android:exported="true">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.BLUETOOTH_AUDIO_STREAMS_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStreamsDashboardFragment" />
+        </activity>
+
+        <activity
             android:name="Settings$ContactsStorageSettingsActivity"
             android:label="@string/contacts_storage_settings_title"
             android:exported="true"
@@ -6116,6 +6429,19 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".accessibility.ColorCorrectionMigrationReceiver"
+            android:featureFlag="com.android.graphics.surfaceflinger.flags.improve_color_correction_non_desktop"
+            android:permission="android.permission.MANAGE_ACCESSIBILITY"
+            android:exported="true"> <!-- Exported for SettingsProvider restore from backup. -->
+            <intent-filter>
+                <action android:name="android.intent.action.PRE_BOOT_COMPLETED"/>
+                <action android:name="com.android.settings.accessibility.ACTION_COLOR_CORRECTION_RESTORED"/>
+                <!-- For dev/debugging: adb shell am broadcast -a com.android.settings.accessibility.ACTION_DEBUG_COLOR_CORRECTION_MIGRATION -->
+                <action android:name="com.android.settings.accessibility.ACTION_DEBUG_COLOR_CORRECTION_MIGRATION"/>
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name="Settings$ChangeNfcTagAppsActivity"
             android:exported="true"
@@ -6161,6 +6487,42 @@
                        android:value="com.android.settings.network.AdaptiveConnectivitySettings"/>
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                        android:value="@string/menu_key_network"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                       android:value="true"/>
+        </activity>
+
+        <activity
+            android:name=".Settings$ControlAutoSimPinManagementActivity"
+            android:label="@string/automatic_sim_lock_protection"
+            android:permission="android.permission.CONTROL_SIM_AUTO_PIN_MANAGEMENT"
+            android:exported="true"
+            android:featureFlag="android.security.enable_auto_sim_pin_ui">
+            <intent-filter android:priority="1">
+                <action android:name="android.telephony.action.SHOW_AUTO_SIM_PIN_MANAGEMENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.security.simprotection.ControlAutoSimPinManagementFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_safety_center"/>
+            <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                       android:value="true"/>
+        </activity>
+
+        <activity
+            android:name=".Settings$ProtectSimPrimaryScreenActivity"
+            android:label="@string/sim_protection_title"
+            android:permission="android.permission.READ_PRIVILEGED_PHONE_STATE"
+            android:exported="true"
+            android:featureFlag="com.android.settings.flags.protect_sim_primary_screen">
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.PROTECT_SIM_PRIMARY_SCREEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.security.simprotection.ProtectSimPrimaryScreenFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_safety_center"/>
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                        android:value="true"/>
         </activity>
@@ -6289,18 +6651,76 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name="com.android.settings.bluetooth.quicksettings.auracast_mic.AuracastMicTileReceiver"
+            android:enabled="true"
+            android:exported="false"
+            android:featureFlag="com.android.settings.flags.add_auracast_mic_qs_tile">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <service android:name="com.android.settings.bluetooth.quicksettings.auracast_mic.AuracastMicTileService"
+            android:label="@string/auracast_mic_title"
+            android:icon="@drawable/ic_voice_selection"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TILE_CATEGORY"
+                android:value="android.service.quicksettings.CATEGORY_CONNECTIVITY" />
+        </service>
+        <service android:name="com.android.settings.bluetooth.quicksettings.auracast_mic.AuracastMicService"
+            android:foregroundServiceType="microphone|connectedDevice"
+            android:exported="false">
+        </service>
+        <activity android:name="com.android.settings.bluetooth.quicksettings.auracast_mic.QsSetupActivity"
+                android:theme="@style/Theme.AuracastMic"
+                android:taskAffinity=""
+                android:excludeFromRecents="true"
+                android:exported="false">
+        </activity>
+
+        <!-- Auracast Quick Settings Tile Service -->
+        <service
+            android:name="com.android.settings.bluetooth.quicksettings.audiostream.AuracastTileService"
+            android:label="@string/auracast_audio_stream"
+            android:icon="@drawable/ic_bt_le_audio_sharing"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:featureFlag="com.android.settings.flags.leaudio_auracast_eap_qstile"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TILE_CATEGORY"
+                android:value="android.service.quicksettings.CATEGORY_CONNECTIVITY" />
+        </service>
+
         <service
             android:name=".appfunctions.DeviceStateAppFunctionService"
             android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
             android:exported="true"
-            android:enabled="@bool/config_device_state_app_functions_enabled"
-            android:featureFlag="com.android.settings.flags.device_state">
+            android:enabled="@bool/config_device_state_app_functions_enabled">
             <property android:name="android.app.appfunctions"
                 android:value="appfunctions.xml"/>
             <intent-filter>
                 <action android:name="android.app.appfunctions.AppFunctionService"/>
             </intent-filter>
         </service>
+
+        <activity
+            android:name=".binarytransparency.VerifyAnotherDeviceActivity"
+            android:exported="true">
+            <intent-filter android:priority="1">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="transparency" android:host="challenge"/>
+            </intent-filter>
+        </activity>
 
         <!-- This is the longest AndroidManifest.xml ever. -->
 

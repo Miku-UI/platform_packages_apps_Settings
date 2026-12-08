@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Mikrofon ovog uređaja"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Usmjerite zvukove prema svojem slušnom pomagalu ili zvučniku telefona"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Usmjerite zvukove prema svojem slušnom pomagalu ili zvučniku uređaja"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Ako je stavka zasivljena, znači da je telefon ili slušalice ne podržavaju"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Ako je stavka zasivljena, znači da je uređaj ili slušalice ne podržavaju"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Telefon je kriptiran"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Uređaj je kriptiran"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Uređaj je kriptiran"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Djetetov telefon može se otključati i kad dijete to ne namjerava, na primjer ako ga netko prinese djetetovom prstu."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Djetetov tablet može se otključati i kad dijete to ne namjerava, na primjer ako ga netko prinese djetetovom prstu."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Djetetov uređaj može se otključati i kad dijete to ne namjerava, na primjer ako ga netko prinese djetetovom prstu."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Djetetov uređaj može se otključati i kad dijete to ne namjerava, na primjer ako ga netko prinese djetetovom prstu."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Djetetov uređaj može se otključati i kad dijete to ne namjerava, na primjer ako netko stavi djetetov prst na senzor.\n\nDa biste postigli najbolje rezultate, provjerite je li senzor otiska prsta čist i bez nečistoća."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Pomoću otiska prsta možete otključati tablet ili potvrditi da ste to vi, na primjer kad se prijavljujete u aplikacije"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Pomoću otiska prsta možete otključati uređaj ili potvrditi da ste to vi, na primjer kad se prijavljujete u aplikacije"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Pomoću otiska prsta možete otključati telefon ili potvrditi da ste to vi, na primjer kad se prijavljujete u aplikacije"</string>
@@ -213,7 +215,7 @@
     <string name="security_settings_remoteauth_enroll_finish_description" product="desktop" msgid="7745250450395684994">"Ovaj uređaj sada možete otključati pomoću sata kad prijeđete prstom prema gore po zaključanom zaslonu ili kad dodirnete obavijest"</string>
     <string name="security_settings_remoteauth_settings_description" product="default" msgid="507676718189793752">"Ovaj telefon možete otključati pomoću sata kad prijeđete prstom prema gore po zaključanom zaslonu ili kad dodirnete obavijest"</string>
     <string name="security_settings_remoteauth_settings_description" product="desktop" msgid="4266751960630500666">"Ovaj uređaj možete otključati pomoću sata kad prijeđete prstom prema gore po zaključanom zaslonu ili kad dodirnete obavijest"</string>
-    <string name="security_settings_remoteauth_settings_info_footer" product="default" msgid="7176165099467997157">"Da biste upotrebljavali otključavanje satom, vaš sat mora biti otključan, na vašoj ruci, unutar dometa i povezan s ovim telefonom. Ako je veza prekinuta, morat ćete otključati telefon da biste mogli upotrebljavati otključavanje satom.\n\nImajte na umu:\nne možete imati nekoliko povezanih satova istovremeno. Da biste dodali neki drugi sat, najprije uklonite trenutačni."</string>
+    <string name="security_settings_remoteauth_settings_info_footer" product="default" msgid="7176165099467997157">"Da biste upotrebljavali otključavanje satom, sat mora biti otključan, na vašoj ruci, unutar dometa i povezan s ovim telefonom. Ako se veza prekine, morat ćete otključati telefon da biste mogli upotrebljavati otključavanje satom.\n\nnNapomena:\nIstodobno može biti postavljen samo jedan sat. Da biste dodali drugi sat, najprije uklonite trenutačni."</string>
     <string name="security_settings_remoteauth_settings_info_footer" product="desktop" msgid="4888346924492807836">"Da biste upotrebljavali otključavanje satom, vaš sat mora biti otključan, na vašoj ruci, unutar dometa i povezan s ovim uređajem. Ako je veza prekinuta, morat ćete otključati uređaj da biste mogli upotrebljavati otključavanje satom.\n\nImajte na umu:\nne možete imati nekoliko povezanih satova istovremeno. Da biste dodali neki drugi sat, najprije uklonite trenutačni."</string>
     <string name="biometric_settings_hand_back_to_guardian" product="tablet" msgid="9034560319613439593">"Vrati tablet roditelju"</string>
     <string name="biometric_settings_hand_back_to_guardian" product="device" msgid="2149647165743006307">"Vrati uređaj roditelju"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Otključavanje uređaja"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Odlučili ste se za otisak prsta kao jedan od načina za otključavanje telefona. Ako sad preskočite, morat ćete ga postaviti kasnije. Postavljanje traje samo otprilike jednu minutu."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Odlučili ste se za otisak prsta kao jedan od načina za otključavanje uređaja. Ako sad preskočite, morat ćete ga postaviti kasnije. Postavljanje traje samo otprilike jednu minutu."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Uzorak štiti vaš telefon u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Uzorak štiti vaš uređaj u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Uzorak štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Uzorak štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Uzorak štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Uzorak štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Uzorak štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Uzorak štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"PIN štiti vaš telefon u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"PIN štiti vaš uređaj u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"PIN štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"PIN štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"PIN štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"PIN štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"PIN štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"PIN štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Zaporka štiti vaš telefon u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Zaporka štiti vaš uređaj u slučaju gubitka ili krađe"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Zaporka štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Zaporka štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete moći izvršiti autentifikaciju otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Zaporka štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Zaporka štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Zaporka štiti vaš telefon u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Zaporka štiti vaš uređaj u slučaju gubitka ili krađe.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. Vaš će se model lica također trajno i sigurno izbrisati. Nećete moći izvršiti autentifikaciju licem ni otiskom prsta u aplikacijama."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Značajke za zaštitu uređaja neće se uključiti. Nećete moći spriječiti druge da upotrebljavaju ovaj tablet u slučaju gubitka, krađe ili vraćanja na zadano."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Značajke za zaštitu uređaja neće se uključiti. Nećete moći spriječiti druge da upotrebljavaju ovaj uređaj u slučaju gubitka, krađe ili vraćanja na zadano."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Značajke za zaštitu uređaja neće se uključiti. Nećete moći spriječiti druge da upotrebljavaju ovaj telefon u slučaju gubitka, krađe ili vraćanja na zadano."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Dijelite internetsku vezu tableta putem etherneta"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"DIjeljenje internetske veze uređaja putem etherneta"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"DIjeljenje internetske veze uređaja putem etherneta"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Pomoću žarišne točke i modemskog povezivanja drugi se uređaji mogu povezati s internetom putem podatkovne veze vašeg uređaja. Žarišnu točku mogu izraditi i aplikacije radi dijeljenja sadržaja s uređajima u blizini."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Pomoću žarišne točke i modemskog povezivanja drugi se uređaji mogu povezati s internetom putem mrežne veze vašeg uređaja. Žarišnu točku mogu izraditi i aplikacije radi dijeljenja sadržaja s uređajima u blizini."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Pomoću žarišne točke i modemskog povezivanja drugi se uređaji mogu povezati s internetom putem vašeg Wi-Fija ili podatkovne veze vašeg mobilnog uređaja. Žarišnu točku mogu izraditi i aplikacije radi dijeljenja sadržaja s uređajima u blizini."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Pomoću žarišne točke i modemskog povezivanja drugi se uređaji mogu povezati s internetom putem mrežne veze vašeg uređaja. Žarišnu točku mogu izraditi i aplikacije radi dijeljenja sadržaja s uređajima u blizini."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"O tabletu"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"O telefonu"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"O uređaju"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Tablet će isključiti mobilne podatke kada dosegne ograničenje koje ste postavili.\n\nBudući da potrošnju podataka mjeri tablet i da se obračun mobilnog operatera može razlikovati, možda biste trebali postaviti strože ograničenje."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Telefon će isključiti mobilne podatke kada dosegne ograničenje koje ste postavili.\n\nBudući da potrošnju podataka mjeri telefon i da se obračun mobilnog operatera može razlikovati, možda biste trebali postaviti strože ograničenje."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Uređaj će isključiti mobilne podatke kada dosegne ograničenje koje ste postavili.\n\nBudući da potrošnju podatkovnog prometa mjeri uređaj i da se obračun mobilnog operatera može razlikovati, možda biste trebali postaviti strože ograničenje."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Da biste dijelili uređaj, dodajte nove korisnike. Svaki korisnik ima osobni prostor na vašem uređaju za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Da biste dijelili tablet, dodajte nove korisnike. Svaki korisnik ima osobni prostor na vašem tabletu za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Dodajte nove korisnike da biste dijelili telefon. Svaki korisnik na vašem telefonu ima osobni prostor za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Da biste dijelili uređaj, dodajte nove korisnike. Svaki korisnik ima osobni prostor na vašem uređaju za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Dijelite uređaj tako da dodate nove korisnike. Svaki korisnik na vašem uređaju ima osobni prostor za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Dijelite tablet tako da dodate nove korisnike. Svaki korisnik na vašem tabletu ima osobni prostor za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Dijelite telefon tako da dodate nove korisnike. Svaki korisnik na vašem telefonu ima osobni prostor za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Dijelite uređaj tako da dodate nove korisnike. Svaki korisnik na vašem uređaju ima osobni prostor za prilagođene početne zaslone, račune, aplikacije, postavke i drugo."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Samo vlasnik tabletnog računala može upravljati korisnicima."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Samo vlasnik telefona može upravljati korisnicima."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Samo vlasnik uređaja može upravljati korisnicima."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Samo vlasnik uređaja može upravljati korisnicima."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Izgubit ćete svoj prostor i podatke na ovom tabletnom računalu. Ta se radnja ne može poništiti."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Izgubit ćete svoj prostor i podatke na ovom telefonu. Ta se radnja ne može poništiti."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Izgubit ćete svoj prostor i podatke na ovom uređaju. Ta se radnja ne može poništiti."</string>
@@ -595,10 +542,10 @@
     <string name="lockpassword_confirm_your_password_details_frp" product="tablet" msgid="1333164951750797865">"Tablet je vraćen na tvorničke postavke. Da biste ga koristili, unesite prethodnu zaporku."</string>
     <string name="lockpassword_confirm_your_password_details_frp" product="device" msgid="116667646012224967">"Uređaj je vraćen na tvorničke postavke. Da biste ga koristili, unesite prethodnu zaporku."</string>
     <string name="lockpassword_confirm_your_password_details_frp" product="desktop" msgid="116667646012224967">"Uređaj je vraćen na tvorničke postavke. Da biste ga koristili, unesite prethodnu zaporku."</string>
-    <string name="battery_tip_incompatible_charging_message" product="default" msgid="5097154279720383707">"Telefon se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i pretvarač napona."</string>
-    <string name="battery_tip_incompatible_charging_message" product="device" msgid="4208335872169818919">"Uređaj se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i pretvarač napona."</string>
-    <string name="battery_tip_incompatible_charging_message" product="tablet" msgid="5697523201841444736">"Tablet se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i pretvarač napona."</string>
-    <string name="battery_tip_incompatible_charging_message" product="desktop" msgid="4208335872169818919">"Uređaj se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i pretvarač napona."</string>
+    <string name="battery_tip_incompatible_charging_message" product="default" msgid="5097154279720383707">"Telefon se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i adapter."</string>
+    <string name="battery_tip_incompatible_charging_message" product="device" msgid="4208335872169818919">"Uređaj se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i adapter."</string>
+    <string name="battery_tip_incompatible_charging_message" product="tablet" msgid="5697523201841444736">"Tablet se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i adapter."</string>
+    <string name="battery_tip_incompatible_charging_message" product="desktop" msgid="4208335872169818919">"Uređaj se možda sporo puni ili se ne puni. Za brže punjenje upotrijebite preporučeni kabel i adapter."</string>
     <string name="lockscreen_trivial_controls_summary" product="default" msgid="42562533085885152">"Bez otključavanja telefona"</string>
     <string name="lockscreen_trivial_controls_summary" product="tablet" msgid="9052068482124729345">"Bez otključavanja tableta"</string>
     <string name="lockscreen_trivial_controls_summary" product="desktop" msgid="8183513643394359332">"Bez otključavanja uređaja"</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Otključavanje licem"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Otključavanje pomoću lica"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Otključavanje licem za poslovni profil"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Postavite otključavanje pomoću lica"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Ako je otključavanje licem za pristupačnost isključeno, neki koraci za postavljanje možda neće pravilno funkcionirati s TalkBackom."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Ako je otključavanje pomoću lica za pristupačnost isključeno, neki koraci za postavljanje možda neće pravilno funkcionirati s TalkBackom."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Ne možete postaviti otključavanje licem"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Ne možete postaviti otključavanje pomoću lica"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Još nije moguće postaviti otključavanje licem"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Još nije moguće postaviti otključavanje licem"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Poboljšajte izvedbu otključavanja licem"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Poboljšajte izvedbu otključavanja pomoću lica"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Ponovno postavite otključavanje licem"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Provjera identiteta sprječava neželjeni pristup vašim aplikacijama. Sada je dostupna za sve aplikacije koje upotrebljavaju otključavanje otiskom prsta ili licem."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Provjera identiteta sprječava neželjeni pristup vašim aplikacijama. Sada je dostupna za sve aplikacije koje upotrebljavaju otključavanje pomoću lica i otključavanje otiskom prsta."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Prijenos datoteke"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Neograničeni mobilni podaci"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Neograničeni mobilni podaci i podaci putem Wi-Fi mreže s ograničenim prometom"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Nakon otključavanja otvara se posljednji korišteni zaslon. Obavijesti se neće prikazivati na zaključanom zaslonu. Prijeđite prstom prema dolje za prikaz."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Nakon otključavanja otvorite posljednji korišteni zaslon. Obavijesti se neće prikazivati na zaključanom zaslonu."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Dopustite ovom uređaju da pokrene uslugu lažnog modema za instrumentacijsko testiranje. Tu postavku nemojte omogućiti tijekom uobičajene upotrebe telefona"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Dopustite ovom uređaju da pokrene uslugu lažnog modema za instrumentacijsko testiranje. Tu postavku nemojte omogućiti tijekom uobičajene upotrebe uređaja"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Možete slati poruke svima, uključujući hitne službe, i upotrebljavati podržane aplikacije. Vaš telefon ponovno će se povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Možete slati poruke svima, uključujući hitne službe, i upotrebljavati podržane aplikacije. Vaš će se uređaj ponovno povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Možete slati poruke svima, uključujući hitne službe, i upotrebljavati podatkovni promet za aplikacije. Vaš telefon ponovno će se povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Možete slati poruke svima, uključujući hitne službe, i upotrebljavati podatkovni promet za aplikacije. Vaš će se uređaj ponovno povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Možete slati poruke svima, uključujući hitne službe. Vaš telefon ponovno će se povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Možete slati poruke svima, uključujući hitne službe. Vaš će se uređaj ponovno povezati s mobilnom mrežom kad bude dostupna."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Kad se telefon poveže, možete slati poruke svima, uključujući hitne službe."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Kad se uređaj poveže, možete slati poruke svima, uključujući hitne službe."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Podržane aplikacije na vašem telefonu"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Podržane aplikacije na vašem uređaju"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Podržane aplikacije na vašem telefonu"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Podržane aplikacije na vašem uređaju"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Postavka je onemogućena jer je na uređaju isključen zvuk"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Postavka je onemogućena jer je na uređaju isključen zvuk"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Da biste pogledali vrijeme, obavijesti i druge informacije, dvaput dodirnite zaslon."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Da biste pogledali vrijeme, obavijesti i druge informacije, dvaput dodirnite zaslon."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Da biste pogledali vrijeme, obavijesti i druge informacije, dodirnite zaslon."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Da biste pogledali vrijeme, obavijesti i druge informacije, dodirnite zaslon."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Prikvačivanje aplikacije omogućuje da trenutačna aplikacija ostane vidljiva dok je ne otkvačite. Na primjer, tu značajku možete upotrebljavati kako biste prijatelju od povjerenja dopustili da igra određenu igru."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Prikvačivanje aplikacije omogućuje da trenutačna aplikacija ostane vidljiva dok je ne otkvačite. Na primjer, tu značajku možete upotrebljavati kako biste prijatelju od povjerenja dopustili da igra određenu igru."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Aplikacije za pomoć mogu vam pomoći na temelju podataka s prikazanog zaslona. Neke aplikacije podržavaju pokretač i usluge glasovnog unosa kako bi vam pružile integriranu pomoć."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Aplikacije za pomoć mogu vam pomoći na temelju podataka s prikazanog zaslona. Neke aplikacije podržavaju pokretač i usluge glasovnog unosa kako bi vam pružile integriranu pomoć."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Povežite kompatibilan uređaj"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Povežite kompatibilan uređaj"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"To nekim uređajima, kao što su slušna pomagala, pomaže da se povežu smanjivanjem kvalitete zvuka"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"To nekim uređajima, kao što su slušna pomagala, pomaže da se povežu smanjivanjem kvalitete zvuka"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Preostalo vrijeme trajanja baterije približno je i može se mijenjati ovisno o upotrebi"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Preostalo vrijeme trajanja baterije približno je i može se mijenjati ovisno o upotrebi"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Štednja baterije uključuje se ako bi se baterija mogla isprazniti prije vašeg uobičajenog punjenja"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Štednja baterije uključuje se ako bi se baterija mogla isprazniti prije vašeg uobičajenog punjenja"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Štednja baterije isključuje se kad se baterija napuni iznad <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Štednja baterije isključuje se kad se baterija napuni iznad <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Načini otključavanja"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Načini otključavanja"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Telefon je povezan sa šifriranom mrežom"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Telefon je povezan sa šifriranom mrežom"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Kad primite obavijesti ili se oglasi alarm, bljeskalica kamere ili zaslon počinje bljeskati"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Kad primite obavijesti ili se oglasi alarm, bljeskalica kamere ili zaslon počinje bljeskati"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, razlučivost, 1080 p, 1440 p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, razlučivost, 1080 p, 1440 p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Ako zaboravite radnju za zaključavanje zaslona, IT administrator je ne može poništiti."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Ako zaboravite radnju za zaključavanje zaslona, IT administrator je ne može poništiti."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Morate iscrtati uzorak za otključavanje zaslona"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Morate iscrtati uzorak za otključavanje zaslona"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Kad se uređaj otključa, prikaži obavijesti kao natpis na vrhu zaslona"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Kad se uređaj otključa, prikaži obavijesti kao natpis na vrhu zaslona"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Povucite gornju polovicu zaslona prema dolje radi lakšeg dosezanja jednom rukom"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Povucite gornju polovicu zaslona prema dolje radi lakšeg dosezanja jednom rukom"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Izbornik tipke za uključivanje/isključivanje:\nIstodobno pritisnite tipku za uključivanje/isključivanje i tipku za pojačavanje glasnoće"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Izbornik tipke za uključivanje/isključivanje:\nIstodobno pritisnite tipku za uključivanje/isključivanje i tipku za pojačavanje glasnoće"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Načini otključavanja"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Načini otključavanja"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Radio je isključen"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Radio je isključen"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Zatamnite zaslon kako bi bio ugodniji za čitanje"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Zatamnite zaslon kako bi bio ugodniji za čitanje"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Podatke o cijeni možete saznati od svojeg davatelja mrežnih usluga."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Podatke o cijeni možete saznati od svojeg davatelja mrežnih usluga."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"gustoća zaslona, zumiranje zaslona, mjerilo, prilagodba mjerila"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"gustoća zaslona, zumiranje zaslona, mjerilo, prilagodba mjerila"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Dok je Štednja podatkovnog prometa uključena, ne možete upotrebljavati modemsko povezivanje ni prijenosne žarišne točke"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Dok je Štednja podatkovnog prometa uključena, ne možete upotrebljavati modemsko povezivanje ni prijenosne žarišne točke"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Značajke zaštite uređaja neće funkcionirati bez zaključavanja zaslona.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. I vaš model lica izbrisat će se trajno i sigurno. Nećete se moći autentificirati licem ni otiskom prsta u aplikacijama."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Značajke zaštite uređaja neće funkcionirati bez zaključavanja zaslona.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Time se briše model otiska prsta pohranjen na vašem uređaju. I vaš model lica izbrisat će se trajno i sigurno. Nećete se moći autentificirati licem ni otiskom prsta u aplikacijama."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Značajke zaštite uređaja neće funkcionirati bez zaključavanja zaslona.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete se moći autentificirati otiskom prsta u aplikacijama."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Značajke zaštite uređaja neće funkcionirati bez zaključavanja zaslona.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Time se također briše model otiska prsta pohranjen na vašem uređaju. Nećete se moći autentificirati otiskom prsta u aplikacijama."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Ovaj uređaj možete prilagoditi svojim potrebama. Značajke pristupačnosti možete promijeniti kasnije u postavkama."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Ovaj uređaj možete prilagoditi svojim potrebama. Značajke pristupačnosti možete promijeniti kasnije u postavkama."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Glasovni unos i izlaz"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Glasovni unos i izlaz"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Postavke za glasovni unos i izlaz"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Postavke za glasovni unos i izlaz"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Postavke glasovnog unosa"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Postavke glasovnog unosa"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Glasovni unos"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Glasovni unos"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Usluga glasovnog unosa moći će u vaše ime neprekidno nadzirati glasovne unose i kontrolirati aplikacije s omogućenom glasovnom interakcijom. Pruža je aplikacija <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Želite li omogućiti tu uslugu?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Usluga glasovnog unosa moći će u vaše ime neprekidno nadzirati glasovne unose i kontrolirati aplikacije s omogućenom glasovnom interakcijom. Pruža je aplikacija <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Želite li omogućiti tu uslugu?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Usluge glasovnog unosa"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Usluge glasovnog unosa"</string>
 </resources>

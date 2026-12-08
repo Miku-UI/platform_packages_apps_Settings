@@ -17,6 +17,7 @@
 package com.android.settings.users;
 
 import android.content.Context;
+import android.content.pm.UserInfo;
 import android.os.UserHandle;
 import android.os.UserManager;
 
@@ -26,6 +27,9 @@ import androidx.preference.Preference;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.settings.R;
 import com.android.settings.core.TogglePreferenceController;
+import com.android.settingslib.RestrictedSwitchPreference;
+
+import java.util.List;
 
 /**
  * Preference controller to control the toggle for "Allow guest to use device"
@@ -62,8 +66,12 @@ public class AddGuestFromSignInPreferenceController extends TogglePreferenceCont
 
     @Override
     public boolean isChecked() {
+        // Force the toggle to appear unchecked because guest creation is disallowed when adding
+        // users is disabled.
         return !mUserManager.hasUserRestrictionForUser(
-                UserManager.DISALLOW_ADD_GUEST, UserHandle.SYSTEM);
+                        UserManager.DISALLOW_ADD_GUEST, UserHandle.SYSTEM)
+                && RestrictionUtils.getUsersWithRestriction(mContext, UserManager.DISALLOW_ADD_USER)
+                        .isEmpty();
     }
 
     @Override
@@ -77,11 +85,33 @@ public class AddGuestFromSignInPreferenceController extends TogglePreferenceCont
     public void updateState(Preference preference) {
         super.updateState(preference);
         mUserCaps.updateAddUserCapabilities(mContext);
+
+        final RestrictedSwitchPreference restrictedSwitchPreference =
+                (RestrictedSwitchPreference) preference;
+
+        restrictedSwitchPreference.setEnabled(true);
+
+        List<UserInfo> usersWithAddUserRestriction =
+                RestrictionUtils.getUsersWithRestriction(mContext, UserManager.DISALLOW_ADD_USER);
+        if (usersWithAddUserRestriction.isEmpty()) {
+            return;
+        }
+
+        // Disable the toggle because guest creation is disallowed when adding users is restricted.
+        for (UserInfo user : usersWithAddUserRestriction) {
+            restrictedSwitchPreference.checkRestrictionAndSetDisabled(
+                    UserManager.DISALLOW_ADD_USER, user.id);
+            restrictedSwitchPreference.setSupervisionOverridable(false);
+            if (restrictedSwitchPreference.isDisabledByAdmin()) {
+                return;
+            }
+        }
+
+        restrictedSwitchPreference.setEnabled(false);
     }
 
     @Override
     public int getSliceHighlightMenuRes() {
         return R.string.menu_key_system;
     }
-
 }

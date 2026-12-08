@@ -25,12 +25,16 @@ import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ApplicationProvider
 import com.android.settings.SettingsActivity.EXTRA_FRAGMENT_ARG_KEY
 import com.android.settings.SettingsLaunchpadActivityTest.Companion.preconditionsAreMet
 import com.android.settings.core.PreferenceScreenMixin
+import com.android.settings.search.SearchFeatureProviderImpl
 import com.android.settings.spa.SpaActivity
+import com.android.settings.testutils.FakeFeatureFactory
 import com.android.settings.testutils.shadow.ShadowActivityEmbeddingUtils
+import com.android.settingslib.datastore.ApiContext
 import com.android.settingslib.metadata.CatalystFlagProviderFactory
 import com.android.settingslib.metadata.EXTRA_BINDING_SCREEN_KEY
 import com.android.settingslib.metadata.FixedArrayMap
@@ -48,13 +52,16 @@ import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
+import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.AnyString
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 import com.android.settingslib.spa.framework.util.KEY_DESTINATION
+import com.android.settingslib.testutils.GraphTestUtils
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
@@ -67,8 +74,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import com.android.settingslib.metadata.preferencesapi.safe
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowActivityEmbeddingUtils::class])
@@ -80,6 +85,7 @@ class SettingsLaunchpadActivityTest {
         const val API_SCREEN_WITH_PERMISSIONS_KEY = "api_screen_with_permissions_key"
         const val DYNAMIC_SPA_SCREEN_KEY = "dynamic_spa_screen_key"
         const val STATIC_SPA_SCREEN_KEY = "static_spa_screen_key"
+        const val CUSTOM_INTENT_SCREEN_KEY = "custom_intent_screen_key"
         const val SPA_ROUTE_PREFIX = "spa_route_prefix"
 
         const val TEST_PERMISSION = "com.android.settings.TEST_PERMISSION"
@@ -92,11 +98,13 @@ class SettingsLaunchpadActivityTest {
     }
 
     private lateinit var context: Context
+    private lateinit var featureFactory: FakeFeatureFactory
     private lateinit var fakeFactory: FakeParameterizedFactory
     private lateinit var fakeApiFactory: PreferenceScreenMetadataFactory
     private lateinit var fakeApiWithPermissionsFactory: PreferenceScreenMetadataFactory
     private lateinit var fakeDynamicSpaApiFactory: PreferenceScreenMetadataParameterizedFactory
     private lateinit var fakeStaticSpaApiFactory: PreferenceScreenMetadataFactory
+    private lateinit var fakeCustomIntentFactory: PreferenceScreenMetadataFactory
 
     // Dummy class for testing fragment launching
     class TestFragment : Fragment()
@@ -136,11 +144,11 @@ class SettingsLaunchpadActivityTest {
         ) {
         init {
             flag { screenEnabled }
-            preconditions("Test preconditions") {
+            precondition("Test preconditions") {
                 if (preconditionsAreMet) {
                     Allowed
                 } else {
-                    Custom("Test preconditions not met", stability = PreconditionStability.UNSTABLE)
+                    Custom("Test preconditions not met", stability = Stability.UNSTABLE)
                 }
             }
         }
@@ -178,11 +186,11 @@ class SettingsLaunchpadActivityTest {
                 )
                 prepareSpaRoute { params -> "$SPA_ROUTE_PREFIX/${params["package"]}" }
             }
-            preconditions("Test preconditions") {
+            precondition("Test preconditions") {
                 if (preconditionsAreMet) {
                     Allowed
                 } else {
-                    Custom("Test preconditions not met", stability = PreconditionStability.UNSTABLE)
+                    Custom("Test preconditions not met", stability = Stability.UNSTABLE)
                 }
             }
         }
@@ -196,8 +204,25 @@ class SettingsLaunchpadActivityTest {
             purpose = 0,
         ) {
         init {
-            preconditions("Test preconditions") {
-                if (preconditionsAreMet) Allowed else Custom("Test preconditions not met", stability = PreconditionStability.UNSTABLE)
+            precondition("Test preconditions") {
+                if (preconditionsAreMet) Allowed
+                else Custom("Test preconditions not met", stability = Stability.UNSTABLE)
+            }
+        }
+    }
+
+    class FakeCustomIntentScreen :
+        PreferencesApiScreen(
+            key = CUSTOM_INTENT_SCREEN_KEY,
+            topLevelSettingsCategory = Category.APPS,
+            purpose = 0,
+        ) {
+        init {
+            intent { context -> Intent(context, FragmentActivity::class.java) }
+
+            precondition("Test preconditions") {
+                if (preconditionsAreMet) Allowed
+                else Custom("Test preconditions not met", stability = Stability.UNSTABLE)
             }
         }
     }
@@ -249,8 +274,10 @@ class SettingsLaunchpadActivityTest {
         override fun parameters(context: Context): Flow<Bundle> =
             throw NotImplementedError("Factory only")
 
-        override fun keyParameters(context: Context): Flow<ValidatedKeyParameters> =
-            throw NotImplementedError("Factory only")
+        override fun keyParameters(
+            context: Context,
+            apiContext: ApiContext,
+        ): Flow<ValidatedKeyParameters> = throw NotImplementedError("Factory only")
 
         override val parametersSchema: KeyParametersSchema
             get() = FakeDynamicSpaScreen().parametersSchema!!
@@ -260,8 +287,13 @@ class SettingsLaunchpadActivityTest {
     fun setUp() {
         MockitoAnnotations.initMocks(this)
         context = ApplicationProvider.getApplicationContext()
+        featureFactory = FakeFeatureFactory.setupForTest()
+        featureFactory.searchFeatureProvider = SearchFeatureProviderImpl()
         clearAllStartedActivities()
         currentGrantedPermissions.clear()
+        GraphTestUtils.setRegistryApiContextGenerator { ctx: Context ->
+            GraphTestUtils.MockApiContext(ctx)
+        }
 
         // screen is enabled by default
         screenEnabled = true
@@ -276,15 +308,19 @@ class SettingsLaunchpadActivityTest {
         }
         fakeDynamicSpaApiFactory = TestDynamicSpaScreenFactory()
         fakeStaticSpaApiFactory = PreferenceScreenMetadataFactory { FakeStaticSpaScreen() }
+        fakeCustomIntentFactory = PreferenceScreenMetadataFactory { FakeCustomIntentScreen() }
 
-        PreferenceScreenRegistry.preferenceScreenMetadataFactories =
-            FixedArrayMap(5) {
+        val factories =
+            FixedArrayMap<String, PreferenceScreenMetadataFactory>(6) {
                 it.put(API_SCREEN_KEY, fakeApiFactory)
                 it.put(API_SCREEN_WITH_PERMISSIONS_KEY, fakeApiWithPermissionsFactory)
+                it.put(CUSTOM_INTENT_SCREEN_KEY, fakeCustomIntentFactory)
                 it.put(DYNAMIC_SPA_SCREEN_KEY, fakeDynamicSpaApiFactory)
                 it.put(STATIC_SPA_SCREEN_KEY, fakeStaticSpaApiFactory)
                 it.put(TEST_SCREEN_KEY, fakeFactory)
             }
+        PreferenceScreenRegistry.apiPreferenceScreenFactories = factories
+        PreferenceScreenRegistry.uiPreferenceScreenFactories = factories
     }
 
     @After
@@ -296,8 +332,7 @@ class SettingsLaunchpadActivityTest {
     private fun clearAllStartedActivities() {
         // Clear from application shadow
         val app = ApplicationProvider.getApplicationContext<Application>()
-        while (shadowOf(app).nextStartedActivity != null) {
-        }
+        while (shadowOf(app).nextStartedActivity != null) {}
     }
 
     private fun setupActivity(intent: Intent): ActivityController<SpySettingsLaunchpadActivity> {
@@ -358,6 +393,26 @@ class SettingsLaunchpadActivityTest {
 
         assertThat(activity.isFinishing).isTrue()
         assertThat(getNextStartedActivity(activity)).isNull()
+    }
+
+    @Test
+    fun onCreate_verifiedSearchCaller_shouldSucceed() {
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
+            }
+
+        val controller = setupActivity(intent)
+        val activity = controller.get()
+        activity.launchedFromPackageToReturn =
+            featureFactory.searchFeatureProvider.getSettingsIntelligencePkgName(context)
+        activity.launchedFromUidToReturn = 10123
+        currentGrantedPermissions.clear()
+
+        controller.create()
+
+        assertThat(activity.isFinishing).isTrue()
+        assertThat(getNextStartedActivity(activity)).isNotNull()
     }
 
     @Test
@@ -606,6 +661,42 @@ class SettingsLaunchpadActivityTest {
     }
 
     @Test
+    fun launch_onePaneWithCustomIntent_shouldLaunchIntentDirectly() {
+        ShadowActivityEmbeddingUtils.setIsEmbeddingActivityEnabled(false)
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, CUSTOM_INTENT_SCREEN_KEY)
+            }
+
+        val controller = setupActivity(intent)
+        val activity = controller.get()
+        controller.create()
+
+        val nextActivity = getNextStartedActivity(activity)
+        assertThat(nextActivity).isNotNull()
+        assertThat(nextActivity!!.component?.className).isEqualTo(FragmentActivity::class.java.name)
+    }
+
+    @Test
+    fun launch_twoPaneWithCustomIntent_shouldLaunchTrampoline() {
+        ShadowActivityEmbeddingUtils.setIsEmbeddingActivityEnabled(true)
+        ShadowActivityEmbeddingUtils.setIsAlreadyEmbedded(false)
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, CUSTOM_INTENT_SCREEN_KEY)
+            }
+
+        val controller = setupActivity(intent)
+        val activity = controller.get()
+        controller.create()
+
+        val nextActivity = getNextStartedActivity(activity)
+        assertThat(nextActivity).isNotNull()
+        assertThat(nextActivity!!.action)
+            .isEqualTo(Settings.ACTION_SETTINGS_EMBED_DEEP_LINK_ACTIVITY)
+    }
+
+    @Test
     fun launch_withArgs_shouldPassArgsToFragment() {
         ShadowActivityEmbeddingUtils.setIsEmbeddingActivityEnabled(false)
         val screenArgs = Bundle().apply { putString("test_arg_key", "test_arg_value") }
@@ -645,8 +736,7 @@ class SettingsLaunchpadActivityTest {
         assertThat(nextActivity).isNotNull()
         val fragmentArgs =
             nextActivity!!.getBundleExtra(SettingsActivity.EXTRA_SHOW_FRAGMENT_ARGUMENTS)
-        assertThat(fragmentArgs!!.getString(EXTRA_FRAGMENT_ARG_KEY))
-            .isEqualTo(highlightKeyValue)
+        assertThat(fragmentArgs!!.getString(EXTRA_FRAGMENT_ARG_KEY)).isEqualTo(highlightKeyValue)
     }
 
     @Test
@@ -681,10 +771,10 @@ class SettingsLaunchpadActivityTest {
         assertThat(nextActivity).isNotNull()
         val expectedMenuKey = context.getString(R.string.menu_key_display)
         assertThat(
-            nextActivity!!.getStringExtra(
-                Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY
+                nextActivity!!.getStringExtra(
+                    Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY
+                )
             )
-        )
             .isEqualTo(expectedMenuKey)
     }
 
@@ -705,10 +795,10 @@ class SettingsLaunchpadActivityTest {
         assertThat(nextActivity).isNotNull()
         val expectedMenuKey = context.getString(R.string.menu_key_apps)
         assertThat(
-            nextActivity!!.getStringExtra(
-                Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY
+                nextActivity!!.getStringExtra(
+                    Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY
+                )
             )
-        )
             .isEqualTo(expectedMenuKey)
     }
 
@@ -749,12 +839,42 @@ class SettingsLaunchpadActivityTest {
     }
 
     @Test
+    fun onCreate_unexpectedException_shouldNotCrashAndFinish() {
+        val crashScreenKey = "crash_screen_key"
+        val factories =
+            FixedArrayMap<String, PreferenceScreenMetadataFactory>(1) {
+                it.put(
+                    crashScreenKey,
+                    PreferenceScreenMetadataFactory {
+                        throw RuntimeException("Simulated unexpected exception")
+                    },
+                )
+            }
+        PreferenceScreenRegistry.apiPreferenceScreenFactories = factories
+        PreferenceScreenRegistry.uiPreferenceScreenFactories = factories
+
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, crashScreenKey)
+            }
+
+        val controller = setupActivity(intent)
+        val activity = controller.get()
+
+        controller.create()
+
+        assertThat(activity.isFinishing).isTrue()
+        assertThat(getNextStartedActivity(activity)).isNull()
+    }
+
+    @Test
     fun onCreate_screenIsSensitive_shouldBlockLaunch() {
         fakeFactory.sensitivityLevelToReturn = SensitivityLevel.DO_NOT_EXPOSE
 
-        val intent = Intent(context, SettingsLaunchpadActivity::class.java).apply {
-            putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
-        }
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
+            }
 
         val controller = setupActivity(intent)
         val activity = controller.get()
@@ -769,9 +889,10 @@ class SettingsLaunchpadActivityTest {
         fakeFactory.tagsToReturn = arrayOf(UI_ONLY_PREFERENCE)
         fakeFactory.sensitivityLevelToReturn = SensitivityLevel.NO_SENSITIVITY
 
-        val intent = Intent(context, SettingsLaunchpadActivity::class.java).apply {
-            putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
-        }
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
+            }
 
         val controller = setupActivity(intent)
         val activity = controller.get()
@@ -785,9 +906,10 @@ class SettingsLaunchpadActivityTest {
     fun onCreate_isNotAvailable_shouldBlockLaunch() {
         fakeFactory.isAvailableToReturn = false
 
-        val intent = Intent(context, SettingsLaunchpadActivity::class.java).apply {
-            putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
-        }
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
+            }
 
         val controller = setupActivity(intent)
         val activity = controller.get()
@@ -803,9 +925,10 @@ class SettingsLaunchpadActivityTest {
         fakeFactory.tagsToReturn = emptyArray()
         fakeFactory.isAvailableToReturn = true
 
-        val intent = Intent(context, SettingsLaunchpadActivity::class.java).apply {
-            putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
-        }
+        val intent =
+            Intent(context, SettingsLaunchpadActivity::class.java).apply {
+                putExtra(EXTRA_SCREEN_KEY, TEST_SCREEN_KEY)
+            }
 
         val controller = setupActivity(intent)
         val activity = controller.get()
@@ -841,7 +964,7 @@ class SettingsLaunchpadActivityTest {
 
         override fun isAvailable(context: Context): Boolean = isAvailableToReturn
 
-        override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+        override fun getAvailabilityStability() = Stability.UNSTABLE
 
         override fun getLaunchIntent(context: Context, metadata: PreferenceMetadata?) =
             launchIntentToReturn
@@ -886,7 +1009,10 @@ class SettingsLaunchpadActivityTest {
             throw NotImplementedError("Not needed for this test")
         }
 
-        override fun keyParameters(context: Context): Flow<ValidatedKeyParameters> {
+        override fun keyParameters(
+            context: Context,
+            apiContext: ApiContext,
+        ): Flow<ValidatedKeyParameters> {
             throw NotImplementedError("Not needed for this test")
         }
 

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (C) 2026 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,32 +13,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.android.settings.regionalpreferences
 
 import android.content.Context
 import android.os.LocaleList
 import com.android.internal.app.LocaleHelper
 import com.android.internal.app.LocalePicker
-import com.android.internal.app.LocaleStore
 import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.regionalpreferences.NumberingSystemItemController.ARG_KEY_REGIONAL_PREFERENCE
 import com.android.settings.regionalpreferences.NumberingSystemItemController.ARG_VALUE_NUMBERING_SYSTEM_SELECT
 import com.android.settings.regionalpreferences.NumberingSystemItemController.KEY_SELECTED_LANGUAGE
-import com.android.settings.regionalpreferences.RegionalPreferencesDataUtils.getNumberingSystemLocales
 import com.android.settings.regionalpreferences.RegionalPreferencesDataUtils.updateSelectedLocale
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
+import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedParameterType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 import java.util.Locale
-import com.android.settingslib.metadata.preferencesapi.safe
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(NumberingSystemLocaleListApiFirstScreen.KEY, parameterized = true)
@@ -62,23 +61,26 @@ class NumberingSystemLocaleListApiFirstScreen :
                         R.string.numbering_system_parameter_description,
                         key = "NumberingSystemLanguageCode",
                     ) {
-                        getNumberingSystemLocales().map {
-                            GeneratedValue(it.toLanguageTag().safe(), getLocaleNameWithNumberingSystem(it).safe())
+                        getNumberingSystemLocales(context).map {
+                            GeneratedValue(
+                                it.toLanguageTag().safe(),
+                                getLocaleNameWithNumberingSystem(it).safe(),
+                            )
                         }
                     },
             )
 
-            prepareScreenExtras { parameters, extras ->
+            prepareScreenExtras { extras ->
                 extras.putString(KEY_SELECTED_LANGUAGE, parameters[KEY_SELECTED_LANGUAGE])
                 extras.putString(ARG_KEY_REGIONAL_PREFERENCE, ARG_VALUE_NUMBERING_SYSTEM_SELECT)
             }
         }
 
-        preconditions(R.string.numbering_system_screen_preconditions) {
-            if (getNumberingSystemLocales().isNotEmpty()) {
+        precondition(R.string.numbering_system_screen_preconditions) {
+            if (getNumberingSystemLocales(context).isNotEmpty()) {
                 Allowed
             } else {
-                Custom(R.string.numbering_system_screen_unavailable, stability = PreconditionStability.UNSTABLE)
+                Custom(R.string.numbering_system_screen_unavailable, stability = Stability.UNSTABLE)
             }
         }
 
@@ -104,7 +106,9 @@ class NumberingSystemLocaleListApiFirstScreen :
                         GeneratedValue(code.safe(), name.safe())
                     }
                 },
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 execute {
                     val locales = LocaleList.getDefault()
@@ -133,11 +137,15 @@ class NumberingSystemLocaleListApiFirstScreen :
         }
     }
 
+    private fun getNumberingSystemLocales(context: Context): Set<Locale> {
+        return RegionalPreferencesDataUtils.getNumberingSystemLocales(context)
+    }
+
     private fun getLocaleListWithNumberingSystem(
         context: Context,
         targetLocale: Locale,
     ): List<Locale> {
-        if (!LocaleStore.getLocaleInfo(targetLocale).hasNumberingSystems()) {
+        if (!RegionalPreferencesDataUtils.hasNumberingSystems(targetLocale, context)) {
             return emptyList()
         }
 
@@ -161,7 +169,7 @@ class NumberingSystemLocaleListApiFirstScreen :
 
     companion object {
         const val KEY = "regional_preference_numbering_system"
-        const val KEY_PREFERENCE: String = "numbering_system_preference"
+        const val KEY_PREFERENCE: String = "prf_numbering_system"
     }
 }
 // LINT.ThenChange(NumberingSystemFormatSelectionFragment.java)

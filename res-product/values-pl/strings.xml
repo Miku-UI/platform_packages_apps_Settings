@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Mikrofon tego urządzenia"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Kieruj dźwięki do urządzenia słuchowego lub głośnika telefonu"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Kieruj dźwięki do urządzenia słuchowego lub głośnika urządzenia"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Elementy wyszarzone nie są obsługiwane przez telefon lub zestaw słuchawkowy"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Elementy wyszarzone nie są obsługiwane przez urządzenie lub zestaw słuchawkowy"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Telefon zaszyfrowany"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Urządzenie zaszyfrowane"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Urządzenie zaszyfrowane"</string>
@@ -189,22 +191,22 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"Ty i Twoje dziecko w dowolnej chwili możecie usunąć obrazy oraz model odcisku palca i wyłączyć odblokowywanie odciskiem palca w Ustawieniach. Obrazy i modele odcisku palca są przechowywane na tablecie, dopóki nie zostaną usunięte."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"Ty i Twoje dziecko w dowolnej chwili możecie usunąć obrazy oraz model odcisku palca i wyłączyć odblokowywanie odciskiem palca w Ustawieniach. Obrazy i modele odcisku palca są przechowywane na urządzeniu, dopóki nie zostaną usunięte."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"Ty i Twoje dziecko w dowolnej chwili możecie usunąć obrazy oraz model odcisku palca i wyłączyć odblokowywanie odciskiem palca w Ustawieniach. Obrazy i modele odcisku palca są przechowywane na urządzeniu, dopóki nie zostaną usunięte."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Telefon może zostać odblokowany wbrew Twojej woli, jeśli na przykład inna osoba przyłoży do niego Twój palec"</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Telefon może zostać odblokowany wbrew Twojej woli, jeśli na przykład inna osoba przyłoży do niego Twój palec."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"Tablet może zostać odblokowany wbrew Twojej woli, jeśli na przykład inna osoba przyłoży do niego Twój palec"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"Urządzenie może zostać odblokowane wbrew Twojej woli, jeśli na przykład inna osoba przyłoży do niego Twój palec"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"Urządzenie może zostać odblokowane wbrew Twojej woli, jeśli na przykład inna osoba przyłoży do niego Twój palec"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Telefon dziecka może zostać odblokowany, jeżeli inna osoba go do palca dziecka."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Tablet dziecka może zostać odblokowany, jeżeli inna osoba przysunie go do palca dziecka."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Urządzenie dziecka może zostać odblokowane, jeżeli inna osoba przysunie je do palca dziecka."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Urządzenie dziecka może zostać odblokowane, jeżeli inna osoba przysunie je do palca dziecka."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Urządzenie dziecka może się przypadkowo odblokować, na przykład gdy inna osoba przyłoży palec do czytnika.\n\nAby czytnik linii papilarnych działał niezawodnie, dbaj o jego czystość."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Używaj odcisku palca do odblokowywania tabletu i potwierdzania tożsamości, na przykład podczas logowania się w aplikacjach"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Używaj odcisku palca do odblokowywania urządzenia i potwierdzania tożsamości, np. podczas logowania się w aplikacjach"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Używaj odcisku palca do odblokowywania telefonu i potwierdzania tożsamości, na przykład podczas logowania się w aplikacjach"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="desktop" msgid="7398339851724524558">"Używaj odcisku palca do odblokowywania urządzenia i potwierdzania tożsamości, np. podczas logowania się w aplikacjach"</string>
     <string name="security_settings_fingerprint_enroll_introduction_message_unlock_disabled" product="default" msgid="8536395298073746085">"Odblokowuj telefon i zatwierdzaj zakupy odciskiem palca.\n\nUwaga: nie możesz odblokowywać tego urządzenia w ten sposób. Więcej informacji uzyskasz od administratora swojej organizacji."</string>
     <string name="security_settings_fingerprint_enroll_introduction_message_unlock_disabled" product="desktop" msgid="1449873608291132102">"Odblokowuj urządzenie i zatwierdzaj zakupy odciskiem palca.\n\nUwaga: nie możesz odblokowywać tego urządzenia w ten sposób. Więcej informacji uzyskasz od administratora swojej organizacji."</string>
-    <string name="security_settings_remoteauth_enroll_introduction_message" product="default" msgid="548895260855476885">"Możesz także wygodnie odblokowywać telefon za pomocą zegarka, na przykład gdy masz mokre palce lub nie udaje się rozpoznać twarzy.\n\nMożesz odblokowywać ten telefon za pomocą zegarka, gdy:"</string>
-    <string name="security_settings_remoteauth_enroll_introduction_message" product="desktop" msgid="6975912914017982596">"Możesz także wygodnie odblokowywać urządzenie za pomocą zegarka, na przykład gdy masz mokre palce lub nie udaje się rozpoznać twarzy.\n\nMożesz odblokowywać to urządzenie za pomocą zegarka, gdy:"</string>
+    <string name="security_settings_remoteauth_enroll_introduction_message" product="default" msgid="548895260855476885">"Możesz także wygodnie odblokowywać telefon zegarkiem, na przykład gdy masz mokre palce lub nie udaje się rozpoznać twarzy.\n\nMożesz odblokowywać ten telefon zegarkiem, gdy:"</string>
+    <string name="security_settings_remoteauth_enroll_introduction_message" product="desktop" msgid="6975912914017982596">"Możesz także wygodnie odblokowywać urządzenie zegarkiem, na przykład gdy masz mokre palce lub nie udaje się rozpoznać twarzy.\n\nMożesz odblokowywać to urządzenie zegarkiem, gdy:"</string>
     <string name="security_settings_remoteauth_enroll_introduction_info_lock_open" product="default" msgid="5036235531555790028">"Zegarek musi być odblokowany, założony na nadgarstku i w zasięgu tego telefonu. Nie będzie trzeba ponownie go odblokowywać, gdy będzie na nadgarstku."</string>
     <string name="security_settings_remoteauth_enroll_introduction_info_lock_open" product="desktop" msgid="4379534816294081846">"Zegarek musi być odblokowany, założony na nadgarstku i w zasięgu tego urządzenia. Nie będzie trzeba ponownie go odblokowywać, gdy będzie na nadgarstku."</string>
     <string name="security_settings_remoteauth_enroll_introduction_info_notifications" product="default" msgid="8236871030056883849">"Po odblokowaniu tego telefonu otrzymasz powiadomienie na zegarku. W przypadku niezamierzonego odblokowania kliknij powiadomienie, aby ponownie zablokować telefon."</string>
@@ -213,84 +215,24 @@
     <string name="security_settings_remoteauth_enroll_finish_description" product="desktop" msgid="7745250450395684994">"Możesz teraz odblokowywać to urządzenie za pomocą zegarka, przeciągając palcem w górę po ekranie blokady lub klikając powiadomienie"</string>
     <string name="security_settings_remoteauth_settings_description" product="default" msgid="507676718189793752">"Możesz odblokowywać ten telefon za pomocą zegarka, przeciągając palcem w górę po ekranie blokady lub klikając powiadomienie"</string>
     <string name="security_settings_remoteauth_settings_description" product="desktop" msgid="4266751960630500666">"Możesz odblokowywać to urządzenie za pomocą zegarka, przeciągając palcem w górę po ekranie blokady lub klikając powiadomienie"</string>
-    <string name="security_settings_remoteauth_settings_info_footer" product="default" msgid="7176165099467997157">"Aby można było odblokowywać telefon za pomocą zegarka, musi on być odblokowany, założony na nadgarstku i połączony z tym telefonem. Jeśli połączenie zostanie przerwane, trzeba będzie najpierw odblokować telefon, aby móc go odblokowywać za pomocą zegarka.\n\nPamiętaj:\nmożesz mieć skonfigurowany tylko 1 zegarek. Aby dodać kolejny, najpierw usuń dotychczasowy."</string>
-    <string name="security_settings_remoteauth_settings_info_footer" product="desktop" msgid="4888346924492807836">"Aby można było odblokowywać urządzenie za pomocą zegarka, musi on być odblokowany, założony na nadgarstku i połączony z tym urządzeniem. Jeśli połączenie zostanie przerwane, trzeba będzie najpierw odblokować urządzenie, aby móc je odblokowywać za pomocą zegarka.\n\nPamiętaj:\nmożesz mieć skonfigurowany tylko 1 zegarek. Aby dodać kolejny, najpierw usuń dotychczasowy."</string>
+    <string name="security_settings_remoteauth_settings_info_footer" product="default" msgid="7176165099467997157">"Aby można było odblokowywać telefon zegarkiem, musi on być odblokowany, założony na nadgarstku i połączony z tym telefonem. Jeśli połączenie zostanie przerwane, trzeba będzie najpierw odblokować telefon, aby móc go odblokowywać zegarkiem.\n\nPamiętaj:\nmożesz mieć skonfigurowany tylko 1 zegarek. Aby dodać kolejny, najpierw usuń dotychczasowy."</string>
+    <string name="security_settings_remoteauth_settings_info_footer" product="desktop" msgid="4888346924492807836">"Aby można było odblokowywać urządzenie zegarkiem, musi on być odblokowany, założony na nadgarstku i połączony z tym urządzeniem. Jeśli połączenie zostanie przerwane, trzeba będzie najpierw odblokować urządzenie, aby móc je odblokowywać zegarkiem.\n\nPamiętaj:\nmożesz mieć skonfigurowany tylko 1 zegarek. Aby dodać kolejny, najpierw usuń dotychczasowy."</string>
     <string name="biometric_settings_hand_back_to_guardian" product="tablet" msgid="9034560319613439593">"Przekaż tablet z powrotem rodzicowi"</string>
     <string name="biometric_settings_hand_back_to_guardian" product="device" msgid="2149647165743006307">"Przekaż urządzenie z powrotem rodzicowi"</string>
     <string name="biometric_settings_hand_back_to_guardian" product="default" msgid="2060265104488529949">"Przekaż telefon z powrotem rodzicowi"</string>
     <string name="biometric_settings_hand_back_to_guardian" product="desktop" msgid="2149647165743006307">"Przekaż urządzenie z powrotem rodzicowi"</string>
-    <string name="biometric_settings_intro_with_activeunlock" product="default" msgid="8858463763101227881">"Jeśli skonfigurujesz rozpoznawanie twarzy i odblokowywanie odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na telefonie pojawi się prośba o zeskanowanie odcisku palca.\n\nMożesz także wygodnie odblokowywać telefon za pomocą zegarka, na przykład gdy masz mokre palce lub nie udaje się rozpoznać Twojej twarzy."</string>
-    <string name="biometric_settings_intro_with_activeunlock" product="desktop" msgid="8647938561672414067">"Jeśli skonfigurujesz odblokowywanie przez rozpoznawanie twarzy i odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na urządzeniu pojawi się prośba o zeskanowanie odcisku palca.\n\nMożesz także wygodnie odblokowywać urządzenie za pomocą zegarka, na przykład gdy masz mokre palce lub Twoja twarz nie jest rozpoznawana."</string>
-    <string name="biometric_settings_intro_with_fingerprint" product="default" msgid="7057949977059277103">"Możesz także wygodnie odblokowywać telefon za pomocą zegarka, na przykład gdy nie udaje się rozpoznać Twojego odcisku palca."</string>
-    <string name="biometric_settings_intro_with_fingerprint" product="desktop" msgid="3405074735777726953">"Możesz także wygodnie odblokowywać urządzenie za pomocą zegarka, na przykład gdy nie udaje się rozpoznać Twojego odcisku palca."</string>
-    <string name="biometric_settings_intro_with_face" product="default" msgid="2726655588847229283">"Możesz także wygodnie odblokowywać telefon za pomocą zegarka, na przykład gdy nie udaje się rozpoznać Twojej twarzy."</string>
-    <string name="biometric_settings_intro_with_face" product="desktop" msgid="1265319569297304712">"Możesz także wygodnie odblokowywać urządzenie za pomocą zegarka, na przykład gdy nie udaje się rozpoznać Twojej twarzy."</string>
+    <string name="biometric_settings_intro_with_activeunlock" product="default" msgid="8858463763101227881">"Jeśli skonfigurujesz rozpoznawanie twarzy i odblokowywanie odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na telefonie pojawi się prośba o zeskanowanie odcisku palca.\n\nMożesz także wygodnie odblokowywać telefon zegarkiem, na przykład gdy masz mokre palce lub nie udaje się rozpoznać Twojej twarzy."</string>
+    <string name="biometric_settings_intro_with_activeunlock" product="desktop" msgid="8647938561672414067">"Jeśli skonfigurujesz odblokowywanie przez rozpoznawanie twarzy i odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na urządzeniu pojawi się prośba o zeskanowanie odcisku palca.\n\nMożesz także wygodnie odblokowywać urządzenie zegarkiem, na przykład gdy masz mokre palce lub Twoja twarz nie jest rozpoznawana."</string>
+    <string name="biometric_settings_intro_with_fingerprint" product="default" msgid="7057949977059277103">"Możesz także wygodnie odblokowywać telefon zegarkiem, na przykład gdy nie udaje się rozpoznać Twojego odcisku palca."</string>
+    <string name="biometric_settings_intro_with_fingerprint" product="desktop" msgid="3405074735777726953">"Możesz także wygodnie odblokowywać urządzenie zegarkiem, na przykład gdy nie udaje się rozpoznać Twojego odcisku palca."</string>
+    <string name="biometric_settings_intro_with_face" product="default" msgid="2726655588847229283">"Możesz także wygodnie odblokowywać telefon zegarkiem, na przykład gdy nie udaje się rozpoznać Twojej twarzy."</string>
+    <string name="biometric_settings_intro_with_face" product="desktop" msgid="1265319569297304712">"Możesz także wygodnie odblokowywać urządzenie zegarkiem, na przykład gdy nie udaje się rozpoznać Twojej twarzy."</string>
     <string name="biometric_settings_intro" product="default" msgid="1110080686857635531">"Jeśli skonfigurujesz rozpoznawanie twarzy i odblokowywanie odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na telefonie pojawi się prośba o zeskanowanie odcisku palca"</string>
     <string name="biometric_settings_intro" product="desktop" msgid="5958563780867026412">"Jeśli skonfigurujesz odblokowywanie przez rozpoznawanie twarzy i odciskiem palca, w ciemnym otoczeniu lub gdy będziesz mieć założoną maseczkę, na urządzeniu pojawi się prośba o zeskanowanie odcisku palca"</string>
     <string name="biometric_settings_use_biometric_unlock_phone" product="default" msgid="3409316849691305012">"Odblokowuj telefon"</string>
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Odblokowuj urządzenie"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Jedną z wybranych metod odblokowywania telefonu jest odcisk palca. Jeśli nie skonfigurujesz tej funkcji teraz, będzie trzeba to zrobić później. Zajmie Ci to około minuty."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Jedną z wybranych metod odblokowywania urządzenia jest odcisk palca. Jeśli nie skonfigurujesz tej funkcji teraz, będzie trzeba to zrobić później. Zajmie Ci to około minuty."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Wzór będzie chronił telefon w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Wzór będzie chronił urządzenie w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Wzór będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Wzór będzie chronił Twoje urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Wzór będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Wzór będzie chronił urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Wzór będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Wzór będzie chronił urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Kod PIN będzie chronił telefon w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Kod PIN będzie chronił urządzenie w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Kod PIN będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Kod PIN będzie chronił urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Kod PIN będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Kod PIN będzie chronił urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Kod PIN będzie chronił telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Kod PIN będzie chronił urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Hasło będzie chroniło telefon w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Hasło będzie chroniło urządzenie w razie jego utraty lub kradzieży"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Hasło będzie chroniło telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Hasło będzie chroniło urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca również zostanie usunięty. Nie będzie można uwierzytelniać się w aplikacjach odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Hasło będzie chroniło telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Hasło będzie chroniło urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Hasło będzie chroniło telefon w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Hasło będzie chroniło urządzenie w razie jego utraty lub kradzieży.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Zapisany na nim model odcisku palca zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Nie będzie można uwierzytelniać się w aplikacjach za pomocą funkcji rozpoznawania twarzy ani odciskiem palca."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Zabezpieczenia urządzenia nie zostaną włączone. Nie będzie można zablokować tego tabletu, gdy zostanie zgubiony, skradziony lub zresetowany."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Zabezpieczenia urządzenia nie zostaną włączone. Nie będzie można zablokować tego urządzenia, gdy zostanie zgubione, skradzione lub zresetowane."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Zabezpieczenia urządzenia nie zostaną włączone. Nie będzie można zablokować tego telefonu, gdy zostanie zgubiony, skradziony lub zresetowany."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Udostępniaj połączenie tabletu z internetem przez Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Udostępniaj połączenie internetowe urządzenia przez Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Udostępniaj połączenie internetowe urządzenia przez Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Funkcje hotspotu i tetheringu umożliwiają zapewnienie innym urządzeniom dostępu do internetu przez połączenie do transmisji danych. Aplikacje mogą też utworzyć hotspot, aby udostępniać treści urządzeniom w pobliżu."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Funkcje hotspotu i tetheringu umożliwiają zapewnienie innym urządzeniom dostępu do internetu przez połączenie sieciowe. Aplikacje mogą też utworzyć hotspot, aby udostępniać treści urządzeniom w pobliżu."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Funkcje hotspotu i tetheringu pozwalają zapewnić połączenie z internetem innym urządzeniom za pomocą Wi-Fi lub komórkowego połączenia transmisji danych. Aplikacje mogą też utworzyć hotspot, by udostępniać treści urządzeniom w pobliżu."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Funkcje hotspotu i tetheringu umożliwiają zapewnienie innym urządzeniom dostępu do internetu przez połączenie sieciowe. Aplikacje mogą też utworzyć hotspot, aby udostępniać treści urządzeniom w pobliżu."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Informacje o tablecie"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Informacje o telefonie"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"O urządzeniu"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Po osiągnięciu ustawionego przez Ciebie limitu tablet wyłączy mobilną transmisję danych.\n\nTablet może obliczać ilość przesłanych danych inaczej niż operator sieci komórkowej, więc pomyśl o ustawieniu niższego, bezpiecznego limitu."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Po osiągnięciu ustawionego przez Ciebie limitu telefon wyłączy mobilną transmisję danych.\n\nTelefon może obliczać ilość przesłanych danych inaczej niż operator sieci komórkowej, więc pomyśl o ustawieniu niższego, bezpiecznego limitu."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Po osiągnięciu ustawionego przez Ciebie limitu urządzenie wyłączy mobilną transmisję danych.\n\nOperator telefonii komórkowej może obliczać ilość przesłanych danych inaczej niż to urządzenie, więc pomyśl o ustawieniu niższego, bezpiecznego limitu."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Udostępnij swoje urządzenie, dodając nowych użytkowników. Każdy użytkownik ma na urządzeniu własny obszar, gdzie zapisywane są m.in. niestandardowe ekrany główne, konta, aplikacje i ustawienia."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Udostępnij swój tablet, dodając nowych użytkowników. Każdy użytkownik ma na tablecie przeznaczoną dla niego przestrzeń, gdzie zapisywane są m.in. spersonalizowane ekrany główne, oddzielne konta, aplikacje i ustawienia."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Dodaj nowych użytkowników, aby dzielić się swoim telefonem z innymi. Każdy użytkownik ma na telefonie własny obszar, gdzie zapisywane są m.in. jego własne ekrany główne, konta, aplikacje i ustawienia."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Udostępnij swoje urządzenie, dodając nowych użytkowników. Każdy użytkownik ma na urządzeniu własny obszar, gdzie zapisywane są m.in. niestandardowe ekrany główne, konta, aplikacje i ustawienia."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Dodaj nowych użytkowników, aby dzielić się swoim urządzeniem z innymi. Każdy użytkownik ma na urządzeniu przestrzeń osobistą, gdzie zapisywane są m.in. spersonalizowane ekrany główne, konta, aplikacje i ustawienia."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Dodaj nowych użytkowników, aby dzielić się swoim tabletem z innymi. Każdy użytkownik ma na tablecie przestrzeń osobistą, gdzie zapisywane są m.in. spersonalizowane ekrany główne, konta, aplikacje i ustawienia."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Dodaj nowych użytkowników, aby dzielić się swoim telefonem z innymi. Każdy użytkownik ma na telefonie przestrzeń osobistą, gdzie zapisywane są m.in. spersonalizowane ekrany główne, konta, aplikacje i ustawienia."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Dodaj nowych użytkowników, aby dzielić się swoim urządzeniem z innymi. Każdy użytkownik ma na urządzeniu przestrzeń osobistą, gdzie zapisywane są m.in. spersonalizowane ekrany główne, konta, aplikacje i ustawienia."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Użytkownikami może zarządzać tylko właściciel tabletu."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Użytkownikami może zarządzać tylko właściciel telefonu."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Użytkownikami może zarządzać tylko właściciel urządzenia."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Użytkownikami może zarządzać tylko właściciel urządzenia."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Utracisz swój obszar i dane na tym tablecie. Tej czynności nie można cofnąć."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Utracisz swój obszar i dane na tym telefonie. Tej czynności nie można cofnąć."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Utracisz swoje miejsce w pamięci i dane na tym urządzeniu. Tej czynności nie można cofnąć."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Rozpoznawanie twarzy"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Odblokowywanie skanem twarzy"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Rozpoznawanie twarzy na profilu służbowym"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Skonfiguruj odblokowywanie skanem twarzy"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Jeśli rozpoznawanie twarzy w trybie ułatwień dostępu jest wyłączone, niektóre kroki konfiguracji mogą nie działać prawidłowo w przypadku TalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Jeśli odblokowywanie twarzą w trybie ułatwień dostępu jest wyłączone, niektóre kroki konfiguracji mogą nie działać prawidłowo w przypadku TalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Nie można skonfigurować rozpoznawania twarzy"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Nie można skonfigurować odblokowywania skanem twarzy"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Nie można jeszcze skonfigurować rozpoznawania twarzy"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Nie można jeszcze skonfigurować odblokowywania przez rozpoznawanie twarzy"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Usprawnij rozpoznawanie twarzy"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Usprawnij odblokowywanie skanem twarzy"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Skonfiguruj ponownie rozpoznawanie twarzy"</string>
@@ -748,7 +696,7 @@
     <string name="security_settings_face_settings_use_face_category" product="desktop" msgid="8697471702832224831">"Odblokowuj twarzą do"</string>
     <string name="security_settings_face_settings_preferences_category" product="default" msgid="1702437691901552436">"W przypadku rozpoznawania twarzy"</string>
     <string name="security_settings_face_settings_preferences_category" product="desktop" msgid="8363429360453118065">"W przypadku odblokowywania skanem twarzy"</string>
-    <string name="security_settings_face_settings_require_confirmation_details" product="default" msgid="8094562591947583249">"Wymagaj potwierdzenia przy rozpoznawaniu twarzy w aplikacjach"</string>
+    <string name="security_settings_face_settings_require_confirmation_details" product="default" msgid="8094562591947583249">"Wymagaj potwierdzenia przy rozpoznawaniu twarzy w aplikacjach."</string>
     <string name="security_settings_face_settings_require_confirmation_details" product="desktop" msgid="3454469557534188210">"Wymagaj potwierdzenia przy odblokowywaniu skanem twarzy w aplikacjach"</string>
     <string name="security_settings_face_settings_enroll" product="default" msgid="478045480258037112">"Skonfiguruj rozpoznawanie twarzy"</string>
     <string name="security_settings_face_settings_enroll" product="desktop" msgid="1975696698406819144">"Skonfiguruj odblokowywanie skanem twarzy"</string>
@@ -772,7 +720,7 @@
     <string name="private_space_face_title" product="desktop" msgid="5330390437157810466">"Odblokowywanie skanem twarzy"</string>
     <string name="private_space_face_unlock_title" product="default" msgid="6728077494636366004">"Odblokowywanie przestrzeni prywatnej rozpoznawaniem twarzy"</string>
     <string name="private_space_face_unlock_title" product="desktop" msgid="5927793887938524983">"Odblokowywanie przestrzeni prywatnej skanem twarzy"</string>
-    <string name="private_space_face_enroll_introduction_title" product="default" msgid="2639038889945177295">"Skonfiguruj odblokowywanie przestrzeni prywatnej za pomocą funkcji rozpoznawania twarzy"</string>
+    <string name="private_space_face_enroll_introduction_title" product="default" msgid="2639038889945177295">"Odblokowuj przestrzeń prywatną za pomocą twarzy"</string>
     <string name="private_space_face_enroll_introduction_title" product="desktop" msgid="2178134262452414008">"Skonfiguruj odblokowywanie przestrzeni prywatnej przez rozpoznawanie twarzy"</string>
     <string name="private_space_face_settings_require_confirmation_details" product="default" msgid="53946777371581345">"Zawsze wymagaj potwierdzenia, gdy odblokowujesz urządzenie za pomocą rozpoznawania twarzy"</string>
     <string name="private_space_face_settings_require_confirmation_details" product="desktop" msgid="8714390228758015030">"Zawsze wymagaj potwierdzenia, gdy odblokowujesz urządzenie przez rozpoznawanie twarzy"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Potwierdzenie tożsamości zapobiega niepożądanemu dostępowi do Twoich aplikacji. Teraz funkcja ta jest dostępna w każdej aplikacji korzystającej z odblokowywania odciskiem palca lub rozpoznawania twarzy."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Potwierdzenie tożsamości zapobiega niepożądanemu dostępowi do Twoich aplikacji. Teraz funkcja ta jest dostępna w każdej aplikacji korzystającej z odblokowywania przez rozpoznawanie twarzy i odciskiem palca."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Przesyłanie plików"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Nieograniczona mobilna transmisja danych"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Nieograniczona mobilna transmisja danych i Wi-Fi z pomiarem użycia"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Po odblokowaniu wyświetl ostatnio używany ekran. Na ekranie blokady nie będzie powiadomień. Aby je zobaczyć, przesuń palcem z góry na dół."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Po odblokowaniu wyświetl ostatnio używany ekran. Na ekranie blokady nie będzie powiadomień."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Zezwól na uruchomienie na tym urządzeniu pozorowanego modemu w celu przeprowadzenia testów z instrumentacją. Nie włączaj tego ustawienia w czasie normalnego korzystania z telefonu"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Zezwól na uruchomienie na tym urządzeniu pozorowanego modemu w celu przeprowadzenia testów z instrumentacją. Nie włączaj tego ustawienia w czasie normalnego korzystania z urządzenia"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Możesz wysyłać SMS-y do dowolnych osób, a także do służb ratunkowych, oraz korzystać z obsługiwanych aplikacji. Twój telefon ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Możesz wysyłać SMS-y do dowolnych osób, a także do służb ratunkowych, oraz korzystać z obsługiwanych aplikacji. Urządzenie ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Możesz wysyłać SMS-y do dowolnych osób, a także do służb ratunkowych, oraz korzystać z danych do obsługi aplikacji. Twój telefon ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Możesz wysyłać SMS-y do dowolnych osób, a także do służb ratunkowych, oraz korzystać z danych do obsługi aplikacji. Urządzenie ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Możesz wysyłać SMS-y do dowolnych osób, w tym do służb ratunkowych. Twój telefon ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Możesz wysyłać SMS-y do dowolnych osób, w tym do służb ratunkowych. Urządzenie ponownie połączy się z siecią komórkową, gdy będzie ona dostępna."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Gdy telefon się połączy, będzie można wysyłać SMS-y do dowolnych odbiorców, w tym do służb ratunkowych."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Gdy urządzenie się połączy, będzie można wysyłać SMS-y do dowolnych odbiorców, w tym do służb ratunkowych."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Obsługiwane aplikacje na telefonie"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Obsługiwane aplikacje na urządzeniu"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Obsługiwane aplikacje na telefonie"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Obsługiwane aplikacje na urządzeniu"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Ustawienie jest wyłączone, ponieważ urządzenie zostało wyciszone"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Ustawienie jest wyłączone, ponieważ urządzenie zostało wyciszone"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Aby sprawdzić godzinę, powiadomienia i inne informacje, kliknij ekran dwukrotnie."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Aby sprawdzić godzinę, powiadomienia i inne informacje, kliknij ekran dwukrotnie."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Aby sprawdzić godzinę, powiadomienia i inne informacje, kliknij ekran."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Aby sprawdzić godzinę, powiadomienia i inne informacje, kliknij ekran."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Przypinanie aplikacji pozwala wyświetlać bieżącą aplikację nad innymi, by była widoczna, dopóki jej nie odepniesz. Możesz użyć tej funkcji, np. by pozwolić zaufanemu znajomemu zagrać w wybraną grę."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Przypinanie aplikacji pozwala wyświetlać bieżącą aplikację nad innymi, by była widoczna, dopóki jej nie odepniesz. Możesz użyć tej funkcji, np. by pozwolić zaufanemu znajomemu zagrać w wybraną grę."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Aplikacje asystujące mogą Ci pomagać na podstawie informacji wyświetlanych na ekranie, który oglądasz. Niektóre aplikacje obsługują programy uruchamiające i usługi rozpoznawania mowy, by zapewnić Ci zintegrowane wsparcie."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Aplikacje asystujące mogą Ci pomagać na podstawie informacji wyświetlanych na ekranie, który oglądasz. Niektóre aplikacje obsługują programy uruchamiające i usługi rozpoznawania mowy, by zapewnić Ci zintegrowane wsparcie."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Połącz zgodne urządzenie"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Połącz zgodne urządzenie"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Pomaga łączyć się niektórym urządzeniom, takim jak aparaty słuchowe, przez obniżenie jakości dźwięku"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Pomaga łączyć się niektórym urządzeniom, takim jak aparaty słuchowe, przez obniżenie jakości dźwięku"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Pozostały czas pracy na baterii jest przybliżony i może się zmienić w zależności od sposobu korzystania"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Pozostały czas pracy na baterii jest przybliżony i może się zmienić w zależności od sposobu korzystania"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Oszczędzanie baterii włącza się, jeśli bateria jest prawie wyczerpana przed typową porą ładowania"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Oszczędzanie baterii włącza się, jeśli bateria jest prawie wyczerpana przed typową porą ładowania"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Oszczędzanie baterii wyłączy się, gdy poziom naładowania baterii przekroczy <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Oszczędzanie baterii wyłączy się, gdy poziom naładowania baterii przekroczy <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Sposoby odblokowywania"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Sposoby odblokowywania"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Połączono z szyfrowaną siecią"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Połączono z szyfrowaną siecią"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Uruchamiaj lampę błyskową lub ekran, gdy otrzymasz powiadomienie lub włączy się alarm"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Uruchamiaj lampę błyskową lub ekran, gdy otrzymasz powiadomienie lub włączy się alarm"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, rozdzielczość, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, rozdzielczość, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Jeśli zapomnisz blokadę ekranu, administrator IT nie będzie mógł jej zresetować."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Jeśli zapomnisz blokadę ekranu, administrator IT nie będzie mógł jej zresetować."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Trzeba narysować wzór, aby odblokować ekran"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Trzeba narysować wzór, aby odblokować ekran"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Gdy urządzenie jest odblokowane, pokazuj powiadomienia jako pasek u góry ekranu"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Gdy urządzenie jest odblokowane, pokazuj powiadomienia jako pasek u góry ekranu"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Przeciągnij w dół górną połowę ekranu, aby łatwiej było korzystać z niego jedną ręką"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Przeciągnij w dół górną połowę ekranu, aby łatwiej było korzystać z niego jedną ręką"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Menu zasilania:\nNaciśnij jednocześnie przycisk zasilania i przycisk zwiększania głośności"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Menu zasilania:\nNaciśnij jednocześnie przycisk zasilania i przycisk zwiększania głośności"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Sposoby odblokowywania"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Sposoby odblokowywania"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Radio wyłączone"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Radio wyłączone"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Przyciemnij ekran, aby czytać w wygodniejszy sposób"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Przyciemnij ekran, aby czytać w wygodniejszy sposób"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Aby poznać ceny, skontaktuj się z operatorem."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Aby poznać ceny, skontaktuj się z operatorem."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"układ interfejsu, powiększenie ekranu, skala, skalowanie"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"układ interfejsu, powiększenie ekranu, skala, skalowanie"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Nie można korzystać z tetheringu ani przenośnych hotspotów, gdy Oszczędzanie danych jest włączone"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Nie można korzystać z tetheringu ani przenośnych hotspotów, gdy Oszczędzanie danych jest włączone"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Bez blokady ekranu nie będą działać funkcje ochrony urządzenia.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Model odcisku palca zapisany na telefonie zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Uwierzytelnianie się w aplikacjach skanem twarzy i odciskiem palca nie będzie możliwe."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Bez blokady ekranu nie będą działać funkcje ochrony urządzenia.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Model odcisku palca zapisany na telefonie zostanie usunięty. Twój model twarzy również zostanie trwale i bezpiecznie usunięty. Uwierzytelnianie się w aplikacjach skanem twarzy i odciskiem palca nie będzie możliwe."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Bez blokady ekranu nie będą działać funkcje ochrony urządzenia.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Model odcisku palca zapisany na telefonie również zostanie usunięty. Uwierzytelnianie się w aplikacjach odciskiem palca nie będzie możliwe."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Bez blokady ekranu nie będą działać funkcje ochrony urządzenia.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Model odcisku palca zapisany na telefonie również zostanie usunięty. Uwierzytelnianie się w aplikacjach odciskiem palca nie będzie możliwe."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Możesz dostosować urządzenie do swoich potrzeb. Ułatwienia dostępu możesz zawsze zmienić w Ustawieniach."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Możesz dostosować urządzenie do swoich potrzeb. Ułatwienia dostępu możesz zawsze zmienić w Ustawieniach."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Rozpoznawanie mowy i odtwarzanie głosowe"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Rozpoznawanie mowy i odtwarzanie głosowe"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Ustawienia rozpoznawania mowy i odtwarzania głosowego"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Ustawienia rozpoznawania mowy i odtwarzania głosowego"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Ustawienia rozpoznawania mowy"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Ustawienia rozpoznawania mowy"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Rozpoznawanie mowy"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Rozpoznawanie mowy"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Ta usługa rozpoznawania mowy będzie mogła nieustannie monitorować aktywność głosową i sterować aplikacjami z włączoną obsługą głosową w Twoim imieniu. Pochodzi z tej aplikacji: <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Włączyć ją?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Ta usługa rozpoznawania mowy będzie mogła nieustannie monitorować aktywność głosową i sterować aplikacjami z włączoną obsługą głosową w Twoim imieniu. Pochodzi z tej aplikacji: <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Włączyć ją?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Usługi rozpoznawania mowy"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Usługi rozpoznawania mowy"</string>
 </resources>

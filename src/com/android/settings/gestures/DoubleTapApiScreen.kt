@@ -22,6 +22,7 @@ import android.os.UserHandle
 import android.provider.Settings.Secure
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -41,7 +42,7 @@ class DoubleTapApiScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.double_tap_screen_preconditions) {
+        precondition(R.string.double_tap_screen_preconditions) {
             if (AmbientDisplayConfiguration(context).doubleTapSensorAvailable()) {
                 Allowed
             } else {
@@ -52,6 +53,7 @@ class DoubleTapApiScreen :
             key = MAIN_SWITCH_KEY,
             purpose = R.string.gesture_double_tap_screen_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -76,7 +78,7 @@ class DoubleTapApiScreen :
 
     companion object {
         const val KEY = "double_tap_screen"
-        internal const val MAIN_SWITCH_KEY = "gesture_double_tap_screen"
+        internal const val MAIN_SWITCH_KEY = "prf_gesture_double_tap_screen_enabled"
         internal const val ON = 1
         internal const val OFF = 0
     }

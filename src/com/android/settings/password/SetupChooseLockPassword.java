@@ -18,6 +18,7 @@ package com.android.settings.password;
 
 import static com.android.internal.widget.LockPatternUtils.CREDENTIAL_TYPE_PASSWORD;
 import static com.android.internal.widget.LockPatternUtils.CREDENTIAL_TYPE_PIN;
+import static com.android.settings.password.SetupSkipDialog.RESULT_SKIP;
 
 import android.app.Activity;
 import android.content.Context;
@@ -33,13 +34,15 @@ import androidx.fragment.app.Fragment;
 
 import com.android.settings.R;
 import com.android.settings.SetupRedactionInterstitial;
-import com.android.settings.flags.Flags;
 import com.android.settings.password.ChooseLockTypeDialogFragment.OnLockTypeSelectedListener;
+import com.android.settings.password.LockSettingsOnboardingProto.OnboardingAction;
 import com.android.settingslib.widget.theme.R.style;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.setupcompat.util.WizardManagerHelper;
 import com.google.android.setupdesign.util.ThemeHelper;
+
+import java.util.List;
 
 /**
  * Setup Wizard's version of ChooseLockPassword screen. It inherits the logic and basic structure
@@ -95,15 +98,22 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
                     new ChooseLockGenericController.Builder(activity, mUserId)
                     .setHideInsecureScreenLockTypes(true)
                     .build();
-            boolean anyOptionsShown = chooseLockGenericController
-                    .getVisibleAndEnabledScreenLockTypes().size() > 0;
+            List<ScreenLockType> options = chooseLockGenericController
+                    .getVisibleAndEnabledScreenLockTypes();
             boolean showOptionsButton = activity.getIntent().getBooleanExtra(
                     ChooseLockGeneric.ChooseLockGenericFragment.EXTRA_SHOW_OPTIONS_BUTTON, false);
-            if (!anyOptionsShown) {
+            if (options.isEmpty()) {
                 Log.w(TAG, "Visible screen lock types is empty!");
             }
 
-            if (showOptionsButton && anyOptionsShown) {
+            boolean shouldShowButton = showOptionsButton;
+            if (PasswordUtils.shouldSkipLockSelectionDialog(activity)) {
+                shouldShowButton &= (options.size() >= 2);
+            } else {
+                shouldShowButton &= (!options.isEmpty());
+            }
+
+            if (shouldShowButton) {
                 final boolean isExpressiveStyle = ThemeHelper.shouldApplyGlifExpressiveStyle(
                         getContext());
                 if (isExpressiveStyle) {
@@ -117,9 +127,29 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
                 PasswordUtils.setupScreenLockOptionsButton(getActivity(), view, mOptionsButton,
                         isExpressiveStyle);
                 mOptionsButton.setVisibility(View.VISIBLE);
-                mOptionsButton.setOnClickListener((btn) ->
+
+                ScreenLockType currentLockType = mIsAlphaMode
+                        ? ScreenLockType.PASSWORD
+                        : ScreenLockType.PIN;
+                boolean useBinarySwitch = PasswordUtils.shouldSkipLockSelectionDialog(activity)
+                        && options.size() == 2;
+                ScreenLockType otherLockType = useBinarySwitch
+                        ? PasswordUtils.getOtherScreenLockType(options, currentLockType)
+                        : null;
+
+                if (otherLockType != null) {
+                    mOptionsButton.setText(PasswordUtils.getBinarySwitchButtonLabel(otherLockType));
+                    mOptionsButton.setOnClickListener((btn) -> {
+                        onLockTypeSelected(otherLockType);
+                    });
+                } else {
+                    mOptionsButton.setOnClickListener((btn) -> {
+                        addOnboardingAction(
+                                    OnboardingAction.ACTION_SCREEN_LOCK_OPTION_DIALOG_SHOWN_VALUE);
                         ChooseLockTypeDialogFragment.newInstance(mUserId)
-                                .show(getChildFragmentManager(), TAG_SKIP_SCREEN_LOCK_DIALOG));
+                                .show(getChildFragmentManager(), TAG_SKIP_SCREEN_LOCK_DIALOG);
+                    });
+                }
             }
         }
 
@@ -129,6 +159,7 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
                 if (shouldHideSkipButton()) {
                     throw new IllegalStateException("skip button pressed despite being hidden");
                 }
+                addOnboardingAction(OnboardingAction.ACTION_SKIP_VALUE);
                 final Intent intent = getActivity().getIntent();
                 final boolean frpSupported = intent
                         .getBooleanExtra(SetupSkipDialog.EXTRA_FRP_SUPPORTED, false);
@@ -150,6 +181,24 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
                         WizardManagerHelper.isAnySetupWizard(intent),
                         isExpressiveStyle);
 
+                dialog.setOnButtonClickListener(new SetupSkipDialog.OnButtonClickListener() {
+                    @Override
+                    public void onPositiveButtonClicked() {
+                        addOnboardingAction(OnboardingAction.ACTION_SKIP_DIALOG_SKIP_VALUE);
+                        requireActivity().setResult(
+                                RESULT_SKIP,
+                                mOnboardingHelper != null
+                                        ? mOnboardingHelper.intentWithOnBoardingEvent()
+                                        : null);
+                        requireActivity().finish();
+                    }
+
+                    @Override
+                    public void onNegativeButtonClicked() {
+                        addOnboardingAction(OnboardingAction.ACTION_SKIP_DIALOG_CANCEL_VALUE);
+                    }
+                });
+
                 ConfirmDeviceCredentialUtils.hideImeImmediately(
                         getActivity().getWindow().getDecorView());
 
@@ -169,12 +218,30 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
 
         @Override
         public void onLockTypeSelected(ScreenLockType lock) {
+            if (ScreenLockType.PATTERN == lock) {
+                addOnboardingAction(OnboardingAction.ACTION_CHOOSE_LOCK_PATTERN_VALUE);
+            } else if (ScreenLockType.PIN == lock) {
+                addOnboardingAction(OnboardingAction.ACTION_CHOOSE_LOCK_PIN_VALUE);
+            } else if (ScreenLockType.PASSWORD == lock) {
+                addOnboardingAction(OnboardingAction.ACTION_CHOOSE_LOCK_PASSWORD_VALUE);
+            }
+
             ScreenLockType currentLockType = mIsAlphaMode ?
                     ScreenLockType.PASSWORD : ScreenLockType.PIN;
             if (lock == currentLockType) {
                 return;
             }
-            startChooseLockActivity(lock, getActivity());
+
+            if (mOnboardingHelper != null) {
+                mOnboardingHelper.addScreenInfoToEvent();
+            }
+            startChooseLockActivity(lock, getActivity(), mOnboardingHelper);
+        }
+
+        @Override
+        public void onDialogCanceled() {
+            addOnboardingAction(
+                    OnboardingAction.ACTION_SCREEN_LOCK_OPTION_DIALOG_CANCEL_VALUE);
         }
 
         @Override
@@ -215,8 +282,7 @@ public class SetupChooseLockPassword extends ChooseLockPassword {
         }
 
         private boolean shouldHideSkipButton() {
-            return Flags.hideLskfSkipDuringSuw()
-                    && getResources().getBoolean(R.bool.config_hide_skip_security_options_in_suw);
+            return getResources().getBoolean(R.bool.config_hide_skip_security_options_in_suw);
         }
     }
 }

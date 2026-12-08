@@ -45,6 +45,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.ResultReceiver;
+import android.os.Trace;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.provider.Settings;
@@ -220,8 +221,9 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
                         if (connectedPref == null) {
                             return;
                         }
+                        String connectedEntryKey = connectedEntry.getKey();
                         if (resultCode == ITroubleshootingInfoProviderService.RESULT_SUCCESS) {
-                            attachFooter(connectedEntry.getKey(), "", null);
+                            attachFooter(connectedEntryKey, "", null);
                             return;
                         }
                         Map<String, Bundle> uiInfos =
@@ -239,17 +241,24 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
                             Log.i(TAG, "No footer action of Wifi info");
                             return;
                         }
+
                         String title = bundle.getString(KEY_NAME_OF_PREFERENCE_UI_FOOTER, "");
                         String packageName = bundle.getString(KEY_PACKAGE_NAME, "");
                         String className = bundle.getString(KEY_CLASS_NAME, "");
                         String action = bundle.getString(KEY_ACTION_OF_PREFERENCE_UI_FOOTER, "");
-                        attachFooter(connectedEntry.getKey(), title, (v) -> {
+                        WifiConfiguration connectedWifiConfig =
+                                connectedEntry.getWifiConfiguration();
+                        int networkId = (connectedWifiConfig != null)
+                                ? connectedWifiConfig.networkId
+                                : WifiConfiguration.INVALID_NETWORK_ID;
+                        attachFooter(connectedEntryKey, title, (v) -> {
                             TroubleshootingUtils.startWifiTroubleShootingActivity(
                                     getActivity(),
                                     packageName,
                                     className,
                                     action,
-                                    connectedEntry.getSsid());
+                                    connectedEntry.getSsid(),
+                                    networkId);
                         });
                     }
                 }
@@ -708,8 +717,8 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
         changeNextButtonState(mWifiPickerTracker != null
                 && mWifiPickerTracker.getConnectedWifiEntry() != null);
 
-        if (com.android.settings.flags.Flags.receiveTroubleshootingMessage()
-                && mTroubleshootingServiceConnection.isTroubleshootingServiceExists(getContext())) {
+        if (mTroubleshootingServiceConnection.isTroubleshootingServiceExists(getContext())) {
+            Trace.beginAsyncSection("TroubleshootingServiceConnection#ServiceBinding", 0);
             mTroubleshootingServiceConnection.bindService(getContext());
         }
     }
@@ -717,9 +726,8 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
     @Override
     public void onPause() {
         super.onPause();
-        if (com.android.settings.flags.Flags.receiveTroubleshootingMessage()) {
-            mTroubleshootingServiceConnection.unbindService(getContext());
-        }
+        mTroubleshootingServiceConnection.unbindService(getContext());
+        Trace.endAsyncSection("TroubleshootingServiceConnection#ServiceBinding", 0);
     }
 
     @Override
@@ -1233,7 +1241,9 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
             mWifiEntryPreferenceCategory.addPreference(pref);
         }
         removeCachedPrefs(mWifiEntryPreferenceCategory);
-
+        for (int i = 0; i < mWifiEntryPreferenceCategory.getPreferenceCount(); i++) {
+            attachFooter(mWifiEntryPreferenceCategory.getPreference(i).getKey(), "", null);
+        }
         if (!hasAvailableWifiEntries) {
             Preference pref = new Preference(getPrefContext());
             pref.setSelectable(false);
@@ -1347,19 +1357,16 @@ public class NetworkProviderSettings extends RestrictedDashboardFragment
                         ? R.string.wifi_configure_settings_preference_summary_wakeup_on
                         : R.string.wifi_configure_settings_preference_summary_wakeup_off));
 
-        if (!isCatalystEnabled()) {
-            final int numSavedNetworks = mWifiPickerTracker == null ? 0 :
-                    mWifiPickerTracker.getNumSavedNetworks();
-            final int numSavedSubscriptions = mWifiPickerTracker == null ? 0 :
-                    mWifiPickerTracker.getNumSavedSubscriptions();
-            if (numSavedNetworks + numSavedSubscriptions > 0) {
-                mSavedNetworksPreference.setVisible(true);
-                mSavedNetworksPreference.setSummary(
-                        getSavedNetworkSettingsSummaryText(numSavedNetworks,
-                                numSavedSubscriptions));
-            } else {
-                mSavedNetworksPreference.setVisible(false);
-            }
+        final int numSavedNetworks = mWifiPickerTracker == null ? 0 :
+                mWifiPickerTracker.getNumSavedNetworks();
+        final int numSavedSubscriptions = mWifiPickerTracker == null ? 0 :
+                mWifiPickerTracker.getNumSavedSubscriptions();
+        if (numSavedNetworks + numSavedSubscriptions > 0) {
+            mSavedNetworksPreference.setVisible(true);
+            mSavedNetworksPreference.setSummary(
+                    getSavedNetworkSettingsSummaryText(numSavedNetworks, numSavedSubscriptions));
+        } else {
+            mSavedNetworksPreference.setVisible(false);
         }
     }
 

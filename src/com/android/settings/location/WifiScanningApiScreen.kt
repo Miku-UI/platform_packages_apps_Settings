@@ -21,7 +21,9 @@ import android.net.wifi.WifiManager
 import android.os.UserManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -42,17 +44,19 @@ open class WifiScanningApiScreen :
         flag { Flags.catalystMigration26q2() }
 
         preference(
-            key = "wifi_scanning",
+            key = "prf_wifi_scanning_enabled",
             purpose = R.string.wifi_scanning_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.wifi_scanning_hardware_unsupported) {
+            precondition(R.string.wifi_scanning_hardware_unsupported) {
                 if (context.getResources().getBoolean(R.bool.config_show_location_scanning)) {
                     Allowed
                 } else {
                     HardwareUnsupported(R.string.wifi_scanning_hardware_unsupported)
                 }
             }
+            sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
             get {
                 execute {
                     // Deprecated for apps, but currently used by
@@ -64,7 +68,7 @@ open class WifiScanningApiScreen :
             }
             set {
                 permissions(NETWORK_SETTINGS)
-                preconditions(R.string.wifi_scanning_user_restricted) {
+                precondition(R.string.wifi_scanning_user_restricted) {
                     val userManager =
                         context.getSystemService(UserManager::class.java)
                             ?: error("UserManager service not found")

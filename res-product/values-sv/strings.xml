@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Enhetens mikrofon"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Dirigera ljud till hörapparaten eller telefonens högtalare"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Dirigera ljud till hörapparaten eller enhetens högtalare"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"En nedtonad kodek stöds inte av telefonen eller headsetet"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"En nedtonad kodek stöds inte av enheten eller headsetet"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Mobilen är krypterad"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Enheten har krypterats"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Enheten har krypterats"</string>
@@ -189,14 +191,14 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"Du och ditt barn kan radera fingeravtrycksbilderna och fingeravtrycksmodellen eller inaktivera fingeravtryckslås när som helst i inställningarna. Fingeravtrycksbilderna och fingeravtrycksmodellerna lagras på surfplattan tills de raderas."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"Du och ditt barn kan radera fingeravtrycksbilderna och fingeravtrycksmodellen eller inaktivera fingeravtryckslås när som helst i inställningarna. Fingeravtrycksbilderna och fingeravtrycksmodellerna lagras på enheten tills de raderas."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"Du och ditt barn kan radera fingeravtrycksbilderna och fingeravtrycksmodellen eller inaktivera fingeravtryckslås när som helst i inställningarna. Fingeravtrycksbilderna och fingeravtrycksmodellerna lagras på enheten tills de raderas."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Telefonen kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt finger"</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Telefonen kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt finger."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"Surfplattan kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt finger"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"Enheten kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt finger"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"Enheten kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt finger"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Ditt barns telefon kan låsas upp oavsiktligt, till exempel om någon håller den mot ditt barnets finger."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Ditt barns surfplatta kan låsas upp oavsiktligt, till exempel om någon håller den mot barnets finger."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Ditt barns enhet kan låsas upp oavsiktligt, till exempel om någon håller den mot barnets finger."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Ditt barns enhet kan låsas upp oavsiktligt, till exempel om någon håller den mot barnets finger."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Ditt barns enhet kan låsas upp utan barnets avsikt, till exempel om någon lägger hens finger på sensorn.\n\nFör bästa resultat ser du till att fingeravtryckssensorn är ren och fri från smuts."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Lås upp surfplattan eller verifiera din identitet med ditt fingeravtryck, till exempel när du loggar in i appar"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Lås upp enheten eller verifiera din identitet med ditt fingeravtryck, till exempel när du loggar in i appar"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Lås upp telefonen eller verifiera din identitet med ditt fingeravtryck, till exempel när du loggar in i appar"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Lås upp enheten"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Du har valt att låsa upp telefonen med ditt fingeravtryck. Om du hoppar över konfigureringen nu måste du slutföra den senare. Konfigureringen tar bara ett par minuter."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Du har valt att låsa upp enheten med ditt fingeravtryck. Om du hoppar över konfigureringen nu måste du slutföra den senare. Konfigureringen tar bara ett par minuter."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Ett mönster skyddar telefonen om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Ett mönster skyddar enheten om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Ett mönster skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Ett mönster skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Ett mönster skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Ett mönster skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Ett mönster skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Ett mönster skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"En pinkod skyddar telefonen om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"En pinkod skyddar enheten om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"En pinkod skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"En pinkod skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"En pinkod skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"En pinkod skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"En pinkod skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"En pinkod skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Ett lösenord skyddar telefonen om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Ett lösenord skyddar enheten om den kommer bort eller blir stulen"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Ett lösenord skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Ett lösenord skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Ett lösenord skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Ett lösenord skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Ett lösenord skyddar telefonen om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Ett lösenord skyddar enheten om den kommer bort eller blir stulen.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktet eller fingeravtrycket för autentisering i appar."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Enhetens skyddsfunktioner aktiveras inte. Du kan inte hindra andra från att använda surfplattan om den blir stulen, tappas bort eller återställs."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Enhetens skyddsfunktioner aktiveras inte. Du kan inte hindra andra från att använda enheten om den blir stulen, tappas bort eller återställs."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Enhetens skyddsfunktioner aktiveras inte. Du kan inte hindra andra från att använda mobilen om den blir stulen, tappas bort eller återställs."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Dela surfplattans internetanslutning via Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Dela enhetens internetanslutning via Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Dela enhetens internetanslutning via Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Med hjälp av surfzoner och internetdelning kan andra enheter anslutas till internet via dataanslutningen. Surfzoner kan också skapas i appar för att dela innehåll med enheter i närheten."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Med hjälp av surfzoner och internetdelning kan andra enheter anslutas till internet via nätverksanslutningen. Surfzoner kan också skapas i appar för att dela innehåll med enheter i närheten."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Med hjälp av surfzoner och internetdelning kan andra enheter anslutas till internet via den här enhetens wifi- eller mobildataanslutning. Surfzoner kan även skapas i appar för att dela innehåll med enheter i närheten."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Med hjälp av surfzoner och internetdelning kan andra enheter anslutas till internet via nätverksanslutningen. Surfzoner kan också skapas i appar för att dela innehåll med enheter i närheten."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Om surfplattan"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Om telefonen"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Om enheten"</string>
@@ -534,7 +480,7 @@
     <string name="credentials_install_summary" product="default" msgid="879796378361350092">"Installera certifikat från SD-kort"</string>
     <string name="credentials_install_summary" product="desktop" msgid="8585932964626513863">"Installera certifikat från lagringsenhet"</string>
     <string name="really_remove_account_message" product="tablet" msgid="5134483498496943623">"Om du tar bort kontot tar du också bort alla meddelanden, kontakter och andra data från surfplattan!"</string>
-    <string name="really_remove_account_message" product="default" msgid="6681864753604250818">"Om du tar bort kontot tar du också bort alla meddelanden, kontakter och andra data från mobilen!"</string>
+    <string name="really_remove_account_message" product="default" msgid="6681864753604250818">"Om du tar bort kontot tar du också bort alla meddelanden, kontakter och annan data från telefonen!"</string>
     <string name="really_remove_account_message" product="device" msgid="1482438683708606820">"Om du tar bort kontot tar du också bort alla meddelanden, kontakter och andra data från enheten."</string>
     <string name="really_remove_account_message" product="desktop" msgid="1482438683708606820">"Om du tar bort kontot tar du också bort alla meddelanden, kontakter och andra data från enheten."</string>
     <string name="data_usage_auto_sync_on_dialog" product="tablet" msgid="7137933271689383781">"Alla kontoändringar som görs på webben kopieras automatiskt till surfplattan.\n\nFör vissa konton kopieras även alla ändringar som görs på surfplattan automatiskt till webben. Google-konton fungerar på det sättet."</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"När mobildatan når den gräns du har angett inaktiveras den av surfplattan.\n\nVi föreslår att du anger en något lägre gräns eftersom dataanvändningen mäts med din surfplatta och din leverantör kan mäta användningen på ett annat sätt."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"När mobildatan når den gräns du har angett inaktiveras den av telefonen.\n\nVi föreslår att du anger en något lägre gräns eftersom dataanvändningen mäts med din telefon och din leverantör kan mäta användningen på ett annat sätt."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"När mobildatan når den gräns du har angett inaktiveras den på enheten.\n\nVi föreslår att du anger en något lägre gräns eftersom dataanvändningen mäts via enheten och operatören kan mäta användningen på ett annat sätt."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Dela enheten genom att lägga till nya användare. Varje användare får ett personligt utrymme på enheten med egna startskärmar, konton, appar, inställningar med mera."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Dela surfplattan genom att lägga till nya användare. Varje användare får ett personligt utrymme på surfplattan med egna startskärmar, konton, appar, inställningar med mera."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Dela telefonen genom att lägga till nya användare. Varje användare får ett personligt utrymme på telefonen med egna startskärmar, konton, appar, inställningar med mera."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Dela enheten genom att lägga till nya användare. Varje användare får ett personligt utrymme på enheten med egna startskärmar, konton, appar, inställningar med mera."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Dela enheten genom att lägga till nya användare. Varje användare får ett personligt utrymme på enheten med egna startskärmar, konton, appar, inställningar med mera."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Dela surfplattan genom att lägga till nya användare. Varje användare får ett personligt utrymme på surfplattan med egna startskärmar, konton, appar, inställningar med mera."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Dela telefonen genom att lägga till nya användare. Varje användare får ett personligt utrymme på telefonen med egna startskärmar, konton, appar, inställningar med mera."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Dela enheten genom att lägga till nya användare. Varje användare får ett personligt utrymme på enheten med egna startskärmar, konton, appar, inställningar med mera."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Det är bara surfplattans ägare som kan hantera användare."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Det är bara mobilens ägare som kan hantera användare."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Det är bara enhetens ägare som kan hantera användare."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Det är bara enhetens ägare som kan hantera användare."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Ditt utrymme och din data tas bort från surfplattan. Det går inte att ångra den här åtgärden."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Ditt utrymme och din data tas bort från mobilen. Det går inte att ångra den här åtgärden."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Ditt utrymme och din data tas bort från enheten. Det går inte att ångra den här åtgärden."</string>
@@ -724,18 +671,19 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Ansiktslås"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Lås upp med ansiktet"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Ansiktslås för jobbprofilen"</string>
     <string name="security_settings_face_profile_preference_title" product="desktop" msgid="4371857798884456701">"Lås upp med ansiktet för jobbet"</string>
-    <string name="security_settings_face_enroll_education_title" product="default" msgid="8682081307863421676">"Så här ställer du in ansiktslås"</string>
+    <string name="security_settings_face_enroll_education_title" product="default" msgid="8682081307863421676">"Så konfigurerar du ansiktslås"</string>
     <string name="security_settings_face_enroll_education_title" product="desktop" msgid="8858193013681141921">"Så här ställer du in upplåsning med ansiktet"</string>
     <string name="security_settings_face_enroll_education_title_accessibility" product="default" msgid="3901871844780048667">"Ställa in ansiktslås"</string>
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Ställa in upplåsning med ansiktet"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Om ansiktslås för tillgänglighet har inaktiverats fungerar inte vissa konfigureringssteg korrekt med TalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Om upplåsning för tillgänglighet har inaktiverats fungerar inte vissa konfigureringssteg korrekt med TalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Det går inte att ställa ansiktslås"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Det går inte att ställa in upplåsning med ansiktet"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Det går inte att ställa in ansiktslås"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Det går inte att ställa in upplåsning med ansiktet än"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Förbättra prestandan för ansiktslåset"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Förbättra prestandan för upplåsning med ansiktet"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Ställ in ansiktslås igen"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Identitetskoll förhindrar oönskad åtkomst till dina appar. Nu tillgängligt med alla appar som använder fingeravtryckslås eller ansiktslås."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Identitetskoll förhindrar oönskad åtkomst till dina appar. Nu tillgängligt med alla appar som använder upplåsning med ansiktet och fingeravtryckslås."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Filöverföring"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Obegränsad mobildata"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Obegränsad mobildata och wifi-data med datapriser"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Öppna den senast använda skärmen när du låser upp. Aviseringar visas inte på låsskärmen. Svep nedåt från skärmens överkant för att se dem."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Öppna den senast använda skärmen när du låser upp. Aviseringar visas inte på låsskärmen."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Tillåt att en skenmodemtjänst körs på enheten för instrumenteringstest. Aktivera inte detta under normal användning av telefonen."</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Tillåt att en skenmodemtjänst körs på enheten för instrumenteringstest. Aktivera inte detta under normal användning av enheten."</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Du kan sms:a vem som helst, inklusive räddningstjänsten, och använda appar som stöds. Telefonen återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Du kan sms:a vem som helst, inklusive räddningstjänsten, och använda appar som stöds. Enheten återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Du kan sms:a vem som helst, inklusive räddningstjänsten, och använda data för appar. Telefonen återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Du kan sms:a vem som helst, inklusive räddningstjänsten, och använda data för appar. Enheten återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Du kan sms:a vem som helst, inklusive räddningstjänsten. Telefonen återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Du kan sms:a vem som helst, inklusive räddningstjänsten. Enheten återansluter till ett mobilnätverk när det finns ett tillgängligt."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"När telefonen är ansluten kan du sms:a vem som helst, inklusive räddningstjänsten."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"När enheten är ansluten kan du sms:a vem som helst, inklusive räddningstjänsten."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Appar som stöds på telefonen"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Appar som stöds på enheten"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Appar som stöds på telefonen"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Appar som stöds på enheten"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Inställningen är inaktiverad eftersom enheten är inställd på ljudlöst"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Inställningen är inaktiverad eftersom enheten är inställd på ljudlöst"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Visa tid, aviseringar och annan information genom att dubbeltrycka på skärmen."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Visa tid, aviseringar och annan information genom att dubbeltrycka på skärmen."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Visa tid, aviseringar och annan information genom att trycka på skärmen."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Visa tid, aviseringar och annan information genom att trycka på skärmen."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Genom att fästa en app kan du se till att den alltid är överst tills du lossar den igen. Du kan använda funktionen t.ex. om du vill låta någon du litar på spela ett specifikt spel."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Genom att fästa en app kan du se till att den alltid är överst tills du lossar den igen. Du kan använda funktionen t.ex. om du vill låta någon du litar på spela ett specifikt spel."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Assistentappar kan hjälpa dig utifrån den information som visas på skärmen. Vissa appar har stöd för både översikts- och röstinmatningstjänster för att hjälpa dig."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Assistentappar kan hjälpa dig utifrån den information som visas på skärmen. Vissa appar har stöd för både översikts- och röstinmatningstjänster för att hjälpa dig."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Anslut en kompatibel enhet"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Anslut en kompatibel enhet"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Hjälper vissa enheter, till exempel hörapparater, att ansluta genom att reducera ljudkvaliteten"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Hjälper vissa enheter, till exempel hörapparater, att ansluta genom att reducera ljudkvaliteten"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Den återstående batteritiden är ungefärlig och kan ändras beroende på användning"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Den återstående batteritiden är ungefärlig och kan ändras beroende på användning"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Batterisparläget aktiveras om batteriet sannolikt tar slut innan din nästa rutinmässiga laddning"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Batterisparläget aktiveras om batteriet sannolikt tar slut innan din nästa rutinmässiga laddning"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Batterisparläget inaktiveras när batteriet laddas över <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Batterisparläget inaktiveras när batteriet laddas över <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Olika sätt att låsa upp"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Olika sätt att låsa upp"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Ansluten till krypterat nätverk"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Ansluten till krypterat nätverk"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Gör så att kameralampan eller skärmen blinkar till när du får en avisering eller när ett alarm ringer"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Gör så att kameralampan eller skärmen blinkar till när du får en avisering eller när ett alarm ringer"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, upplösning, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, upplösning, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Om du glömmer skärmlåset kan IT-administratören inte återställa det."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Om du glömmer skärmlåset kan IT-administratören inte återställa det."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Måste rita mönster för att låsa upp skärmen"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Måste rita mönster för att låsa upp skärmen"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"När enheten är olåst visas aviseringar i en banner högst upp på skärmen"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"När enheten är olåst visas aviseringar i en banner högst upp på skärmen"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Dra ned den övre halvan av skärmen så att den blir lättare att nå med en hand"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Dra ned den övre halvan av skärmen så att den blir lättare att nå med en hand"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Startmeny:\nTryck på av/på-knappen och knappen för att höja volymen samtidigt"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Startmeny:\nTryck på av/på-knappen och knappen för att höja volymen samtidigt"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Olika sätt att låsa upp"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Olika sätt att låsa upp"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Stäng av radio"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Stäng av radio"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Dämpa skärmens ljusstyrka så att det blir behagligare för ögonen att läsa"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Dämpa skärmens ljusstyrka så att det blir behagligare för ögonen att läsa"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Kontakta din nätoperatör för priser."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Kontakta din nätoperatör för priser."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"skärmdensitet, skärmzoom, skala, förstoring"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"skärmdensitet, skärmzoom, skala, förstoring"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Det går inte att använda internetdelning eller trådlösa surfzoner när Databesparing är aktiverat"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Det går inte att använda internetdelning eller trådlösa surfzoner när Databesparing är aktiverat"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Enhetens säkerhetsfunktioner fungerar inte utan ett skärmlås.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktsautentisering eller autentisering med fingeravtryck i appar."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Enhetens säkerhetsfunktioner fungerar inte utan ett skärmlås.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas. Ansiktsmodellen raderas också permanent på ett säkert sätt. Du kan inte längre använda ansiktsautentisering eller autentisering med fingeravtryck i appar."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Enhetens säkerhetsfunktioner fungerar inte utan ett skärmlås.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda autentisering med fingeravtryck i appar."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Enhetens säkerhetsfunktioner fungerar inte utan ett skärmlås.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Fingeravtrycksmodellen som sparats på enheten raderas också. Du kan inte längre använda autentisering med fingeravtryck i appar."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Du kan anpassa enheten efter dina behov. Tillgänglighetsfunktionerna kan ändras senare under Inställningar."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Du kan anpassa enheten efter dina behov. Tillgänglighetsfunktionerna kan ändras senare under Inställningar."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Röstinmatning och -utmatning"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Röstinmatning och -utmatning"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Inställningar för röstinmatning och -utmatning"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Inställningar för röstinmatning och -utmatning"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Inställningar för röstinmatning"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Inställningar för röstinmatning"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Röstinmatning"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Röstinmatning"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Den här röstinmatningstjänsten kan ha röstövervakning aktiverad hela tiden och styra röstaktiverade appar åt dig. Den kommer från <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Vill du aktivera tjänsten?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Den här röstinmatningstjänsten kan ha röstövervakning aktiverad hela tiden och styra röstaktiverade appar åt dig. Den kommer från <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Vill du aktivera tjänsten?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Röstinmatningstjänster"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Röstinmatningstjänster"</string>
 </resources>

@@ -23,6 +23,7 @@ import static android.os.UserManager.DISALLOW_CONFIG_WIFI;
 import static com.android.wifitrackerlib.WifiEntry.CONNECTED_STATE_CONNECTED;
 
 import android.app.KeyguardManager;
+import android.app.StatusBarManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -46,7 +47,7 @@ import androidx.annotation.VisibleForTesting;
 import com.android.settings.R;
 import com.android.settings.SetupWizardUtils;
 import com.android.settings.Utils;
-import com.android.settings.accessibility.shared.utils.SetupWizardUtilKt;
+import com.android.settings.flags.Flags;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.wifi.WifiUtils;
 import com.android.settings.wifi.dpp.WifiDppUtils;
@@ -129,10 +130,14 @@ public class WifiDialogActivity extends ObservableActivity implements WifiDialog
         mIntent = getIntent();
         if (WizardManagerHelper.isAnySetupWizard(mIntent)) {
             setTheme(SetupWizardUtils.getTransparentTheme(this, mIntent));
+        } else if (SettingsThemeHelper.isExpressiveTheme(this)) {
+            if (Flags.wifiDialogTransparent()) {
+                setTheme(R.style.Theme_SubSettings_Expressive_Transparent);
+            } else {
+                setTheme(R.style.Theme_SubSettings_Expressive);
+            }
         } else {
-            int themeId = SettingsThemeHelper.isExpressiveTheme(this)
-                    ? R.style.Theme_SubSettings_Expressive : R.style.Theme_SubSettings;
-            setTheme(themeId);
+            setTheme(R.style.Theme_SubSettings);
         }
 
         super.onCreate(savedInstanceState);
@@ -218,6 +223,39 @@ public class WifiDialogActivity extends ObservableActivity implements WifiDialog
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isFinishing()) {
+            return;
+        }
+        if (mDialog2 != null && !mDialog2.isShowing()) {
+            mDialog2.show();
+        }
+        if (mDialog != null && !mDialog.isShowing()) {
+            mDialog.show();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        collapseShade();
+        if (mDialog2 != null && mDialog2.isShowing()) {
+            mDialog2.hide();
+        }
+        if (mDialog != null && mDialog.isShowing()) {
+            mDialog.hide();
+        }
+    }
+
+    private void collapseShade() {
+        StatusBarManager statusBarManager = getSystemService(StatusBarManager.class);
+        if (statusBarManager != null) {
+            statusBarManager.collapsePanels();
+        }
+    }
+
     @VisibleForTesting
     protected void createDialogWithSuwTheme() {
         final int targetStyle = ThemeHelper.isSetupWizardDayNightEnabled(this)
@@ -227,8 +265,7 @@ public class WifiDialogActivity extends ObservableActivity implements WifiDialog
             mDialog2 = new WifiDialog2(this, this,
                     mNetworkDetailsTracker == null ? null : mNetworkDetailsTracker.getWifiEntry(),
                     WifiConfigUiBase2.MODE_CONNECT, targetStyle, /*hideSubmitButton=*/ false ,
-                    /*hideMeteredAndPrivacy=*/ false, /*isSysUiCaller=*/ false,
-                    /*showFocusRingIndicator=*/ SetupWizardUtilKt.shouldShowFocusRingsInSuw(this));
+                    /*hideMeteredAndPrivacy=*/ false, /*isSysUiCaller=*/ false);
         } else {
             mDialog = WifiDialog.createModal(this, this, mAccessPoint,
                     WifiConfigUiBase.MODE_CONNECT, targetStyle);

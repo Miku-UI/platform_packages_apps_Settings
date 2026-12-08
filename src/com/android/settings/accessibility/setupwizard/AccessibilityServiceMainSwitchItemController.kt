@@ -19,33 +19,68 @@ package com.android.settings.accessibility.setupwizard
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.LifecycleOwner
+import com.android.settings.accessibility.AccessibilityDialogUtils.DialogEnums.ENABLE_WARNING_FROM_TOGGLE
+import com.android.settings.accessibility.AccessibilityServiceUtils
 import com.android.settings.accessibility.a11yservice.ui.UseServicePreference
+import com.android.settings.accessibility.extensions.isServiceWarningRequired
 import com.android.settings.accessibility.setupwizard.items.MainSwitchItem
+import com.android.settings.accessibility.shared.dialogs.AccessibilityServiceWarningDialogFragment
+import com.android.settings.accessibility.shared.dialogs.DisableAccessibilityServiceDialogFragment
+import com.android.settings.overlay.FeatureFactory.Companion.featureFactory
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
-import com.google.android.setupdesign.items.Item
-import com.google.android.setupdesign.items.SwitchItem
 
 class AccessibilityServiceMainSwitchItemController(
     private val context: Context,
-    serviceInfo: AccessibilityServiceInfo,
-    item: Item,
+    private val serviceInfo: AccessibilityServiceInfo,
+    item: MainSwitchItem,
+    private val fragmentManager: FragmentManager,
+    private val lifecycleOwner: LifecycleOwner,
+    override val metricsCategory: Int =
+        featureFactory.accessibilityPageIdFeatureProvider.getCategory(serviceInfo.componentName),
     private val useServiceMetadata: UseServicePreference =
-        UseServicePreference(context, serviceInfo, sourceMetricsCategory = 0),
+        UseServicePreference(context, serviceInfo, metricsCategory),
     private val useServiceMetadataDataStore: KeyValueStore = useServiceMetadata.storage(context),
-) : BaseItemController(item) {
+) : BaseItemController<MainSwitchItem>(item) {
+
+    private val key = useServiceMetadata.key
 
     private var useServiceObserver: KeyedObserver<String>? = null
 
-    override fun bindData(item: Item) {
-        if (item is MainSwitchItem) {
-            with(useServiceMetadata) {
-                item.isVisible = isAvailable(context)
-                item.title = getTitle(context)
-                item.isChecked =
-                    useServiceMetadataDataStore.getBoolean(UseServicePreference.KEY) ?: false
-                item.setOnCheckedChangeListener { _, isChecked -> updateDataStore(isChecked) }
+    override fun initialize() {
+        AccessibilityServiceUtils.writeConfigDefaultAccessibilityServiceShortcutTargetIfNeeded(
+            context,
+            serviceInfo.componentName,
+        )
+        fragmentManager.setFragmentResultListener(
+            SERVICE_WARNING_DIALOG_REQUEST_CODE,
+            lifecycleOwner,
+        ) { requestKey, result ->
+            if (requestKey == SERVICE_WARNING_DIALOG_REQUEST_CODE) {
+                val allow: Boolean =
+                    AccessibilityServiceWarningDialogFragment.getResultStatus(result) ==
+                        AccessibilityServiceWarningDialogFragment.RESULT_STATUS_ALLOW
+                if (allow) {
+                    updateDataStore(true)
+                }
             }
+        }
+    }
+
+    override fun bindData(item: MainSwitchItem) {
+        with(useServiceMetadata) {
+            item.isVisible = isAvailable(context)
+            item.title = getTitle(context)
+            item.isChecked = useServiceMetadataDataStore.getBoolean(key) ?: false
+        }
+
+        item.setOnItemClickInterceptor {
+            (context as? FragmentActivity)?.let { activity ->
+                toggleService(activity)
+                true
+            } ?: false
         }
     }
 
@@ -58,26 +93,46 @@ class AccessibilityServiceMainSwitchItemController(
         val observer = KeyedObserver<String> { _, _ -> bindData(targetItem) }
         useServiceObserver = observer
 
-        useServiceMetadataDataStore.addObserver(
-            UseServicePreference.KEY,
-            observer,
-            context.mainExecutor,
-        )
+        useServiceMetadataDataStore.addObserver(key, observer, context.mainExecutor)
     }
 
     override fun onStop() {
         useServiceObserver?.let {
-            useServiceMetadataDataStore.removeObserver(UseServicePreference.KEY, it)
+            useServiceMetadataDataStore.removeObserver(key, it)
             useServiceObserver = null
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {
-        val switchItem = targetItem as? SwitchItem ?: return
-        updateDataStore(!switchItem.isChecked)
+    private fun toggleService(activity: FragmentActivity) {
+        val newValue = !targetItem.isChecked
+        if (newValue) {
+            if (serviceInfo.isServiceWarningRequired(context)) {
+                AccessibilityServiceWarningDialogFragment.showDialog(
+                    fragmentManager = fragmentManager,
+                    componentName = serviceInfo.componentName,
+                    source = ENABLE_WARNING_FROM_TOGGLE,
+                    requestKey = SERVICE_WARNING_DIALOG_REQUEST_CODE,
+                )
+            } else {
+                updateDataStore(true)
+            }
+        } else {
+            DisableAccessibilityServiceDialogFragment.showDialog(
+                fragmentManager = fragmentManager,
+                componentName = serviceInfo.componentName,
+            )
+        }
     }
 
     private fun updateDataStore(value: Boolean) {
-        useServiceMetadataDataStore.setBoolean(UseServicePreference.KEY, value)
+        if (useServiceMetadataDataStore.getBoolean(key) != value) {
+            logItemValueChanged(key = key, value = if (value) 1 else 0)
+            useServiceMetadataDataStore.setBoolean(key, value)
+        }
+    }
+
+    companion object {
+        private const val SERVICE_WARNING_DIALOG_REQUEST_CODE =
+            "serviceWarningRequestFromUseServiceToggle"
     }
 }

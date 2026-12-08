@@ -23,6 +23,7 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.safetycenter.MoreSecurityPrivacyFragment
 import com.android.settings.utils.ContentCaptureUtils
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -50,9 +51,10 @@ class MoreSecurityPrivacyScreenApi :
 
         // Show media on lock screen
         preference(
-            key = "privacy_media_controls_lockscreen",
+            key = "prf_media_on_lockscreen_enabled",
             purpose = R.string.privacy_media_controls_lockscreen_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
 
@@ -78,9 +80,10 @@ class MoreSecurityPrivacyScreenApi :
 
         // Allow camera software extensions
         preference(
-            key = "privacy_camera_extensions_fallback",
+            key = "prf_privacy_camera_extensions_fallback_enabled",
             purpose = R.string.privacy_camera_extensions_fallback_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
 
@@ -106,19 +109,25 @@ class MoreSecurityPrivacyScreenApi :
 
         // Personalize using app data (Content Capture)
         preference(
-            key = "content_capture",
+            key = "prf_content_capture_enabled",
             purpose = R.string.content_capture_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
 
-            preconditions("The device must support content capture and the feature must not be disabled by any device or enterprise restrictions.") {
+            precondition("The device must support content capture") {
                 if (
                     !ContentCaptureUtils.isFeatureAvailable() ||
                         ContentCaptureUtils.getServiceSettingsComponentName() != null
                 ) {
                     HardwareUnsupported(R.string.content_capture_unavailable)
-                } else if (
+                } else {
+                    Allowed
+                }
+            }
+            precondition("The feature must not be disabled by enterprise restrictions") {
+                if (
                     UserManager.get(context)
                         .hasUserRestrictionForUser(
                             UserManager.DISALLOW_CONTENT_CAPTURE,

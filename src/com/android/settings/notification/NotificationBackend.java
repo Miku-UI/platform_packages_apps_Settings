@@ -15,6 +15,7 @@
  */
 package com.android.settings.notification;
 
+import static android.app.Flags.nmOldNasMigrationCleanup;
 import static android.app.NotificationManager.IMPORTANCE_NONE;
 import static android.app.NotificationManager.IMPORTANCE_UNSPECIFIED;
 import static android.content.pm.LauncherApps.ShortcutQuery.FLAG_MATCH_CACHED;
@@ -29,6 +30,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationChannelGroup;
 import android.app.NotificationHistory;
 import android.app.NotificationManager;
+import android.app.NotificationRule;
 import android.app.usage.IUsageStatsManager;
 import android.app.usage.UsageEvents;
 import android.companion.ICompanionDeviceManager;
@@ -49,7 +51,6 @@ import android.os.ServiceManager;
 import android.os.UserHandle;
 import android.service.notification.Adjustment;
 import android.service.notification.ConversationChannelWrapper;
-import android.service.notification.DynamicBundle;
 import android.service.notification.NotificationListenerFilter;
 import android.text.format.DateUtils;
 import android.util.IconDrawableFactory;
@@ -176,7 +177,7 @@ public class NotificationBackend {
             boolean systemBlockable = !row.systemApp || (row.systemApp && row.banned);
             return systemBlockable && !row.lockedImportance;
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Package name not found", e);
         }
         return false;
     }
@@ -487,7 +488,7 @@ public class NotificationBackend {
             events = sUsageStatsManager.queryEventsForPackageForUser(
                     startTime, now, appRow.userId, appRow.pkg, context.getPackageName());
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Error querying usage events", e);
         }
         recordAggregatedUsageEvents(events, appRow);
     }
@@ -572,6 +573,10 @@ public class NotificationBackend {
     }
 
     public void setNASMigrationDoneAndResetDefault(int userId, boolean loadFromConfig) {
+        if (nmOldNasMigrationCleanup()) {
+            throw new IllegalStateException(
+                    "Can't be used when nm_old_nas_migration_cleanup is enabled");
+        }
         try {
             sINM.setNASMigrationDoneAndResetDefault(userId, loadFromConfig);
         } catch (Exception e) {
@@ -769,6 +774,68 @@ public class NotificationBackend {
         }
     }
 
+    public boolean isNotificationRulesKeySupported() {
+        try {
+            return !sINM.getUnsupportedAdjustmentTypes().contains(
+                    Adjustment.KEY_NOTIFICATION_RULES);
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+        return false;
+    }
+
+    public boolean isNotificationRuleEnabled(int userId, int ruleId) {
+        try {
+            return sINM.getNotificationRule(userId, ruleId).isEnabled();
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+        return false;
+    }
+
+    public boolean setNotificationRuleEnabledStatus(int userId, int ruleId, boolean enabled) {
+        try {
+            NotificationRule rule = sINM.getNotificationRule(userId, ruleId);
+            rule.setEnabled(enabled);
+            sINM.updateNotificationRule(userId, rule);
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+        return false;
+    }
+
+    public List<Integer> getNotificationRuleExemptPackages(int userId, int ruleId) {
+        try {
+            return sINM.getNotificationRule(userId, ruleId)
+                    .getFilters().getFirst().getExcludedPackageUids();
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+        return new ArrayList<>();
+    }
+
+    public boolean isNotificationRulesKeyEnabled(@UserIdInt int userId) {
+        try {
+            return sINM.getAllowedAssistantAdjustmentsForUser(userId)
+                    .contains(Adjustment.KEY_NOTIFICATION_RULES);
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+        return false;
+    }
+
+    public void setNotificationRulesKeyEnabled(@UserIdInt int userId, boolean enabled) {
+        try {
+            if (enabled) {
+                sINM.allowAssistantAdjustment(userId, Adjustment.KEY_NOTIFICATION_RULES);
+            } else {
+                sINM.disallowAssistantAdjustment(userId, Adjustment.KEY_NOTIFICATION_RULES);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Error calling NoMan", e);
+        }
+    }
+
     /**
      * Retrieves whether the app with given package and uid is permitted to post promoted
      * notifications.
@@ -826,15 +893,6 @@ public class NotificationBackend {
         return nasSupported || Flags.nmSummarizationAll();
     }
 
-    private @NonNull List<DynamicBundle> getDynamicBundles(@UserIdInt int userId) {
-        try {
-            return sINM.getDynamicBundles(null, UserHandle.of(userId));
-        } catch (Exception e) {
-            Log.w(TAG, "Error calling NoMan", e);
-        }
-        return new ArrayList<>();
-    }
-
     public List<ClassificationType> getClassificationTypes(Context context) {
         Set<Integer> allowedTypes = getAllowedBundleTypes();
         List<ClassificationType> types = new ArrayList<>();
@@ -858,16 +916,6 @@ public class NotificationBackend {
                         com.android.internal.R.string.recs_notification_channel_label),
                 context.getString(R.string.notification_bundle_recs_summary),
                 allowedTypes.contains(Adjustment.TYPE_CONTENT_RECOMMENDATION)));
-
-        if (android.app.Flags.nmContextualDisplay()) {
-            List<DynamicBundle> dynamicBundles = getDynamicBundles(context.getUserId());
-            for (DynamicBundle db : dynamicBundles) {
-                types.add(new ClassificationType(db.getDynamicBundleType(),
-                        db.getBundleName(),
-                        null,
-                        allowedTypes.contains(db.getDynamicBundleType())));
-            }
-        }
 
         return types;
     }

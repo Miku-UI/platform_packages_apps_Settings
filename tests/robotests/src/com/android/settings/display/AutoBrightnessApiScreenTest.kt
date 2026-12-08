@@ -26,7 +26,6 @@ import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.internal.R
-import com.android.server.display.feature.flags.Flags.FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT
 import com.android.settings.flags.Flags.FLAG_CATALYST_MIGRATION_26Q2
 import com.android.settings.testutils.shadow.SettingsShadowResources
 import com.android.settings.testutils.shadow.ShadowUserManager
@@ -46,9 +45,7 @@ import org.robolectric.shadows.ShadowApplication
 
 // LINT.IfChange
 @RunWith(AndroidJUnit4::class)
-@Config(
-    shadows = [SettingsShadowResources::class, ShadowUserManager::class]
-)
+@Config(shadows = [SettingsShadowResources::class, ShadowUserManager::class])
 class AutoBrightnessApiScreenTest {
     private val tester = ApiTester(AutoBrightnessApiScreen())
     @get:Rule val setFlagsRule = SetFlagsRule()
@@ -64,13 +61,13 @@ class AutoBrightnessApiScreenTest {
     }
 
     @Test
-    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_isNotNull() {
         assertThat(tester.getScreen()).isNotNull()
     }
 
     @Test
-    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_flagDisabled_isNull() {
         assertThat(tester.getScreen()).isNull()
     }

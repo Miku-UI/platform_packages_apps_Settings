@@ -45,13 +45,16 @@ import android.widget.Button;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 
+import com.android.internal.widget.LockPatternUtils;
 import com.android.settings.R;
 import com.android.settings.SettingsActivity;
 import com.android.settings.Utils;
 import com.android.settings.biometrics.BiometricEnrollBase;
 import com.android.settings.biometrics.BiometricUtils;
+import com.android.settings.biometrics.BiometricsOnboardingProto;
 import com.android.settings.biometrics.GatekeeperPasswordProvider;
 import com.android.settings.biometrics.IdentityCheckBiometricErrorDialog;
+import com.android.settings.biometrics.metrics.BiometricsLogger;
 import com.android.settings.core.SettingsBaseActivity;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.flags.Flags;
@@ -67,12 +70,12 @@ import com.android.settingslib.transition.SettingsTransitionHelper;
 import com.android.settingslib.widget.LayoutPreference;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
  * Settings screen for face authentication.
  */
+// LINT.IfChange
 @SearchIndexable
 public class FaceSettings extends DashboardFragment {
 
@@ -114,7 +117,6 @@ public class FaceSettings extends DashboardFragment {
     private FaceSettingsLockscreenBypassPreferenceController mLockscreenController;
     private List<AbstractPreferenceController> mControllers;
 
-    private List<Preference> mTogglePreferences;
     private Preference mRemoveButton;
     private Preference mEnrollButton;
     private PreferenceCategory mFaceEnrolledCategory;
@@ -124,16 +126,30 @@ public class FaceSettings extends DashboardFragment {
 
     private boolean mConfirmingPassword;
     private boolean mBiometricsAuthenticationRequested;
+    private long mGkPwHandle;
+    private GatekeeperPasswordProvider mGatekeeperPasswordProvider;
 
     private final FaceSettingsRemoveButtonPreferenceController.Listener mRemovalListener = () -> {
 
         // Disable the toggles until the user re-enrolls
-        for (Preference preference : mTogglePreferences) {
-            preference.setEnabled(false);
-        }
+        useGroup(FaceSettingsPreferenceController.class).forEach(controller -> {
+            Preference pref = findPreference(controller.getPreferenceKey());
+            if (pref != null) {
+                pref.setEnabled(false);
+            }
+        });
 
         // Hide the "remove" button and show the "set up face authentication" button.
         updateFaceAddAndRemovePreference(false);
+
+        final BiometricsLogger logger = FeatureFactory.getFeatureFactory()
+                .getBiometricsFeatureProvider().getBiometricsLogger();
+        if (logger != null) {
+            logger.logUnenrollmentSuccess(
+                    BiometricsOnboardingProto.Modality.MODALITY_FACE_VALUE,
+                    mUserId,
+                    mFaceManager.getEnrolledFaces(mUserId).size());
+        }
     };
 
     private final FaceSettingsEnrollButtonPreferenceController.Listener mEnrollListener = intent ->
@@ -175,6 +191,9 @@ public class FaceSettings extends DashboardFragment {
         super.onSaveInstanceState(outState);
         outState.putByteArray(KEY_TOKEN, mToken);
         outState.putBoolean(KEY_CONFIRMING_PASSWORD, mConfirmingPassword);
+        if (Flags.faceSettingsCrashFix()) {
+            outState.putLong("gk_pw_handle", mGkPwHandle);
+        }
     }
 
     @Override
@@ -187,7 +206,7 @@ public class FaceSettings extends DashboardFragment {
             finish();
             return;
         }
-
+        mGatekeeperPasswordProvider = new GatekeeperPasswordProvider(new LockPatternUtils(context));
         mUserManager = context.getSystemService(UserManager.class);
         mFaceManager = context.getSystemService(FaceManager.class);
         mDevicePolicyManager = context.getSystemService(DevicePolicyManager.class);
@@ -217,9 +236,7 @@ public class FaceSettings extends DashboardFragment {
                     R.string.private_space_face_unlock_title));
         }
 
-        mLockscreenController = Utils.isMultipleBiometricsSupported(context)
-                ? use(BiometricLockscreenBypassPreferenceController.class)
-                : use(FaceSettingsLockscreenBypassPreferenceController.class);
+        mLockscreenController = use(BiometricLockscreenBypassPreferenceController.class);
         mLockscreenController.setUserId(mUserId);
 
         final int descriptionResId = FeatureFactory.getFeatureFactory()
@@ -233,28 +250,6 @@ public class FaceSettings extends DashboardFragment {
 
         final PreferenceCategory managePref =
                 findPreference(SECURITY_SETTINGS_FACE_MANAGE_CATEGORY);
-        Preference keyguardPref = findPreference(FaceSettingsKeyguardPreferenceController.KEY);
-        Preference appPref = findPreference(FaceSettingsAppPreferenceController.KEY);
-        Preference attentionPref = findPreference(FaceSettingsAttentionPreferenceController.KEY);
-        Preference confirmPref = findPreference(FaceSettingsConfirmPreferenceController.KEY);
-        Preference bypassPref =
-                findPreference(mLockscreenController.getPreferenceKey());
-        mTogglePreferences = new ArrayList<>(
-                Arrays.asList(keyguardPref, appPref, attentionPref, confirmPref, bypassPref));
-
-        if (Flags.biometricsOnboardingEducation()) {
-            if (use(FaceSettingsKeyguardUnlockPreferenceController.class) != null) {
-                Preference unlockKeyguard = findPreference(
-                        use(FaceSettingsKeyguardUnlockPreferenceController.class)
-                                .getPreferenceKey());
-                mTogglePreferences.add(unlockKeyguard);
-            }
-            if (use(FaceSettingsAppsPreferenceController.class) != null) {
-                Preference appsPref = findPreference(
-                        use(FaceSettingsAppsPreferenceController.class).getPreferenceKey());
-                mTogglePreferences.add(appsPref);
-            }
-        }
 
         if (isDisabledByAdmin()) {
             managePref.setTitle(getString(
@@ -283,14 +278,14 @@ public class FaceSettings extends DashboardFragment {
 
         // There is no better way to do this :/
         for (AbstractPreferenceController controller : mControllers) {
-            if (controller instanceof FaceSettingsPreferenceController) {
-                ((FaceSettingsPreferenceController) controller).setUserId(mUserId);
-            } else if (controller instanceof FaceSettingsEnrollButtonPreferenceController) {
+            if (controller instanceof FaceSettingsEnrollButtonPreferenceController) {
                 ((FaceSettingsEnrollButtonPreferenceController) controller).setUserId(mUserId);
             } else if (controller instanceof FaceSettingsFooterPreferenceController) {
                 ((FaceSettingsFooterPreferenceController) controller).setUserId(mUserId);
             }
         }
+        useGroup(FaceSettingsPreferenceController.class).forEach(
+                controller -> ((FaceSettingsPreferenceController) controller).setUserId(mUserId));
         mRemoveController.setUserId(mUserId);
 
         // Don't show keyguard controller for work and private profile settings.
@@ -303,6 +298,9 @@ public class FaceSettings extends DashboardFragment {
         if (savedInstanceState != null) {
             mToken = savedInstanceState.getByteArray(KEY_TOKEN);
             mConfirmingPassword = savedInstanceState.getBoolean(KEY_CONFIRMING_PASSWORD);
+            if (Flags.faceSettingsCrashFix()) {
+                mGkPwHandle = savedInstanceState.getLong("gk_pw_handle");
+            }
         }
 
         if (Flags.biometricsOnboardingEducation()) {
@@ -391,16 +389,33 @@ public class FaceSettings extends DashboardFragment {
                 finish();
             }
             if (resultCode == RESULT_FINISHED || resultCode == RESULT_OK) {
-                final Utils.BiometricStatus biometricAuthStatus =
-                        Utils.requestBiometricAuthenticationForMandatoryBiometrics(getActivity(),
-                                mBiometricsAuthenticationRequested,
-                                mUserId);
-                if (biometricAuthStatus != Utils.BiometricStatus.NOT_ACTIVE) {
-                    Utils.launchBiometricPromptForMandatoryBiometrics(this,
-                            BIOMETRIC_AUTH_REQUEST,
-                            mUserId, true /* hideBackground */);
+                if (Flags.faceSettingsCrashFix()) {
+                    mGkPwHandle = GatekeeperPasswordProvider.getGatekeeperPasswordHandle(data);
+                    final Utils.BiometricStatus biometricAuthStatus =
+                            Utils.requestBiometricAuthenticationForMandatoryBiometrics(
+                                    getActivity(),
+                                    mBiometricsAuthenticationRequested,
+                                    mUserId);
+                    if (biometricAuthStatus != Utils.BiometricStatus.NOT_ACTIVE) {
+                        Utils.launchBiometricPromptForMandatoryBiometrics(this,
+                                BIOMETRIC_AUTH_REQUEST,
+                                mUserId, true /* hideBackground */);
+                    } else {
+                        enrollFaceIfNeeded();
+                    }
                 } else {
-                    enrollFaceIfNeeded(data);
+                    final Utils.BiometricStatus biometricAuthStatus =
+                            Utils.requestBiometricAuthenticationForMandatoryBiometrics(
+                                    getActivity(),
+                                    mBiometricsAuthenticationRequested,
+                                    mUserId);
+                    if (biometricAuthStatus != Utils.BiometricStatus.NOT_ACTIVE) {
+                        Utils.launchBiometricPromptForMandatoryBiometrics(this,
+                                BIOMETRIC_AUTH_REQUEST,
+                                mUserId, true /* hideBackground */);
+                    } else {
+                        enrollFaceIfNeeded(data);
+                    }
                 }
             }
         } else if (requestCode == ENROLL_REQUEST) {
@@ -410,7 +425,9 @@ public class FaceSettings extends DashboardFragment {
             }
         } else if (requestCode == BIOMETRIC_AUTH_REQUEST) {
             mBiometricsAuthenticationRequested = false;
-            if (resultCode != RESULT_OK) {
+            if (Flags.faceSettingsCrashFix() && resultCode == RESULT_OK) {
+                enrollFaceIfNeeded();
+            } else if (resultCode != RESULT_OK) {
                 if (resultCode == ConfirmDeviceCredentialActivity.BIOMETRIC_LOCKOUT_ERROR_RESULT) {
                     IdentityCheckBiometricErrorDialog
                             .showBiometricErrorDialogAndFinishActivityOnDismiss(getActivity(),
@@ -487,6 +504,37 @@ public class FaceSettings extends DashboardFragment {
                 intent.putExtra(ChooseLockSettingsHelper.EXTRA_KEY_CHALLENGE_TOKEN, mToken);
                 intent.putExtra(BiometricEnrollBase.EXTRA_KEY_CHALLENGE, mChallenge);
             }
+            startActivityForResult(intent, AUTO_ADD_FACE_REQUEST);
+        }
+    }
+
+    private void enrollFaceIfNeeded() {
+        final boolean hasEnrolled = mFaceManager.hasEnrolledTemplates(mUserId);
+        if (hasEnrolled) {
+            updateFaceAddAndRemovePreference(true);
+            mFaceManager.generateChallenge(mUserId, (sensorId, userId, challenge) -> {
+                mToken = mGatekeeperPasswordProvider.requestGatekeeperHat(mGkPwHandle,
+                        challenge, mUserId);
+                mSensorId = sensorId;
+                mChallenge = challenge;
+                mGatekeeperPasswordProvider.removeGatekeeperPasswordHandle(mGkPwHandle);
+                mGkPwHandle = 0L;
+                mAttentionController.setToken(mToken);
+                mEnrollController.setToken(mToken);
+                mConfirmingPassword = false;
+            });
+        } else {
+            if (mGkPwHandle == 0L) {
+                Log.d(TAG, "GK PW handle missing");
+                finish();
+            }
+            Intent intent = new Intent();
+            intent.setClassName(SETTINGS_PACKAGE_NAME, FaceEnroll.class.getName());
+            intent.putExtra(SettingsBaseActivity.EXTRA_PAGE_TRANSITION_TYPE,
+                    SettingsTransitionHelper.TransitionType.TRANSITION_SLIDE);
+            intent.putExtra(Intent.EXTRA_USER_ID, mUserId);
+            intent.putExtra(ChooseLockSettingsHelper.EXTRA_KEY_GK_PW_HANDLE, mGkPwHandle);
+            mGkPwHandle = 0L;
             startActivityForResult(intent, AUTO_ADD_FACE_REQUEST);
         }
     }
@@ -627,3 +675,4 @@ public class FaceSettings extends DashboardFragment {
                 }
             };
 }
+// LINT.ThenChange(FaceSettingsApiScreen.kt)

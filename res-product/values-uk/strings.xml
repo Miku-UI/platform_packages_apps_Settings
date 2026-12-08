@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Мікрофон цього пристрою"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Виводити звук на слуховий апарат або динамік телефона"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Виводити звук на слуховий апарат або динамік пристрою"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Затіненння означає, що телефон або гарнітура не підтримуються"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Затінення означає, що пристрій або гарнітура не підтримуються"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Телефон зашифровано"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Пристрій зашифровано"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Пристрій зашифровано"</string>
@@ -173,11 +175,11 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_1" product="tablet" msgid="5688664190282817312">"Використання відбитка пальця для розблокування планшета може бути менш надійним захистом, ніж ключ або PIN-код"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_1" product="device" msgid="2814616139536479018">"Використання відбитка пальця для розблокування пристрою може поступатися за надійністю ключу або PIN-коду"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_1" product="desktop" msgid="2814616139536479018">"Використання відбитка пальця для розблокування пристрою може поступатися за надійністю ключу або PIN-коду"</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_3" product="default" msgid="3334689370761542152">"Коли ви користуєтеся Pixel Imprint, ваша модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не зберігаються, а сама модель залишається на телефоні та нікуди не передається. Усі процедури обробки безпечно відбуваються на телефоні."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_3" product="default" msgid="3334689370761542152">"Коли ви користуєтеся Pixel Imprint, модель відбитка постійно оновлюється на основі отриманих зображень. Ці зображення не зберігаються. Сама модель нікуди не передається й залишається на телефоні, і на ньому ж безпечно обробляються всі дані."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_3" product="tablet" msgid="6142978289780449828">"Коли ви користуєтеся функцією Pixel Imprint, ваша модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на планшеті, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на планшеті."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_3" product="device" msgid="9221017777932077429">"Коли ви користуєтеся функцією Pixel Imprint, ваша модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на пристрої, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на пристрої."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_3" product="desktop" msgid="9221017777932077429">"Коли ви користуєтеся функцією Pixel Imprint, ваша модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на пристрої, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на пристрої."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="default" msgid="6804981319922169283">"Коли дитина користується Pixel Imprint, отримані зображення використовуються для оновлення моделі відбитка пальця. Ці зображення ніколи не залишаються на телефоні, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на телефоні."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="default" msgid="6804981319922169283">"Коли дитина користується Pixel Imprint, модель відбитка постійно оновлюється на основі отриманих зображень. Ці зображення не зберігаються. Сама модель нікуди не передається й залишається на телефоні, і на ньому ж безпечно обробляються всі дані."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="tablet" msgid="1426913673720862863">"Коли дитина користується функцією Pixel Imprint, модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на планшеті, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на планшеті."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="device" msgid="2631789126811300879">"Коли дитина користується функцією Pixel Imprint, модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на пристрої, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на пристрої."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="desktop" msgid="2631789126811300879">"Коли дитина користується функцією Pixel Imprint, модель відбитка пальця оновлюється на основі отриманих зображень. Ці зображення ніколи не залишаються на пристрої, але сама модель надійно зберігається та нікуди не передається. Усі процедури обробки безпечно відбуваються на пристрої."</string>
@@ -189,14 +191,14 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"Ви та дитина будь-коли можете видалити зображення й модель відбитка пальця або вимкнути цю функцію в налаштуваннях. Зображення й моделі відбитків пальців зберігаються на планшеті, доки ви їх не видалите."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"Ви та дитина будь-коли можете видалити зображення й модель відбитка пальця або вимкнути цю функцію в налаштуваннях. Зображення й моделі відбитків пальців зберігаються на пристрої, доки ви їх не видалите."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"Ви та дитина будь-коли можете видалити зображення й модель відбитка пальця або вимкнути цю функцію в налаштуваннях. Зображення й моделі відбитків пальців зберігаються на пристрої, доки ви їх не видалите."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Ваш телефон може бути розблоковано навіть без вашого бажання (наприклад, якщо хтось прикладе його до вашого пальця)."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"Телефон може бути розблоковано навіть без вашого бажання (наприклад, якщо хтось прикладе його до вашого пальця)."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"Ваш планшет може бути розблоковано навіть без вашого бажання (наприклад, якщо хтось прикладе його до вашого пальця)."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"Ваш пристрій може бути розблоковано навіть без вашого бажання (наприклад, якщо хтось прикладе його до вашого пальця)."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"Ваш пристрій може бути розблоковано навіть без вашого бажання (наприклад, якщо хтось прикладе його до вашого пальця)."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Телефон дитини можна розблокувати випадково, наприклад якщо хтось прикладе пристрій до її пальця."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Планшет дитини можна розблокувати випадково, наприклад якщо хтось прикладе пристрій до її пальця."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Пристрій дитини можна розблокувати випадково, наприклад якщо хтось прикладе його до пальця дитини."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Пристрій дитини можна розблокувати випадково, наприклад якщо хтось прикладе його до пальця дитини."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Пристрій дитини може розблокуватися не з її волі, наприклад якщо стороння особа прикладе палець дитини до сканера.\n\nЩоб сканер відбитків пальців працював якнайкраще, переконайтеся, що він чистий і не засмічений."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"За допомогою відбитка пальця ви можете розблоковувати планшет або підтверджувати свою особу (наприклад, щоб входити в додатки)"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"За допомогою відбитка пальця ви можете розблоковувати пристрій або підтверджувати свою особу (наприклад, щоб входити в додатки)"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"За допомогою відбитка пальця ви можете розблоковувати телефон або підтверджувати свою особу (наприклад, щоб входити в додатки)"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Розблоковувати пристрій"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Ви вибрали відбиток пальця як один зі способів розблокування телефона. Якщо пропустити цей крок зараз, потрібно буде налаштувати відбиток пізніше. Це займає близько хвилини."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Ви вибрали відбиток пальця як один зі способів розблокування пристрою. Якщо пропустити цей крок зараз, потрібно буде налаштувати відбиток пізніше. Це займає близько хвилини."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Ключ захищає телефон у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Ключ захищає пристрій у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Ключ захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Ключ захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Ключ захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Ключ захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Ключ захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Ключ захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"PIN-код захищає телефон у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"PIN-код захищає пристрій у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"PIN-код захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"PIN-код захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"PIN-код захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"PIN-код захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"PIN-код захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"PIN-код захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Пароль захищає телефон у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Пароль захищає пристрій у разі втрати чи викрадення"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Пароль захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Пароль захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Пароль захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Пароль захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Пароль захищає телефон у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Пароль захищає пристрій у разі втрати чи викрадення.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейсконтроль або відбиток пальця для автентифікації в додатках."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Функції захисту пристрою не буде ввімкнено. Ви не зможете завадити іншим користуватися цим планшетом, якщо його буде втрачено, викрадено чи скинуто до заводських налаштувань."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Функції захисту пристрою не буде ввімкнено. Ви не зможете завадити іншим користуватися цим пристроєм, якщо його буде втрачено, викрадено чи скинуто до заводських налаштувань."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Функції захисту пристрою не буде ввімкнено. Ви не зможете завадити іншим користуватися цим телефоном, якщо його буде втрачено, викрадено чи скинуто до заводських налаштувань."</string>
@@ -484,13 +426,17 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Надавати доступ до Інтернету через планшет за допомогою Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Надавати доступ до інтернет-з’єднання на пристрої через Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Надавати доступ до інтернет-з’єднання на пристрої через Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Надавайте іншим пристроям доступ до Інтернету через з’єднання для передавання даних за допомогою точки доступу й телефона як модема. Додатки також можуть створювати точку доступу, щоб ділитися контентом із пристроями поруч."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Надавайте іншим пристроям доступ до Інтернету через своє з’єднання з мережею за допомогою точки доступу й телефона в режимі модема. Додатки також можуть створювати точку доступу, щоб ділитися контентом із пристроями поблизу."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Надавайте іншим пристроям доступ до Інтернету через Wi-Fi або мобільне передавання даних за допомогою точки доступу й режиму модема. Додатки також можуть створювати точку доступу, щоб ділитися контентом із пристроями поруч."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Надавайте іншим пристроям доступ до Інтернету через своє з’єднання з мережею за допомогою точки доступу й телефона в режимі модема. Додатки також можуть створювати точку доступу, щоб ділитися контентом із пристроями поблизу."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Про пристрій"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Про телефон"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Про пристрій"</string>
     <string name="about_settings" product="desktop" msgid="7595574154492383452">"Про пристрій"</string>
     <string name="about_settings" product="emulator" msgid="1099246296173401003">"Про імітований пристрій"</string>
     <string name="install_all_warning" product="tablet" msgid="1732116924846572063">"Ваш планшет і особисті дані більш уразливі до атак із боку додатків із невідомих джерел. Установлюючи додатки з цього джерела, ви погоджуєтеся, що несете відповідальність за будь-яку шкоду, заподіяну вашому планшету, чи втрату даних унаслідок використання таких додатків."</string>
-    <string name="install_all_warning" product="default" msgid="4597256179485325694">"Ваш телефон і особисті дані більш уразливі до атак із боку додатків із невідомих джерел. Установлюючи додатки з цього джерела, ви погоджуєтеся, що несете відповідальність за будь-яку шкоду, заподіяну вашому телефону, чи втрату даних унаслідок використання таких додатків."</string>
+    <string name="install_all_warning" product="default" msgid="4597256179485325694">"Ваш телефон і особисті дані більш уразливі до атак із боку додатків із невідомих джерел. Установлюючи додатки із цього джерела, ви погоджуєтеся, що несете відповідальність за будь-яку шкоду, заподіяну вашому телефону, чи втрату даних унаслідок використання таких додатків."</string>
     <string name="install_all_warning" product="device" msgid="6293002353591632851">"Ваш пристрій і особисті дані більш уразливі до атак невідомих додатків. Установлюючи додатки з цього джерела, ви погоджуєтеся, що несете відповідальність за будь-яку шкоду, заподіяну вашому пристрою, чи втрату даних унаслідок використання таких додатків."</string>
     <string name="install_all_warning" product="desktop" msgid="6293002353591632851">"Ваш пристрій і особисті дані більш уразливі до атак невідомих додатків. Установлюючи додатки з цього джерела, ви погоджуєтеся, що несете відповідальність за будь-яку шкоду, заподіяну вашому пристрою, чи втрату даних унаслідок використання таких додатків."</string>
     <string name="runningservicedetails_stop_dlg_text" product="tablet" msgid="6321057186549848774">"Якщо припинити роботу цієї служби, деякі функції планшетного ПК можуть працювати неправильно, поки живлення не буде вимкнено та знову ввімкнено."</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Планшет вимкне мобільний трафік, коли буде досягнено вказаного ліміту.\n\nОскільки методи обліку використання трафіку телефона й оператора можуть відрізнятися, радимо встановити занижений ліміт."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Телефон вимкне мобільний трафік, коли буде досягнено вказаного ліміту.\n\nОскільки методи обліку використання трафіку телефона й оператора можуть відрізнятися, радимо встановити занижений ліміт."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Пристрій вимкне мобільний Інтернет, коли буде досягнуто вказаного ліміту.\n\nОскільки методи обліку використання трафіку пристрою і оператора можуть відрізнятися, радимо встановити занижений ліміт."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Щоб надати спільний доступ до пристрою, додавайте нових користувачів. Кожен із них матиме особистий профіль із власними головним екраном, обліковим записом, додатками, налаштуваннями тощо."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Щоб надати спільний доступ до планшета, додавайте нових користувачів. Кожен із них матиме особистий профіль із власними головним екраном, обліковим записом, додатками, налаштуваннями тощо."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Щоб надати спільний доступ до телефона, додавайте нових користувачів. Кожен із них матиме особистий профіль із власними головним екраном, обліковим записом, додатками, налаштуваннями тощо."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Щоб надати спільний доступ до пристрою, додавайте нових користувачів. Кожен із них матиме особистий профіль із власними головним екраном, обліковим записом, додатками, налаштуваннями тощо."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Щоб надати спільний доступ до пристрою, додайте нових користувачів. Кожен із них матиме особистий простір для власних головних екранів, облікових записів, додатків, налаштувань тощо."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Щоб надати спільний доступ до планшета, додайте нових користувачів. Кожен із них матиме особистий простір для власних головних екранів, облікових записів, додатків, налаштувань тощо."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Щоб надати спільний доступ до телефона, додайте нових користувачів. Кожен із них матиме особистий простір для власних головних екранів, облікових записів, додатків, налаштувань тощо."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Щоб надати спільний доступ до пристрою, додайте нових користувачів. Кожен із них матиме особистий простір для власних головних екранів, облікових записів, додатків, налаштувань тощо."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Лише власник планшетного ПК може керувати користувачами."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Лише власник телефону може керувати користувачами."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Лише власник пристрою може керувати користувачами."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Лише власник пристрою може керувати користувачами."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Вашу пам’ять і дані буде видалено з цього планшетного ПК. Цю дію не можна відмінити."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Вашу пам’ять і дані буде видалено з цього телефону. Цю дію не можна відмінити."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Вашу пам’ять і дані буде видалено з цього пристрою. Цю дію не можна відмінити."</string>
@@ -663,7 +610,7 @@
     <string name="audio_sharing_confirm_dialog_content_with_link" product="tablet" msgid="282597208139437138">"Щоб почати надсилати аудіо, спершу підключіть навушники LE Audio до планшета. "<annotation id="link">"Докладніше про сумісні пристрої"</annotation></string>
     <string name="audio_sharing_confirm_dialog_content_with_link" product="device" msgid="668964968208427465">"Щоб почати надсилати аудіо, спершу підключіть навушники LE Audio до пристрою. "<annotation id="link">"Докладніше про сумісні пристрої"</annotation></string>
     <string name="audio_sharing_confirm_dialog_content_with_link" product="desktop" msgid="668964968208427465">"Щоб почати надсилати аудіо, спершу підключіть навушники LE Audio до пристрою. "<annotation id="link">"Докладніше про сумісні пристрої"</annotation></string>
-    <string name="network_dashboard_summary_mobile" product="default" msgid="1856501121269595911">"Мобільний інтернет, Wi-Fi, точка доступу"</string>
+    <string name="network_dashboard_summary_mobile" product="default" msgid="1856501121269595911">"Мобільний Інтернет, Wi-Fi, точка доступу"</string>
     <string name="network_dashboard_summary_mobile" product="desktop" msgid="8770767156162473221">"Wi-Fi, мобільний Інтернет, точка доступу"</string>
     <string name="top_intro_region_title" product="default" msgid="915184646302419632">"Вибір регіону впливає на те, як на телефоні відображаються час, дати, температура тощо"</string>
     <string name="top_intro_region_title" product="desktop" msgid="4176286015398594299">"Вибір регіону впливає на те, як на пристрої відображаються час, дати, температура тощо."</string>
@@ -724,7 +671,8 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
-    <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Використовувати фейс-контроль"</string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
+    <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Фейс-контроль"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Розблоковувати обличчям"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Фейс-контроль для роботи"</string>
     <string name="security_settings_face_profile_preference_title" product="desktop" msgid="4371857798884456701">"Використовувати фейс-контроль для роботи"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Налаштувати розблокування за допомогою обличчя"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Якщо спеціальні можливості фейс-контролю вимкнено, деякі налаштування можуть працювати з TalkBack неналежним чином."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Якщо спеціальні можливості розблокування за допомогою обличчя вимкнено, деякі налаштування можуть працювати з TalkBack неналежним чином."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Не вдається налаштувати фейс-контроль"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Не вдається налаштувати розблокування за допомогою обличчя"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Поки не вдається налаштувати фейс-контроль"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Поки не вдається налаштувати розблокування за допомогою обличчя"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Покращувати ефективність фейс-контролю"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Покращувати ефективність розблокування обличчям"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Налаштувати фейс-контроль повторно"</string>
@@ -768,7 +716,7 @@
     <string name="private_space_biometric_title" product="desktop" msgid="7653829341622235589">"Розблокування за допомогою обличчя й відбитка пальця"</string>
     <string name="private_space_biometric_unlock_title" product="default" msgid="4621918727209012807">"Фейс-контроль і розблок. відбитком для приватного простору"</string>
     <string name="private_space_biometric_unlock_title" product="desktop" msgid="8876292883349974060">"Розблок. обличчям і відбитком пальця для приватного простору"</string>
-    <string name="private_space_face_title" product="default" msgid="6298308773515063762">"Використовувати фейс-контроль"</string>
+    <string name="private_space_face_title" product="default" msgid="6298308773515063762">"Фейс-контроль"</string>
     <string name="private_space_face_title" product="desktop" msgid="5330390437157810466">"Розблоковувати за допомогою обличчя"</string>
     <string name="private_space_face_unlock_title" product="default" msgid="6728077494636366004">"Розблокування приватного простору за допомогою фейс-контролю"</string>
     <string name="private_space_face_unlock_title" product="desktop" msgid="5927793887938524983">"Розблокування приватного простору за допомогою обличчя"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Перевірка особи запобігає небажаному доступу до ваших додатків. Тепер ця функція доступна в усіх додатках, де використовується розблокування відбитком пальця або фейс-контроль."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Перевірка особи запобігає небажаному доступу до ваших додатків. Тепер ця функція доступна в усіх додатках, де використовується розблокування за допомогою обличчя й відбитка пальця."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Передавання файлів"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Мобільний Інтернет із необмеженим трафіком"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Мобільний Інтернет із необмеженим трафіком і безлімітний Wi-Fi із тарифікацією трафіку"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Після розблокування відкриється останній екран. На заблокованому екрані не буде сповіщень. Щоб переглянути їх, проведіть пальцем униз від верху."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Після розблокування відкриється останній екран. На заблокованому екрані не буде сповіщень."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Цьому пристрою буде дозволено запускати сервіс тестового модема для інструментального тестування. Не вмикайте цю функцію у звичайному режимі роботи телефона."</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Цьому пристрою буде дозволено запускати сервіс тестового модема для інструментального тестування. Не вмикайте цю функцію у звичайному режимі роботи пристрою."</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги, і використовувати підтримувані додатки. Телефон знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги, і використовувати підтримувані додатки. Пристрій знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги, і використовувати мобільний Інтернет для роботи додатків. Телефон знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги, і використовувати мобільний Інтернет для роботи додатків. Пристрій знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги. Телефон знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Ви можете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги. Пристрій знову підключиться до мобільної мережі, коли вона стане доступною."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Коли телефон підключиться, ви зможете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Коли пристрій підключиться, ви зможете надсилати текстові повідомлення будь-кому, зокрема службам екстреної допомоги."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Підтримувані додатки на вашому телефоні"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Підтримувані додатки на вашому пристрої"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Підтримувані додатки на вашому телефоні"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Підтримувані додатки на вашому пристрої"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Налаштування вимкнено, оскільки на пристрої активовано беззвучний режим"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Налаштування вимкнено, оскільки на пристрої активовано беззвучний режим"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Щоб перевірити час, сповіщення й іншу інформацію, двічі торкніться екрана."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Щоб перевірити час, сповіщення й іншу інформацію, двічі торкніться екрана."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Щоб перевірити час, сповіщення й іншу інформацію, торкніться екрана."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Щоб перевірити час, сповіщення й іншу інформацію, торкніться екрана."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Ви бачитимете закріплений додаток на екрані, поки не відкріпите його. Цю функцію можна використовувати, наприклад, щоб дозволити другові зіграти в певну гру."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Ви бачитимете закріплений додаток на екрані, поки не відкріпите його. Цю функцію можна використовувати, наприклад, щоб дозволити другові зіграти в певну гру."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Помічники знаходять корисну інформацію на основі вмісту вашого екрана. Деякі додатки підтримують панель запуску й голосовий ввід, щоб надавати вам усебічну допомогу."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Помічники знаходять корисну інформацію на основі вмісту вашого екрана. Деякі додатки підтримують панель запуску й голосовий ввід, щоб надавати вам усебічну допомогу."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Підключіть сумісний пристрій"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Підключіть сумісний пристрій"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Допомагає деяким пристроям, наприклад слуховим апаратам, підключатися, знижуючи якість звуку"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Допомагає деяким пристроям, наприклад слуховим апаратам, підключатися, знижуючи якість звуку"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Час роботи акумулятора приблизний і може змінитися залежно від використання пристрою"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Час роботи акумулятора приблизний і може змінитися залежно від використання пристрою"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Режим енергозбереження вмикається, якщо заряд може закінчитися швидше, ніж настане звичний час заряджання акумулятора"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Режим енергозбереження вмикається, якщо заряд може закінчитися швидше, ніж настане звичний час заряджання акумулятора"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Режим енергозбереження вимкнеться, коли рівень заряду перевищить <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Режим енергозбереження вимкнеться, коли рівень заряду перевищить <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Способи розблокування"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Способи розблокування"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Підключено до зашифрованої мережі"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Підключено до зашифрованої мережі"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Коли вам надійде сповіщення чи зазвучить будильник, спрацює спалах камери або почне світитися екран"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Коли вам надійде сповіщення чи зазвучить будильник, спрацює спалах камери або почне світитися екран"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, роздільна здатність, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, роздільна здатність, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Якщо ви забудете, як розблокувати екран, адміністратор не зможе скинути цей спосіб."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Якщо ви забудете, як розблокувати екран, адміністратор не зможе скинути цей спосіб."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Треба намалювати ключ, щоб розблокувати екран"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Треба намалювати ключ, щоб розблокувати екран"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Коли пристрій розблоковано, показувати сповіщення як банер угорі екрана"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Коли пристрій розблоковано, показувати сповіщення як банер угорі екрана"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Верхня половина екрана опуститься нижче, щоб було легше керувати однією рукою"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Верхня половина екрана опуститься нижче, щоб було легше керувати однією рукою"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Меню кнопки живлення:\nодночасно натисніть кнопки живлення й збільшення гучності"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Меню кнопки живлення:\nодночасно натисніть кнопки живлення й збільшення гучності"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Способи розблокування"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Способи розблокування"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Вимкнути радіо"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Вимкнути радіо"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Зменште яскравість екрана, щоб читати комфортніше"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Зменште яскравість екрана, щоб читати комфортніше"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Докладніше про ціни можна дізнатися в оператора мережі."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Докладніше про ціни можна дізнатися в оператора мережі."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"щільність дисплея, масштаб екрана, масштабувати, масштабування"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"щільність дисплея, масштаб екрана, масштабувати, масштабування"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Режим модема й портативні точки доступу недоступні, коли ввімкнено заощадження трафіку"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Режим модема й портативні точки доступу недоступні, коли ввімкнено заощадження трафіку"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Функції захисту пристрою не працюватимуть без блокування екрана.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейс-контроль або відбиток пальця для автентифікації в додатках."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Функції захисту пристрою не працюватимуть без блокування екрана.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Модель відбитка пальця, що зберігається на пристрої, буде видалено. Модель обличчя також буде остаточно видалено без можливості відновлення. Ви не зможете використовувати фейс-контроль або відбиток пальця для автентифікації в додатках."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Функції захисту пристрою не працюватимуть без блокування екрана.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Функції захисту пристрою не працюватимуть без блокування екрана.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Модель відбитка пальця, що зберігається на пристрої, також буде видалено. Ви не зможете використовувати відбиток пальця для автентифікації в додатках."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Використовуйте функції доступності для зручнішої роботи з пристроєм. Їх можна змінити пізніше в налаштуваннях."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Використовуйте функції доступності для зручнішої роботи з пристроєм. Їх можна змінити пізніше в налаштуваннях."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Голосовий ввід і вивід"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Голосовий ввід і вивід"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Налаштування голосового вводу й виводу"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Налаштування голосового вводу й виводу"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Налаштування голосового вводу"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Налаштування голосового вводу"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Голосовий ввід"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Голосовий ввід"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Цей сервіс голосового вводу зможе постійно розпізнавати ваш голос і від вашого імені керувати додатками з підтримкою голосових команд. Його надає додаток <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Увімкнути цей сервіс?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Цей сервіс голосового вводу зможе постійно розпізнавати ваш голос і від вашого імені керувати додатками з підтримкою голосових команд. Його надає додаток <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Увімкнути цей сервіс?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Сервіси голосового вводу"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Сервіси голосового вводу"</string>
 </resources>

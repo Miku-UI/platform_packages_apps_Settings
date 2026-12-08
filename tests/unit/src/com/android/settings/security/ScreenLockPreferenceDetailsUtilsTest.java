@@ -41,6 +41,8 @@ import android.content.res.Resources;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.os.storage.StorageManager;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -265,6 +267,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     public void isPasswordQualityManaged_withoutAdmin_shouldReturnFalse() {
         final RestrictedLockUtils.EnforcedAdmin admin = null;
 
@@ -273,6 +276,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     public void isPasswordQualityManaged_passwordQualityIsManaged_shouldReturnTrue() {
         final RestrictedLockUtils.EnforcedAdmin admin = new RestrictedLockUtils.EnforcedAdmin();
 
@@ -284,6 +288,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     public void isPasswordQualityManaged_passwordQualityIsNotManaged_shouldReturnFalse() {
         final RestrictedLockUtils.EnforcedAdmin admin = new RestrictedLockUtils.EnforcedAdmin();
 
@@ -295,6 +300,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
     }
 
     @Test
+    @RequiresFlagsEnabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     public void getPasswordQualityManagedEnforcingAdmin_passwordQualityUnset_shouldReturnNull() {
         when(mDevicePolicyManager.getPasswordQuality(/* component= */ null, USER_ID)).thenReturn(
                 PASSWORD_QUALITY_UNSPECIFIED);
@@ -304,6 +310,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
     }
 
     @Test
+    @RequiresFlagsEnabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     public void getPasswordQualityManagedEnforcingAdmin_passwordQualityManaged_shouldReturnAdmin() {
         when(mDevicePolicyManager.getPasswordQuality(/* component= */ null, USER_ID)).thenReturn(
                 PASSWORD_QUALITY_MANAGED);
@@ -319,16 +326,16 @@ public class ScreenLockPreferenceDetailsUtilsTest {
 
     @Test
     public void isLockPatternSecure_patternIsSecure_shouldReturnTrue() {
-        when(mLockPatternUtils.isSecure(anyInt())).thenReturn(true);
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(true);
 
-        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure()).isTrue();
+        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure(USER_ID)).isTrue();
     }
 
     @Test
     public void isLockPatternSecure_patternIsNotSecure_shouldReturnFalse() {
-        when(mLockPatternUtils.isSecure(anyInt())).thenReturn(false);
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(false);
 
-        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure()).isFalse();
+        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure(USER_ID)).isFalse();
     }
 
     @Test
@@ -337,7 +344,7 @@ public class ScreenLockPreferenceDetailsUtilsTest {
                 .thenReturn(null);
         mScreenLockPreferenceDetailsUtils = new ScreenLockPreferenceDetailsUtils(mContext);
 
-        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure()).isFalse();
+        assertThat(mScreenLockPreferenceDetailsUtils.isLockPatternSecure(USER_ID)).isFalse();
     }
 
     @Test
@@ -409,5 +416,67 @@ public class ScreenLockPreferenceDetailsUtilsTest {
         assertThat(intent.getIntExtra(
                 MetricsFeatureProvider.EXTRA_SOURCE_METRICS_CATEGORY, -1 /* defaultValue */))
                 .isEqualTo(SOURCE_METRICS_CATEGORY);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    public void isEligibleForScreenLockSafetyIssue_flagEnabled_insecure_shouldReturnTrue() {
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(false);
+        when(mDevicePolicyManager.getPasswordQuality(null, USER_ID))
+                .thenReturn(DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+
+        assertThat(mScreenLockPreferenceDetailsUtils.isEligibleForScreenLockSafetyIssue(USER_ID))
+                .isTrue();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    public void isEligibleForScreenLockSafetyIssue_flagEnabled_restricted_shouldReturnFalse() {
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(false);
+        when(mDevicePolicyManager.getPasswordQuality(null, USER_ID))
+                .thenReturn(DevicePolicyManager.PASSWORD_QUALITY_MANAGED);
+        final EnforcingAdmin enforcingAdmin = new EnforcingAdmin("package", DPC_AUTHORITY,
+                UserHandle.of(USER_ID), new ComponentName("package", "component"));
+        when(mDevicePolicyManager.getEnforcingAdminsForPolicy(
+                DevicePolicyIdentifiers.PASSWORD_QUALITY_POLICY, USER_ID)).thenReturn(
+                    new PolicyEnforcementInfo(List.of(enforcingAdmin)));
+
+        assertThat(mScreenLockPreferenceDetailsUtils.isEligibleForScreenLockSafetyIssue(USER_ID))
+                .isFalse();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    public void isEligibleForScreenLockSafetyIssue_flagEnabled_secure_shouldReturnFalse() {
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(true);
+        when(mDevicePolicyManager.getPasswordQuality(null, USER_ID))
+                .thenReturn(DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+
+        assertThat(mScreenLockPreferenceDetailsUtils.isEligibleForScreenLockSafetyIssue(USER_ID))
+                .isFalse();
+    }
+
+    @Test
+    @RequiresFlagsDisabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    public void isEligibleForScreenLockSafetyIssue_flagDisabled_insecure_shouldReturnTrue() {
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(false);
+        when(mDevicePolicyManager.getActiveAdminsAsUser(USER_ID)).thenReturn(null);
+
+        assertThat(mScreenLockPreferenceDetailsUtils.isEligibleForScreenLockSafetyIssue(USER_ID))
+                .isTrue();
+    }
+
+    @Test
+    @RequiresFlagsDisabled(android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    public void isEligibleForScreenLockSafetyIssue_flagDisabled_restricted_shouldReturnFalse() {
+        when(mLockPatternUtils.isSecure(USER_ID)).thenReturn(false);
+        ComponentName adminComponent = new ComponentName("package", "class");
+        when(mDevicePolicyManager.getActiveAdminsAsUser(USER_ID))
+                .thenReturn(List.of(adminComponent));
+        when(mDevicePolicyManager.getPasswordQuality(adminComponent, USER_ID))
+                .thenReturn(DevicePolicyManager.PASSWORD_QUALITY_MANAGED);
+
+        assertThat(mScreenLockPreferenceDetailsUtils.isEligibleForScreenLockSafetyIssue(USER_ID))
+                .isFalse();
     }
 }

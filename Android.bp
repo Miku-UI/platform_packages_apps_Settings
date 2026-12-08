@@ -21,19 +21,12 @@ java_library {
     srcs: ["src/**/*.logtags"],
 }
 
-genrule {
-    name: "statslog-settings-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module settings" +
-        " --javaPackage com.android.settings.core.instrumentation --javaClass SettingsStatsLog",
-    out: ["com/android/settings/core/instrumentation/SettingsStatsLog.java"],
-}
-
-java_library {
+java_stats_log_library {
     name: "statslog-settings",
-    srcs: [
-        ":statslog-settings-java-gen",
-    ],
+    module_name: "settings",
+    package_name: "com.android.settings.core.instrumentation",
+    class_name: "SettingsStatsLog",
+    sdk_version: "system_current",
 }
 
 java_library {
@@ -58,7 +51,6 @@ android_library {
         "MikuExSettings/src/**/*.java",
     ],
     exclude_srcs: [
-        "src/com/android/settings/biometrics/fingerprint2/lib/**/*.kt",
     ],
     javac_shard_size: 50,
     use_resource_processor: true,
@@ -73,14 +65,22 @@ android_library {
     static_libs: [
         // External dependencies
         "androidx.compose.runtime_runtime-livedata",
+        "androidx.credentials_credentials",
         "androidx.lifecycle_lifecycle-livedata-ktx",
         "androidx.navigation_navigation-fragment-ktx",
         "androidx.slice_slice-builders",
         "androidx.slice_slice-core",
         "androidx.slice_slice-view",
         "androidx.window_window-java",
+        "androidx.datastore_datastore",
+        "androidx.datastore_datastore-core",
+        "androidx.datastore_datastore-preferences",
+        "androidx.datastore_datastore-preferences-core",
         "gson",
+        "kotlinx_serialization_core",
+        "kotlinx_serialization_json",
         "guava",
+        "keyattestation",
 
         // Android internal dependencies
         "BiometricsSharedLib",
@@ -90,14 +90,15 @@ android_library {
         "android.companion.virtualdevice.flags-aconfig-java",
         "android.hardware.biometrics.flags-aconfig-java",
         "android.hardware.dumpstate-V1-java",
+        "android.service.personalcontext.flags-aconfig-java",
         "com.android.webapp.flags-aconfig-exported-java",
         "com_android_server_accessibility_flags_lib",
         "connectivity_flags_lib",
-        "net-utils-framework-common",
         "notification_flags_lib",
         "securebox",
         "//frameworks/libs/systemui:com_android_systemui_shared_flags_lib",
         "//frameworks/libs/systemui:msdl",
+        "//frameworks/libs/systemui:displaylib",
         "WindowManager-Shell-shared-desktopMode",
 
         // Settings dependencies
@@ -108,6 +109,7 @@ android_library {
         "SettingsLibActivityEmbedding",
         "SettingsLibService",
         "aconfig_settings_flags_lib",
+        "aconfig_settingslib_flags_java_lib",
         "accessibility_settings_flags_lib",
         "contextualcards",
         "development_settings_flag_lib",
@@ -139,7 +141,10 @@ android_library {
         "SettingsLibMetadata-processor",
         "androidx.room_room-compiler-plugin",
     ],
-    kotlin_plugins: ["kotlin-parcelize-compiler-plugin"],
+    kotlin_plugins: [
+        "kotlin-parcelize-compiler-plugin",
+        "kotlin-serialize-compiler-plugin",
+    ],
 
     errorprone: {
         extra_check_modules: ["//external/nullaway:nullaway_plugin"],
@@ -151,7 +156,6 @@ android_library {
     libs: [
         "framework-virtualization.stubs.system",
         "telephony-common",
-        "ims-common",
     ],
 
     optimize: {
@@ -165,13 +169,18 @@ android_library {
         "android.app.flags-aconfig",
         "android.app.supervision.flags-aconfig",
         "android.hardware.usb.flags-aconfig",
+        "android.location.flags-aconfig",
         "android.permission.flags-aconfig",
         "android.provider.flags-aconfig",
         "android.security.flags-aconfig",
+        "android.service.personalcontext.flags-aconfig",
+        "android.view.accessibility.flags-aconfig",
         "android.view.contentprotection.flags-aconfig",
         "connectivity_flags",
         "device_policy_aconfig_flags",
         "keyboard_flags",
+        "surfaceflinger_flags",
+        "timezone_flags",
     ],
     lint: {
         baseline_filename: "lint-baseline.xml",
@@ -221,6 +230,8 @@ android_app {
     resource_dirs: [],
     flags_packages: [
         "android.app.flags-aconfig",
+        "android.location.flags-aconfig",
+        "android.view.accessibility.flags-aconfig",
     ],
 }
 
@@ -242,4 +253,15 @@ filegroup {
 android_library_import {
     name: "glide",
     aars: ["libs/glide-4.9.0.aar"],
+}
+
+filegroup {
+    name: "SettingsApiContractFile",
+    srcs: ["src/com/android/settings/validation/settings_api.json"],
+}
+
+filegroup {
+    name: "Settings-stable-keys-src",
+    srcs: ["src/com/android/settings/contract/StableKeyContract.kt"],
+    visibility: ["//visibility:public"],
 }

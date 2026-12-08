@@ -17,15 +17,16 @@ import android.app.GrammaticalInflectionManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.localepicker.LocaleUtils.isTermsOfAddressAvailable
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
-import com.android.settingslib.metadata.preferencesapi.types.EType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
 
 // LINT.IfChange
@@ -39,16 +40,13 @@ class TermsOfAddressApiFirstScreen :
     ) {
 
     init {
-        flag { Flags.catalystMigration26q2() && Flags.termsOfAddressEnabled() }
+        flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.terms_of_address_screen_preconditions) {
+        precondition(R.string.terms_of_address_screen_preconditions) {
             if (isTermsOfAddressAvailable(context)) {
                 Allowed
             } else {
-                Custom(
-                    R.string.terms_of_address_screen_unavailable,
-                    stability = PreconditionStability.UNSTABLE,
-                )
+                Custom(R.string.terms_of_address_screen_unavailable, stability = Stability.UNSTABLE)
             }
         }
 
@@ -64,7 +62,10 @@ class TermsOfAddressApiFirstScreen :
                         GeneratedValue(termOfAddress.indexOf(it).safe(), it.safe())
                     }
                 },
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            // System > Languages & region > Choose how you're addressed
             get {
                 execute {
                     val grammaticalInflectionManager =
@@ -84,7 +85,7 @@ class TermsOfAddressApiFirstScreen :
 
     companion object {
         const val KEY = "terms_of_address"
-        const val KEY_PREFERENCE = "terms_of_address_preference"
+        const val KEY_PREFERENCE = "prf_terms_of_address_selector"
     }
 }
 // LINT.ThenChange(TermsOfAddressFragment.java)

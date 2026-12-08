@@ -19,14 +19,16 @@ package com.android.settings.fuelgauge
 import androidx.fragment.app.Fragment
 import com.android.settings.R
 import com.android.settings.fuelgauge.PowerBackgroundUsageDetail.EXTRA_PACKAGE_NAME
+import com.android.settings.fuelgauge.batteryusage.FuelGaugeInternalApi
+import com.android.settings.fuelgauge.batteryusage.asBattery
 import com.android.settingslib.metadata.preferencesapi.ApiOperationContext
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.multiusers.ManagementScope
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.ApiPreconditions
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import kotlin.reflect.KClass
 
 /** Base class for per-app api-screen that has the precondition about battery optimization mode. */
@@ -48,6 +50,7 @@ open class PowerUsageDetailBaseApiScreen(key: String, fragment: KClass<out Fragm
         batteryOptimizeUtils = BatteryOptimizeUtils(context, uid, packageName)
     }
 
+    @OptIn(FuelGaugeInternalApi::class)
     protected fun ApiOperationContext.requireBatteryOptimizationModeMutable(): ApiPreconditions {
         ensureBatteryOptimizeUtilsInitialized()
         return when {
@@ -57,17 +60,19 @@ open class PowerUsageDetailBaseApiScreen(key: String, fragment: KClass<out Fragm
                         R.string.manager_battery_usage_footer_limited,
                         context.getString(R.string.manager_battery_usage_optimized_only),
                     ),
-                    stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
                 )
             }
-
-            batteryOptimizeUtils.isSystemOrDefaultApp -> {
+            run {
+                apiContext.asBattery().refreshPowerAllowlistBackend()
+                batteryOptimizeUtils.isSystemOrDefaultApp(false)
+            } -> {
                 Custom(
                     context.getString(
                         R.string.manager_battery_usage_footer_limited,
                         context.getString(R.string.manager_battery_usage_unrestricted_only),
                     ),
-                    stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
                 )
             }
 

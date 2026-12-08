@@ -17,6 +17,8 @@
 package com.android.settings.utils
 
 import android.content.Context
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import com.android.settings.R
 import com.android.settings.flags.Flags
@@ -29,13 +31,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemProperties
 
 @RunWith(RobolectricTestRunner::class)
-@Config(shadows = [SettingsShadowResources::class])
+@Config(shadows = [SettingsShadowResources::class, ShadowSystemProperties::class])
 class DesktopSettingsUtilsTest {
 
-    @get:Rule
-    val mSetFlagsRule = SetFlagsRule()
+    @get:Rule val mSetFlagsRule = SetFlagsRule()
 
     private lateinit var mContext: Context
 
@@ -45,34 +47,148 @@ class DesktopSettingsUtilsTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
     fun shouldShowTopLevelDeviceCategory_flagOnAndConfigTrue_returnsTrue() {
-        mSetFlagsRule.enableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
         SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
 
         assertThat(DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(mContext)).isTrue()
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
     fun shouldShowTopLevelDeviceCategory_flagOffAndConfigTrue_returnsFalse() {
-        mSetFlagsRule.disableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
         SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
 
         assertThat(DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(mContext)).isFalse()
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
     fun shouldShowTopLevelDeviceCategory_flagOnAndConfigFalse_returnsFalse() {
-        mSetFlagsRule.enableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
-        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, false)
+        SettingsShadowResources.overrideResource(
+            R.bool.config_show_top_level_device_category,
+            false,
+        )
 
         assertThat(DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(mContext)).isFalse()
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
     fun shouldShowTopLevelDeviceCategory_flagOffAndConfigFalse_returnsFalse() {
-        mSetFlagsRule.disableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
-        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, false)
+        SettingsShadowResources.overrideResource(
+            R.bool.config_show_top_level_device_category,
+            false,
+        )
 
         assertThat(DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(mContext)).isFalse()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    fun isDesktopSettingsReorgEnabled_flagOnAndSyspropTrue_returnsTrue() {
+        ShadowSystemProperties.override("settings.bluetooth.top_level_bluetooth.enabled", "true")
+
+        assertThat(DesktopSettingsUtils.isDesktopSettingsReorgEnabled()).isTrue()
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    fun isDesktopSettingsReorgEnabled_flagOffAndSyspropTrue_returnsFalse() {
+        ShadowSystemProperties.override("settings.bluetooth.top_level_bluetooth.enabled", "true")
+
+        assertThat(DesktopSettingsUtils.isDesktopSettingsReorgEnabled()).isFalse()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    fun isDesktopSettingsReorgEnabled_flagOnAndSyspropFalse_returnsFalse() {
+        ShadowSystemProperties.override("settings.bluetooth.top_level_bluetooth.enabled", "false")
+
+        assertThat(DesktopSettingsUtils.isDesktopSettingsReorgEnabled()).isFalse()
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    fun isDesktopSettingsReorgEnabled_flagOffAndSyspropFalse_returnsFalse() {
+        ShadowSystemProperties.override("settings.bluetooth.top_level_bluetooth.enabled", "false")
+
+        assertThat(DesktopSettingsUtils.isDesktopSettingsReorgEnabled()).isFalse()
+    }
+
+    @Test
+    fun shouldShowDesktopSettingsReorg_flagOnAndConfigTrue_returnsTrue() {
+        mSetFlagsRule.enableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+        SettingsShadowResources.overrideResource(R.bool.config_show_desktop_settings_reorg, true)
+
+        assertThat(DesktopSettingsUtils.shouldShowDesktopSettingsReorg(mContext)).isTrue()
+    }
+
+    @Test
+    fun shouldShowDesktopSettingsReorg_flagOffAndConfigTrue_returnsFalse() {
+        mSetFlagsRule.disableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+        SettingsShadowResources.overrideResource(R.bool.config_show_desktop_settings_reorg, true)
+
+        assertThat(DesktopSettingsUtils.shouldShowDesktopSettingsReorg(mContext)).isFalse()
+    }
+
+    @Test
+    fun shouldShowDesktopSettingsReorg_flagOnAndConfigFalse_returnsFalse() {
+        mSetFlagsRule.enableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+        SettingsShadowResources.overrideResource(R.bool.config_show_desktop_settings_reorg, false)
+
+        assertThat(DesktopSettingsUtils.shouldShowDesktopSettingsReorg(mContext)).isFalse()
+    }
+
+    @Test
+    fun shouldShowDesktopSettingsReorg_flagOffAndConfigFalse_returnsFalse() {
+        mSetFlagsRule.disableFlags(Flags.FLAG_DESKTOP_SETTINGS_REORG)
+        SettingsShadowResources.overrideResource(R.bool.config_show_desktop_settings_reorg, false)
+
+        assertThat(DesktopSettingsUtils.shouldShowDesktopSettingsReorg(mContext)).isFalse()
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_MOVE_PRINT_SETTINGS_TO_DEVICE_ACCESSORIES,
+        Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY,
+    )
+    fun shouldMovePrintSettingsToDeviceAccessories_flagOnAndShowDeviceCategoryTrue_returnsTrue() {
+        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
+
+        assertThat(DesktopSettingsUtils.shouldMovePrintSettingsToDeviceAccessories(mContext))
+            .isTrue()
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_MOVE_PRINT_SETTINGS_TO_DEVICE_ACCESSORIES)
+    @EnableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
+    fun shouldMovePrintSettingsToDeviceAccessories_flagOffAndShowDeviceCategoryTrue_returnsFalse() {
+        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
+
+        assertThat(DesktopSettingsUtils.shouldMovePrintSettingsToDeviceAccessories(mContext))
+            .isFalse()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_MOVE_PRINT_SETTINGS_TO_DEVICE_ACCESSORIES)
+    @DisableFlags(Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY)
+    fun shouldMovePrintSettingsToDeviceAccessories_flagOnAndShowDeviceCategoryFalse_returnsFalse() {
+        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
+
+        assertThat(DesktopSettingsUtils.shouldMovePrintSettingsToDeviceAccessories(mContext))
+            .isFalse()
+    }
+
+    @Test
+    @DisableFlags(
+        Flags.FLAG_MOVE_PRINT_SETTINGS_TO_DEVICE_ACCESSORIES,
+        Flags.FLAG_SHOW_TOP_LEVEL_DEVICE_CATEGORY,
+    )
+    fun shouldMovePrintSettingsToDeviceAccessories_flagOffAndShowDeviceCategoryFalse_returnsFalse() {
+        SettingsShadowResources.overrideResource(R.bool.config_show_top_level_device_category, true)
+
+        assertThat(DesktopSettingsUtils.shouldMovePrintSettingsToDeviceAccessories(mContext))
+            .isFalse()
     }
 }

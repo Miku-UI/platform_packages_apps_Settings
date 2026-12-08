@@ -37,20 +37,6 @@ flag {
 }
 
 flag {
-  name: "three_finger_tap_app_launch"
-  namespace: "android_settings"
-  description: "Use three finger tap to open a custom app"
-  bug: "399645334"
-}
-
-flag {
-  name: "action_corner_customization"
-  namespace: "android_settings"
-  description: "Use action corners to trigger a chosen action"
-  bug: "412558312"
-}
-
-flag {
   name: "homepage_tile_alert"
   namespace: "android_settings"
   description: "Enables alert indicator on homepage tiles"
@@ -62,4 +48,126 @@ flag {
   namespace: "mediaprovider"
   description: "Isolate percentage formatting in storage summary to ensure correct alignment in RTL locales."
   bug: "394910107"
+}
+
+flag {
+    name: "show_selected_user_info_user_details_settings"
+    namespace: "users_and_accounts"
+    description: "Show the selected user info in user details settings."
+    bug: "425578028"
+}
+
+flag {
+    name: "include_disabled_profiles_new_password_controller"
+    namespace: "android_settings"
+    description: "Includes disabled profiles in the check to determine which user is setting the new password in SetNewPasswordController."
+    bug: "234132141"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "wifi_dialog_transparent"
+    namespace: "android_settings"
+    description: "Feature flag for making WifiDialogActivity transparent."
+    bug: "505647755"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "choose_lock_password_keyboard_navigation"
+    namespace: "biometrics_framework"
+    description: "Feature flag for keyboard navigation improvements in ChooseLockPassword."
+    bug: "450897139"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "other_users_storage_bugfix"
+    namespace: "android_settings"
+    description: "Fix storage reporting for other users"
+    bug: "505268333"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "setup_choose_lock_generic_theme_bugfix"
+    namespace: "biometrics_framework"
+    description: "Fix to apply correct theme before creating the activity window in super.onCreate"
+    bug: "510072129"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "face_settings_crash_fix"
+    namespace: "biometrics_framework"
+    description: "Feature flag for fixing NullPointerException in face settings attention preference when Identity Check is enabled."
+    bug: "468821495"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "fixed_embedded_header_size"
+    namespace: "android_settings"
+    description: "Guards the fix to make the embedded Settings page header fixed size."
+    bug: "514463518"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_bluetooth_device_filtering"
+    namespace: "lse_desktop_experience"
+    description: "Enable Bluetooth device filtering to show only relevant devices for manual pairing."
+    bug: "517596349"
+}
+
+flag {
+    name: "skip_lock_selection_dialog"
+    namespace: "biometrics_framework"
+    description: "Feature flag to skip lock selection dialog when only two options are available"
+    bug: "525728319"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "privacy_dashboard_pcc_audit_logs_enabled"
+    namespace: "android_settings"
+    description: "Feature flag to enable rendering the UI for the PCC audit logs screen in the Privacy Dashboard"
+    bug: "507469257"
+}
+
+flag {
+    name: "enable_middleware_other_p0_applists"
+    namespace: "android_settings"
+    description: "Feature flag for middleware UX updates in 'other P0' app lists - see go/gms-middleware-applists-status"
+    bug: "544702097"
+}
+
+flag {
+    name: "enable_middleware_all_apps_cuj_and_middleware_home"
+    namespace: "android_settings"
+    description: "Feature flag for middleware UX updates in 'All apps CUJ' and the Middleware home screen"
+    bug: "543510537"
+}
+
+flag {
+    name: "pcc_kotlin_migration_enabled"
+    namespace: "android_settings"
+    description: "Feature flag to enable the Kotlin implementation of the PCC dashboard fragment"
+    bug: "534846577"
 }

@@ -17,9 +17,13 @@
 package com.android.settings.accessibility.screenmagnification.ui
 
 import android.content.Context
+import android.hardware.input.InputManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.preference.Preference
 import com.android.settings.R
+import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.MagnificationCapabilities
 import com.android.settings.accessibility.MagnificationCapabilities.MagnificationMode.ALL
 import com.android.settings.accessibility.MagnificationCapabilities.MagnificationMode.FULLSCREEN
@@ -39,7 +43,7 @@ import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 
 class CursorFollowingPreference :
@@ -53,6 +57,7 @@ class CursorFollowingPreference :
     KeyedObserver<String?> {
 
     private lateinit var lifecycleContext: PreferenceLifecycleContext
+    private var mInputDeviceListener: InputDeviceListener? = null
 
     override val valueType: Class<Int>
         get() = Int::class.javaObjectType
@@ -79,12 +84,13 @@ class CursorFollowingPreference :
             val stringId: Int =
                 when (mode) {
                     Settings.Secure.ACCESSIBILITY_MAGNIFICATION_CURSOR_FOLLOWING_MODE_CENTER ->
-                        R.string.accessibility_magnification_cursor_following_center
+                        R.string.accessibility_magnification_cursor_following_center_full_screen
 
                     Settings.Secure.ACCESSIBILITY_MAGNIFICATION_CURSOR_FOLLOWING_MODE_EDGE ->
-                        R.string.accessibility_magnification_cursor_following_edge
+                        R.string.accessibility_magnification_cursor_following_edge_full_screen
 
-                    else -> R.string.accessibility_magnification_cursor_following_continuous
+                    else ->
+                        R.string.accessibility_magnification_cursor_following_continuous_full_screen
                 }
             return context.getText(stringId)
         }
@@ -128,11 +134,27 @@ class CursorFollowingPreference :
         super.onStart(context)
         storage(context)
             .addObserver(MagnificationCapabilities.KEY_CAPABILITY, this, HandlerExecutor.main)
+        if (Flags.enableMagnificationPreferenceDynamicUpdateViaInputListener()) {
+            val inputDeviceListener = InputDeviceListener(context, KEY)
+            mInputDeviceListener = inputDeviceListener
+            context
+                .getSystemService(InputManager::class.java)
+                ?.registerInputDeviceListener(inputDeviceListener, Handler(Looper.getMainLooper()))
+        }
     }
 
     override fun onStop(context: PreferenceLifecycleContext) {
         super.onStop(context)
         storage(context).removeObserver(MagnificationCapabilities.KEY_CAPABILITY, this)
+        if (Flags.enableMagnificationPreferenceDynamicUpdateViaInputListener()) {
+            mInputDeviceListener?.let {
+                context
+                    .getSystemService(InputManager::class.java)
+                    ?.unregisterInputDeviceListener(it)
+                it.cancelPendingUpdates()
+                mInputDeviceListener = null
+            }
+        }
     }
 
     override fun onKeyChanged(key: String?, reason: Int) {
@@ -142,15 +164,16 @@ class CursorFollowingPreference :
     override val availabilityDescription =
         "The device must not be during setup and must have a mouse connected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean {
         return !context.isInSetupWizard() && isMagnificationCursorFollowingModeDialogSupported()
     }
 
-    override fun getEnabledDescription(): String = "Screen magnification must be set to 'full screen' or 'switch between full and partial screen'"
+    override fun getEnabledDescription(): String =
+        "Screen magnification must be set to 'full screen' or 'switch between full and partial screen'"
 
-    override fun getEnabledStability() = PreconditionStability.UNSTABLE
+    override fun getEnabledStability() = Stability.UNSTABLE
 
     override fun isEnabled(context: Context): Boolean {
         @MagnificationCapabilities.MagnificationMode

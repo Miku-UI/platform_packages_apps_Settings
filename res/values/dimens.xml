@@ -17,7 +17,6 @@
 <resources>
     <dimen name="match_parent">-1px</dimen>
 
-    <dimen name="theme_icon_size">120dp</dimen>
     <dimen name="app_icon_size">40dip</dimen>
     <dimen name="min_tap_target_size">48dp</dimen>
     <dimen name="screen_margin_sides">64dip</dimen>
@@ -30,15 +29,16 @@
     <dimen name="data_usage_chart_height">228dip</dimen>
     <dimen name="usage_number_text_size">36sp</dimen>
 
-    <dimen name="balance_seekbar_center_marker_height">14dp</dimen>
-    <dimen name="balance_seekbar_center_marker_width">1dp</dimen>
-
     <dimen name="pager_tabs_title_padding">16dp</dimen>
     <dimen name="pager_tabs_selected_indicator_height">3dp</dimen>
 
     <dimen name="captioning_preview_height">300dp</dimen>
 
     <dimen name="color_mode_preview_height">320dp</dimen>
+
+    <!-- Height of the accessibility preview ViewPager -->
+    <dimen name="accessibility_preview_height">240dp</dimen>
+    <dimen name="accessibility_preview_radius">28dp</dimen>
 
     <dimen name="ring_progress_bar_thickness">4dp</dimen>
 
@@ -48,8 +48,8 @@
     <dimen name="notification_importance_description_text">14sp</dimen>
 
     <!-- Padding for importance selection buttons in notification settings -->
-    <dimen name="notification_2025_importance_button_padding_vertical">12dp</dimen>
-    <dimen name="notification_2025_importance_button_padding_horizontal">16dp</dimen>
+    <dimen name="notification_importance_button_padding_vertical">12dp</dimen>
+    <dimen name="notification_importance_button_padding_horizontal">16dp</dimen>
 
     <dimen name="bubble_preference_button_padding">14dp</dimen>
 
@@ -87,6 +87,8 @@
     <dimen name="search_bar_title_padding_start">-4dp</dimen>
     <dimen name="search_bar_title_padding_start_regular_two_pane">8dp</dimen>
     <dimen name="search_bar_container_top_padding">8dp</dimen>
+    <dimen name="search_bar_min_height">72dp</dimen>
+    <dimen name="search_bar_title_margin_start">8dp</dimen>
 
     <!-- Avatar -->
     <dimen name="multiple_users_avatar_size">20dp</dimen>
@@ -278,18 +280,26 @@
     <dimen name="sud_slider_thumb_track_gap_size">6dp</dimen>
     <dimen name="sud_slider_tick_radius">2dp</dimen>
 
+    <!-- Text Reading Preview -->
+    <dimen name="sud_glif_expressive_preview_height">240dp</dimen>
+    <dimen name="sud_glif_expressive_preview_padding">12dp</dimen>
+    <dimen name="sud_glif_expressive_indicator_size">6dp</dimen>
+
     <!-- Accessibility Settings -->
     <dimen name="accessibility_layout_margin_start_end">16dp</dimen>
     <dimen name="accessibility_imageview_size">160dp</dimen>
     <dimen name="accessibility_illustration_view_radius">28dp</dimen>
 
     <!-- Accessibility icon -->
-    <dimen name="accessibility_icon_size">32dp</dimen>
-    <dimen name="accessibility_icon_foreground_size">18dp</dimen>
+    <dimen name="accessibility_icon_size">@dimen/dashboard_tile_image_size</dimen>
+    <dimen name="accessibility_icon_foreground_size">@dimen/dashboard_tile_foreground_image_size</dimen>
 
     <!-- Accessibility quick settings tooltip -->
     <dimen name="accessibility_qs_tooltip_margin">20dp</dimen>
     <dimen name="accessibility_qs_tooltip_margin_top">27dp</dimen>
+
+    <!-- Accessibility dialog-->
+    <dimen name="accessibility_dialog_button_bottom_corner_radius">28dp</dimen>
 
     <!-- Padding for Gestures settings screen -->
     <dimen name="gestures_play_button_size">36dp</dimen>
@@ -472,6 +482,7 @@
     <dimen name="dream_settings_padding_bottom">14dp</dimen>
     <dimen name="dream_preview_placeholder_width">52dp</dimen>
     <dimen name="dream_item_customize_button_margin_bottom">16dp</dimen>
+    <dimen name="dream_item_customize_button_padding_horizontal">16dp</dimen>
     <dimen name="dream_preview_button_frame_size">48dp</dimen>
     <dimen name="dream_preview_button_size">24dp</dimen>
     <dimen name="dream_preview_button_icon_size">16dp</dimen>
@@ -602,4 +613,25 @@
     <dimen name="bluetooth_battery_indicator_battery_meter_height">16dp</dimen>
     <dimen name="bluetooth_battery_indicator_charging_icon_width">12dp</dimen>
     <dimen name="bluetooth_battery_indicator_charging_icon_height">16dp</dimen>
+
+    <!-- Auracast Mic Setup -->
+    <dimen name="auracast_mic_setup_card_corner_radius">28dp</dimen>
+    <dimen name="auracast_mic_setup_icon_size">24dp</dimen>
+    <dimen name="auracast_mic_setup_title_text_size">22sp</dimen>
+    <dimen name="auracast_mic_setup_subtitle_text_size">18sp</dimen>
+    <dimen name="auracast_mic_setup_input_text_size">16sp</dimen>
+    <dimen name="auracast_mic_setup_description_text_size">14sp</dimen>
+    <dimen name="auracast_mic_setup_error_text_size">12sp</dimen>
+    <dimen name="auracast_mic_setup_card_elevation">0dp</dimen>
+    <dimen name="auracast_mic_setup_card_stroke_width">0dp</dimen>
+    <dimen name="auracast_mic_setup_padding_tiny">4dp</dimen>
+    <dimen name="auracast_mic_setup_padding_xsmall">6dp</dimen>
+    <dimen name="auracast_mic_setup_padding_small">8dp</dimen>
+    <dimen name="auracast_mic_setup_padding_large">24dp</dimen>
+    <dimen name="auracast_mic_setup_margin_tiny">4dp</dimen>
+    <dimen name="auracast_mic_setup_margin_small">8dp</dimen>
+    <dimen name="auracast_mic_setup_margin_normal">16dp</dimen>
+    <dimen name="auracast_mic_setup_margin_medium">20dp</dimen>
+    <dimen name="auracast_mic_setup_margin_large">24dp</dimen>
+    <dimen name="auracast_mic_setup_margin_xlarge">32dp</dimen>
 </resources>

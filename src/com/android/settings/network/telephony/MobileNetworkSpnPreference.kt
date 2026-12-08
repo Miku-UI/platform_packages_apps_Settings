@@ -28,25 +28,57 @@ import com.android.settings.wifi.utils.isAdminUser
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.PreferenceLifecycleContext
+import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.SensitivityLevel
+import com.android.settingslib.metadata.preferencesapi.Stability
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 // LINT.IfChange
 @SuppressLint("MissingPermission")
 class MobileNetworkSpnPreference(private val context: Context, private val subId: Int) :
-    PersistentPreference<String>, PreferenceMetadata, PreferenceSummaryProvider, PreferenceAvailabilityProvider {
+    PersistentPreference<String>,
+    PreferenceMetadata,
+    PreferenceSummaryProvider,
+    PreferenceAvailabilityProvider,
+    PreferenceLifecycleProvider {
 
-    override val availabilityDescription = "The user must be an admin user, the device must be mobile data capable or voice capable, and the subscription id must be valid."
+    override val availabilityDescription =
+        "The user must be an admin user, the device must be mobile data capable or voice capable, and the subscription id must be valid."
 
     private val isAvailable =
         context.isAdminUser == true &&
             (Utils.isMobileDataCapable(context) || Utils.isVoiceCapable(context)) &&
             (Flags.isDualSimOnboardingEnabled() && SubscriptionManager.isValidSubscriptionId(subId))
     private var carrierName = getCarrierName()
+    private var job: Job? = null
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun onStart(context: PreferenceLifecycleContext) {
+        super.onStart(context)
+        job =
+            this.context
+                .subscriptionsChangedFlow()
+                .onEach {
+                    val newCarrierName = getCarrierName()
+                    if (carrierName != newCarrierName) {
+                        carrierName = newCarrierName
+                        context.notifyPreferenceChange(KEY)
+                    }
+                }
+                .launchIn(context.lifecycleScope)
+    }
+
+    override fun onStop(context: PreferenceLifecycleContext) {
+        super.onStop(context)
+        job?.cancel()
+        job = null
+    }
+
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val key: String
         get() = KEY

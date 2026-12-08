@@ -27,12 +27,16 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import androidx.annotation.NonNull
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceViewHolder
 import com.android.settings.R
 import com.android.settings.Utils
 import com.android.settings.core.PreferenceScreenMixin
+import com.android.settings.supervision.applimits.view.SupervisionManageAllAppsScreen
 import com.android.settings.supervision.appstorefilters.SupervisionAppStoreFiltersScreen
 import com.android.settings.supervision.credentialmanagement.SupervisionPinManagementScreen
 import com.android.settings.supervision.ipc.SupervisionMessengerClient
@@ -42,16 +46,16 @@ import com.android.settings.supervision.shared.widget.NonIndexablePreferenceCate
 import com.android.settings.supervision.webcontentfilters.SupervisionWebContentFiltersScreen
 import com.android.settings.utils.makeLaunchIntent
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_NONE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.supervision.SupervisionLog
 import com.android.settingslib.widget.UntitledPreferenceCategoryMetadata
 import kotlinx.coroutines.CoroutineScope
-import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_NONE
 
 /**
  * Supervision settings landing page (Settings > Supervision).
@@ -91,11 +95,7 @@ open class SupervisionDashboardScreen :
             private fun refreshPreferences() {
                 lifeCycleContext?.notifyPreferenceChange(KEY)
                 lifeCycleContext?.notifyPreferenceChange(SupervisionPinManagementScreen.KEY)
-                if (Flags.enableSupervisionSettingsUiUpdates()) {
-                    lifeCycleContext?.notifyPreferenceChange(SupervisionSetUpPinPreference.KEY)
-                } else {
-                    lifeCycleContext?.notifyPreferenceChange(SupervisionMainSwitchPreference.KEY)
-                }
+                lifeCycleContext?.notifyPreferenceChange(SupervisionSetUpPinPreference.KEY)
             }
         }
 
@@ -114,20 +114,20 @@ open class SupervisionDashboardScreen :
             this.lifeCycleContext = context
             supervisionManager = context.getSystemService(SupervisionManager::class.java)
             roleManager = context.getSystemService(RoleManager::class.java)!!
-            if (!Flags.enableSupervisionSettingsUiUpdates()) {
-                supervisionManager?.registerSupervisionListener(supervisionListener)
-            }
         }
     }
 
     override fun onStart(context: PreferenceLifecycleContext) {
-        if (Flags.enableSupervisionSettingsUiUpdates() && isContainer(context)) {
+        if (isContainer(context)) {
             supervisionManager?.registerSupervisionListener(supervisionListener)
         }
     }
 
     override fun onResume(context: PreferenceLifecycleContext) {
-        if (Flags.enableSupervisionSettingsUiUpdates() && isContainer(context)) {
+        if (isContainer(context)) {
+            if (Flags.enableSupervisionPackageUsageApis()) {
+                lifeCycleContext?.notifyPreferenceChange(SupervisionManageAllAppsScreen.KEY)
+            }
             // TODO(b/480262048): Temporary fix to refresh the PIN management preference. Remove
             // this line once b/480262048 is fixed.
             lifeCycleContext?.notifyPreferenceChange(SupervisionPinManagementScreen.KEY)
@@ -145,19 +145,17 @@ open class SupervisionDashboardScreen :
     }
 
     override fun onStop(context: PreferenceLifecycleContext) {
-        if (Flags.enableSupervisionSettingsUiUpdates() && isContainer(context)) {
+        if (isContainer(context)) {
             supervisionManager?.unregisterSupervisionListener(supervisionListener)
         }
     }
 
     override fun onPause(context: PreferenceLifecycleContext) {
-        if (Flags.enableSupervisionSettingsUiUpdates() && isContainer(context)) {
+        if (isContainer(context)) {
             roleManager.removeOnRoleHoldersChangedListenerAsUser(this, UserHandle.ALL)
             this.isSupervisionAppListBuilt = false
         }
     }
-
-    override fun isFlagEnabled(context: Context) = Flags.enableSupervisionSettingsScreen()
 
     override val key: String
         get() = KEY
@@ -175,9 +173,10 @@ open class SupervisionDashboardScreen :
     override val icon: Int
         get() = R.drawable.ic_account_child_invert
 
-    override val availabilityDescription = "The device must not be in demo mode, or the device must support supervision during demo mode."
+    override val availabilityDescription =
+        "The device must not be in demo mode, or the device must support supervision during demo mode."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) = !Utils.shouldHideSupervisionInDemoMode(context)
 
@@ -197,9 +196,8 @@ open class SupervisionDashboardScreen :
     override fun onDestroy(context: PreferenceLifecycleContext) {
         if (isContainer(context)) {
             supervisionClient?.close()
-            if (!Flags.enableSupervisionSettingsUiUpdates()) {
-                supervisionManager?.unregisterSupervisionListener(supervisionListener)
-            }
+
+            this.supervisionClient = null
             this.lifeCycleContext = null
             this.supervisionManager = null
         }
@@ -210,66 +208,70 @@ open class SupervisionDashboardScreen :
     override fun getPreferenceHierarchy(context: Context, coroutineScope: CoroutineScope) =
         preferenceHierarchy(context) {
             val supervisionClient = getSupervisionClient(context)
-            if (Flags.enableSupervisionSettingsUiUpdates()) {
-                +SupervisionRecoveryBannerPreference() order -250
-                +NonIndexablePreferenceCategory(
-                    SUPERVISION_DYNAMIC_GROUP_1,
-                    R.string.supervision_features_group_1_purpose,
-                    R.string.device_supervision_features_title,
-                ) order -100
-                +UntitledPreferenceCategoryMetadata(
-                    SUPERVISION_DYNAMIC_GROUP_2,
-                    R.string.supervision_dynamic_group_2,
-                ) order 10 +=
+            +SupervisionRecoveryBannerPreference() order -250
+            if (Flags.enableSupervisionPackageUsageApis()) {
+                +AutoHidingPreferenceCategory(
+                    AVAILABLE_PARENT_SUPERVISION_APPS_GROUP,
+                    R.string.available_parent_supervision_apps_group_purpose,
+                    R.string.supervision_parent_apps_title,
+                ) order -150 +=
                     {
-                        +SupervisionAppStoreFiltersScreen.KEY order -100
-                        +SupervisionWebContentFiltersScreen.KEY order -50
-                    }
-            } else {
-                +SupervisionMainSwitchPreference(context, supervisionClient) order -200
-                +UntitledPreferenceCategoryMetadata(
-                    key = SUPERVISION_DYNAMIC_GROUP_1,
-                    purpose = R.string.supervision_features_group_1_purpose,
-                ) order -100 +=
-                    {
-                        +SupervisionWebContentFiltersScreen.KEY order 100
+                        +SupervisionParentAppPreference(
+                            preferenceDataProvider = supervisionClient,
+                            isSupervisorAccountProvider = supervisionClient,
+                        ) order -150
                     }
             }
+            +NonIndexablePreferenceCategory(
+                SUPERVISION_DYNAMIC_GROUP_1,
+                R.string.supervision_features_group_1_purpose,
+                R.string.device_supervision_features_title,
+            ) order -100 +=
+                {
+                    if (
+                        Flags.enableSupervisionPackageUsageApis() &&
+                            Flags.enableSupervisionSettingsSessionUpdates()
+                    ) {
+                        +SupervisionManageAllAppsScreen.KEY order 2
+                    }
+                }
+            +UntitledPreferenceCategoryMetadata(
+                SUPERVISION_DYNAMIC_GROUP_2,
+                R.string.supervision_dynamic_group_2,
+            ) order 10 +=
+                {
+                    +SupervisionAppStoreFiltersScreen.KEY order -100
+                    +SupervisionWebContentFiltersScreen.KEY order -50
+                }
+
             +UntitledPreferenceCategoryMetadata(
                 key = "pin_management_group",
                 purpose = R.string.pin_management_group_purpose,
             ) order 100 +=
                 {
-                    if (Flags.enableSupervisionSettingsUiUpdates()) {
-                        +SupervisionSetUpPinPreference() order 5
-                    }
+                    +SupervisionSetUpPinPreference() order 5
                     +SupervisionPinManagementScreen.KEY order 10
                 }
-            if (Flags.enableSupervisionSettingsUiUpdates()) {
-                +NonIndexablePreferenceCategory(
-                    ACTIVE_SUPERVISION_APPS_GROUP,
-                    R.string.active_supervision_apps_group_purpose,
-                    R.string.supervision_apps_managing_this_device_title,
-                ) order 200
-                +AutoHidingPreferenceCategory(
-                    AVAILABLE_SUPERVISION_APPS_GROUP,
-                    R.string.available_supervision_apps_group_purpose,
-                    R.string.supervision_available_apps_title,
-                ) order 300 +=
-                    {
-                        +SupervisionPromoFooterPreference(supervisionClient) order 30
-                    }
-                +SupervisionAocFooterPreference(supervisionClient) order 400
-            } else {
-                +UntitledPreferenceCategoryMetadata(
-                    key = "footer_group",
-                    purpose = R.string.footer_group_purpose,
-                ) order 300 +=
-                    {
-                        +SupervisionPromoFooterPreference(supervisionClient) order 30
-                        +SupervisionAocFooterPreference(supervisionClient) order 40
-                    }
-            }
+            +NonIndexablePreferenceCategory(
+                ACTIVE_SUPERVISION_APPS_GROUP,
+                R.string.active_supervision_apps_group_purpose,
+                R.string.supervision_apps_managing_this_device_title,
+            ) order 200
+            +AutoHidingPreferenceCategory(
+                AVAILABLE_SUPERVISION_APPS_GROUP,
+                R.string.available_supervision_apps_group_purpose,
+                R.string.supervision_available_apps_title,
+            ) order 300 +=
+                {
+                    +SupervisionPromoFooterPreference(
+                        preferenceDataProvider = supervisionClient,
+                        isSupervisorAccountProvider = supervisionClient,
+                    ) order 30
+                }
+            +SupervisionAocFooterPreference(
+                preferenceDataProvider = supervisionClient,
+                isSupervisorAccountProvider = supervisionClient,
+            ) order 400
         }
 
     override fun getLaunchIntent(context: Context, metadata: PreferenceMetadata?) =
@@ -318,7 +320,7 @@ open class SupervisionDashboardScreen :
         }
 
         val activityInfo = resolveInfoList.first().activityInfo
-        return Preference(context, /* attrs= */ null).apply {
+        return SupervisionAppPreference(context).apply {
             setIcon(activityInfo.loadIcon(context.packageManager))
             setTitle(activityInfo.loadLabel(context.packageManager))
             setWidgetLayoutResource(R.layout.preference_external_action_icon)
@@ -335,5 +337,22 @@ open class SupervisionDashboardScreen :
         internal const val ACTIVE_SUPERVISION_APPS_GROUP = "active_supervision_apps_group"
 
         internal const val AVAILABLE_SUPERVISION_APPS_GROUP = "available_supervision_apps_group"
+        internal const val AVAILABLE_PARENT_SUPERVISION_APPS_GROUP =
+            "available_parent_supervision_apps_group"
+    }
+}
+
+private class SupervisionAppPreference(context: Context) : Preference(context, /* attrs= */ null) {
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        // Preferences are defaulting to "double tap to select". Manually
+        // replace the accessibility action to "double tap to activate"
+        // for a more meaningful content description.
+        ViewCompat.replaceAccessibilityAction(
+            holder.itemView,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            context.getString(R.string.supervision_click_action_content_description),
+            /* command= */ null,
+        )
     }
 }

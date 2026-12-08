@@ -35,11 +35,13 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiManager;
 import android.os.Process;
 import android.os.UserManager;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
+import android.security.advancedprotection.AdvancedProtectionFeature;
 import android.security.advancedprotection.AdvancedProtectionManager;
 
 import androidx.fragment.app.Fragment;
@@ -47,6 +49,7 @@ import androidx.preference.PreferenceScreen;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.flags.Flags;
+import com.android.settings.wifi.WifiTestUtils;
 import com.android.wifitrackerlib.WifiEntry;
 
 import org.junit.Before;
@@ -59,6 +62,8 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+
+import java.util.Arrays;
 
 @RunWith(RobolectricTestRunner.class)
 public class WifiAutoConnectPreferenceController2Test {
@@ -76,6 +81,8 @@ public class WifiAutoConnectPreferenceController2Test {
 
     @Mock
     private UserManager mUserManager;
+    @Mock
+    private WifiManager mWifiManager;
     @Mock
     private WifiEntry mWifiEntry;
     @Mock
@@ -99,6 +106,7 @@ public class WifiAutoConnectPreferenceController2Test {
         mContext = spy(RuntimeEnvironment.application);
 
         when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+        when(mContext.getSystemService(WifiManager.class)).thenReturn(mWifiManager);
         when(mContext.getSystemService(AdvancedProtectionManager.class))
                 .thenReturn(mAdvancedProtectionManager);
 
@@ -165,7 +173,7 @@ public class WifiAutoConnectPreferenceController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void displayPreference_NetworkOwned() {
-        when(mUserManager.getUserCount()).thenReturn(3);
+        WifiTestUtils.createMockUsers(mUserManager, 3, 0);
         when(mWifiEntry.getWifiConfiguration()).thenReturn(mWifiConfiguration);
 
         // Stub getCreatorUserId to return the CURRENT user
@@ -179,7 +187,7 @@ public class WifiAutoConnectPreferenceController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void displayPreference_NetworkNotOwned() {
-        when(mUserManager.getUserCount()).thenReturn(3);
+        WifiTestUtils.createMockUsers(mUserManager, 3, 0);
         when(mWifiEntry.getWifiConfiguration()).thenReturn(mWifiConfiguration);
 
         // Stub getCreatorUserId to return a DIFFERENT user
@@ -193,7 +201,7 @@ public class WifiAutoConnectPreferenceController2Test {
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_WIFI_MULTIUSER)
     public void displayPreference_NetworkNotOwned_SingleUser() {
-        when(mUserManager.getUserCount()).thenReturn(1);
+        WifiTestUtils.createMockUsers(mUserManager, 1, 0);
         when(mWifiEntry.getWifiConfiguration()).thenReturn(mWifiConfiguration);
 
         // Stub getCreatorUserId to return a DIFFERENT user
@@ -205,9 +213,10 @@ public class WifiAutoConnectPreferenceController2Test {
     }
 
     @Test
-    @EnableFlags(android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2)
+    @EnableFlags({android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2,
+            android.security.Flags.FLAG_AAPM_API_V2})
     public void onPreferenceClick_aapmActiveInsecureNetwork_showsDialogAndDoesNotToggle() {
-        when(mAdvancedProtectionManager.isAdvancedProtectionEnabled()).thenReturn(true);
+        mockAapmFeatureEnabled(true);
         when(mWifiConfiguration.isAutoJoinInAdvancedProtectionModeEnabled()).thenReturn(false);
         when(mWifiEntry.isAutoJoinEnabled()).thenReturn(false);
 
@@ -235,9 +244,10 @@ public class WifiAutoConnectPreferenceController2Test {
     }
 
     @Test
-    @EnableFlags(android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2)
+    @EnableFlags({android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2,
+            android.security.Flags.FLAG_AAPM_API_V2})
     public void handleDialogResult_resultOk_turnsOnAndSavesOverride() {
-        when(mAdvancedProtectionManager.isAdvancedProtectionEnabled()).thenReturn(true);
+        mockAapmFeatureEnabled(true);
         when(mWifiConfiguration.isAutoJoinInAdvancedProtectionModeEnabled()).thenReturn(false);
         mController.updateState(mPreference);
 
@@ -246,6 +256,7 @@ public class WifiAutoConnectPreferenceController2Test {
                 Activity.RESULT_OK);
 
         verify(mWifiConfiguration).setAutoJoinInAdvancedProtectionModeEnabled(true);
+        assertThat(mWifiConfiguration.allowAutojoin).isTrue();
 
         verify(mWifiEntry).setAutoJoinEnabled(true);
 
@@ -253,14 +264,13 @@ public class WifiAutoConnectPreferenceController2Test {
     }
 
     @Test
-    @EnableFlags(android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2)
+    @EnableFlags({android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2,
+            android.security.Flags.FLAG_AAPM_API_V2})
     public void onPreferenceClick_aapmActive_overrideAlreadyOn_turnsOffImmediately() {
         // AAPM is active and we are on an insecure network
-        when(mAdvancedProtectionManager.isAdvancedProtectionEnabled()).thenReturn(true);
+        mockAapmFeatureEnabled(true);
         when(mWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_NONE);
-
-        // The override is currently enabled (User previously selected "Connect anyway")
-        when(mWifiConfiguration.isAutoJoinInAdvancedProtectionModeEnabled()).thenReturn(true);
+        when(mWifiEntry.isAutoJoinEnabled()).thenReturn(true);
 
         // Preference is clicked
         boolean handled = mController.onPreferenceClick(mPreference);
@@ -269,32 +279,28 @@ public class WifiAutoConnectPreferenceController2Test {
         // Should NOT show the dialog
         verify(mFragment, never()).startActivityForResult(any(Intent.class), anyInt());
 
-        // Disable the override and save
-        verify(mWifiConfiguration).setAutoJoinInAdvancedProtectionModeEnabled(false);
+        // Disables auto-join via WifiEntry
         verify(mWifiEntry).setAutoJoinEnabled(false);
         verify(mCallback).onPreferenceStateChange(any());
     }
 
     @Test
-    @EnableFlags(android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2)
-    public void isChecked_aapmActive_readsFromConfigOverride() {
-        // AAPM is active on insecure network
-        when(mAdvancedProtectionManager.isAdvancedProtectionEnabled()).thenReturn(true);
-        when(mWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_NONE);
-
-        // Config override says true (user chose to connect)
-        when(mWifiEntry.isAutoJoinEnabled()).thenReturn(false);
-        when(mWifiConfiguration.isAutoJoinInAdvancedProtectionModeEnabled()).thenReturn(true);
-
-        // isChecked should return true (reflecting the override)
+    @EnableFlags({android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2,
+            android.security.Flags.FLAG_AAPM_API_V2})
+    public void isChecked_delegatesToWifiEntry() {
+        when(mWifiEntry.isAutoJoinEnabled()).thenReturn(true);
         assertThat(mController.isChecked()).isTrue();
+
+        when(mWifiEntry.isAutoJoinEnabled()).thenReturn(false);
+        assertThat(mController.isChecked()).isFalse();
     }
 
     @Test
-    @EnableFlags(android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2)
+    @EnableFlags({android.security.Flags.FLAG_AAPM_FEATURE_DISABLE_INSECURE_WIFI_AUTOJOIN_V2,
+            android.security.Flags.FLAG_AAPM_API_V2})
     public void onPreferenceClick_aapmActive_secureNetwork_standardBehavior() {
         // AAPM is active on Secure network
-        when(mAdvancedProtectionManager.isAdvancedProtectionEnabled()).thenReturn(true);
+        mockAapmFeatureEnabled(true);
         when(mWifiEntry.getSecurity()).thenReturn(WifiEntry.SECURITY_PSK);
 
         // Preference is clicked
@@ -306,5 +312,14 @@ public class WifiAutoConnectPreferenceController2Test {
         // AAPM configuration changes should not occur
         verify(mWifiConfiguration, never())
                 .setAutoJoinInAdvancedProtectionModeEnabled(anyBoolean());
+    }
+
+    private void mockAapmFeatureEnabled(boolean enabled) {
+        AdvancedProtectionFeature feature = new AdvancedProtectionFeature(
+                AdvancedProtectionManager.FEATURE_ID_DISALLOW_INSECURE_WIFI_AUTOJOIN,
+                enabled,
+                AdvancedProtectionFeature.PROVISIONING_MODE_PROVISIONED_BY_DEFAULT);
+        when(mAdvancedProtectionManager.getAdvancedProtectionFeatures(any()))
+                .thenReturn(Arrays.asList(feature));
     }
 }

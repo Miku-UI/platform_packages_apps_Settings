@@ -20,21 +20,21 @@ import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.app.ActivityManager
 import android.provider.Settings
 import android.service.notification.ZenModeConfig
-import android.service.notification.ZenModeConfig.MANUAL_RULE_ID
 import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.overlay.FeatureFactory
 import com.android.settingslib.R as LibR
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
+import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 import com.android.settingslib.metadata.preferencesapi.types.CustomEnum
 import com.android.settingslib.metadata.preferencesapi.types.EnumApiWithString
-import com.android.settingslib.notification.modes.ZenModesBackend
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(ZenModeApiScreen.KEY, parameterized = true)
@@ -44,7 +44,8 @@ class ZenModeApiScreen :
         topLevelSettingsCategory = Category.PRIORITY_MODES,
         fragment = ZenModeFragment::class,
         purpose = R.string.zen_mode_screen_purpose,
-    ) {
+    ),
+    ZenModeApiScreenBase {
 
     init {
         flag { Flags.catalystMigration26q2() }
@@ -52,19 +53,62 @@ class ZenModeApiScreen :
 
         parameters {
             parameter(
-                name = MODE_NAME,
+                name = PARAM_MODE_NAME,
                 purpose = R.string.zen_mode_screen_parameter_purpose,
                 required = true,
                 type = ZenModes,
             )
 
-            prepareScreenExtras { keyParameters, extras ->
-                val modeName = keyParameters[MODE_NAME]
-                val modes = getModes()
-                modes
-                    .find { it.name == modeName }
-                    ?.let { extras.putString(Settings.EXTRA_AUTOMATIC_ZEN_RULE_ID, it.id) }
-                    ?: Error("Can't find mode with name $modeName")
+            prepareScreenExtras { extras -> modeToExtras(extras) }
+        }
+
+        preference(
+            key = PREF_KEY_IS_ACTIVE,
+            purpose = R.string.zen_mode_is_active_purpose,
+            type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
+        ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+
+            get { execute { requireMode().isActive } }
+
+            set {
+                precondition(
+                    "To be activated, a mode must be enabled. Moreover, not all modes can be activated manually, but any active mode can be deactivated"
+                ) {
+                    val mode = requireMode()
+                    if (!mode.isEnabled) {
+                        return@precondition Custom(
+                            "Mode '${mode.name}' is disabled",
+                            stability = Stability.UNSTABLE,
+                        )
+                    }
+                    if (mode.isActive) {
+                        // Even if the mode doesn't support manual activation, deactivating
+                        // is always allowed.
+                        return@precondition Allowed
+                    }
+                    if (!mode.isManualInvocationAllowed) {
+                        return@precondition Custom(
+                            "Mode '${mode.name}' doesn't allow manual activation",
+                            stability = Stability.UNSTABLE,
+                        )
+                    } else {
+                        return@precondition Allowed
+                    }
+                }
+
+                execute { value ->
+                    val mode = requireMode()
+                    if (mode.isActive == value) {
+                        return@execute
+                    }
+                    if (value) {
+                        zenBackend().activateMode(mode, null)
+                    } else {
+                        zenBackend().deactivateMode(mode)
+                    }
+                }
             }
         }
 
@@ -72,16 +116,18 @@ class ZenModeApiScreen :
             key = RADIO_SELECTOR_KEY,
             purpose = R.string.mode_manual_duration_purpose,
             type = CustomEnum(DurationType::class, R.string.mode_manual_duration_enum_description),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
-            preconditions(R.string.mode_manual_duration_precondition) {
-                val modeName = keyParameters?.getRequired(MODE_NAME)
-                if (getModes().any { it.name == modeName && it.id == MANUAL_RULE_ID }) {
+            precondition(R.string.mode_manual_duration_precondition) {
+                val mode = requireMode()
+                if (mode.isManualDnd) {
                     Allowed
                 } else {
                     Custom(
                         R.string.mode_manual_duration_not_dnd_mode,
-                        stability = PreconditionStability.UNSTABLE)
+                        stability = Stability.UNSTABLE,
+                    )
                 }
             }
             get {
@@ -126,12 +172,13 @@ class ZenModeApiScreen :
         }
     }
 
-    private fun getModes() = ZenModesBackend.getInstance(FeatureFactory.appContext).modes
-
     companion object {
         const val KEY = "zen_mode_screen"
-        const val MODE_NAME = "MODE_NAME"
-        internal const val RADIO_SELECTOR_KEY = "mode_manual_duration"
+        const val PARAM_MODE_NAME = ZenModeApiScreenBase.PARAM_MODE_NAME
+
+        const val PREF_KEY_IS_ACTIVE = "prf_zen_mode_enabled"
+
+        internal const val RADIO_SELECTOR_KEY = "prf_dnd_manual_duration"
         internal const val FOREVER = Settings.Secure.ZEN_DURATION_FOREVER
         internal const val ALWAYS_ASK = Settings.Secure.ZEN_DURATION_PROMPT
         internal const val COUNTDOWN_15 = 15

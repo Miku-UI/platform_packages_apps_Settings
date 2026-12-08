@@ -26,13 +26,11 @@ import com.android.settings.accessibility.MagnificationCapabilities
 import com.android.settings.accessibility.MagnificationCapabilities.MagnificationMode.ALL
 import com.android.settings.accessibility.MagnificationCapabilities.MagnificationMode.FULLSCREEN
 import com.android.settings.accessibility.extensions.isInSetupWizard
-import com.android.settings.accessibility.extensions.isWindowMagnificationSupported
 import com.android.settingslib.datastore.HandlerExecutor
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceIndexableProvider
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
@@ -40,6 +38,7 @@ import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.SwitchPreference
+import com.android.settingslib.metadata.preferencesapi.Stability
 
 class AlwaysOnSwitchPreference :
     SwitchPreference(
@@ -90,14 +89,12 @@ class AlwaysOnSwitchPreference :
     }
 
     override val availabilityDescription =
-        "The device must not be during setup, must support window mangnification, and must support the 'always on' setting."
+        "The device must not be during setup, and must support the 'always on' setting."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context): Boolean {
-        return !context.isInSetupWizard() &&
-            context.isWindowMagnificationSupported() &&
-            isAlwaysOnSupported(context)
+        return !context.isInSetupWizard() && isAlwaysOnSupported(context)
     }
 
     override fun isIndexable(context: Context): Boolean {
@@ -117,9 +114,10 @@ class AlwaysOnSwitchPreference :
         }
     }
 
-    override fun getEnabledDescription() = "Screen magnification must be set to full screen or both."
+    override fun getEnabledDescription() =
+        "Screen magnification must be set to full screen or both."
 
-    override fun getEnabledStability() = PreconditionStability.UNSTABLE
+    override fun getEnabledStability() = Stability.UNSTABLE
 
     override fun isEnabled(context: Context): Boolean {
         @MagnificationCapabilities.MagnificationMode

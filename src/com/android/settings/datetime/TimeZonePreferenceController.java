@@ -16,11 +16,14 @@
 
 package com.android.settings.datetime;
 
+import static android.app.supervision.flags.Flags.enableSupervisionSettingsSessionUpdates;
 import static android.app.time.Capabilities.CAPABILITY_POSSESSED;
 
+import android.app.admin.flags.Flags;
 import android.app.time.TimeManager;
 import android.app.time.TimeZoneCapabilities;
 import android.content.Context;
+import android.os.UserManager;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
@@ -53,12 +56,29 @@ public class TimeZonePreferenceController extends BasePreferenceController {
     @Override
     public void updateState(Preference preference) {
         super.updateState(preference);
-
-        if (preference instanceof RestrictedPreference
-                && ((RestrictedPreference) preference).isDisabledByAdmin()) {
-            return;
+        if (Flags.policyStreamliningAutoTimeZone()) {
+            DateTimePolicyHelper.checkAutoTimeZonePolicyAndSetDisabledIfRequired(
+                    mContext, preference);
         }
 
+        if (preference instanceof RestrictedPreference) {
+            RestrictedPreference restrictedPref = (RestrictedPreference) preference;
+            if (restrictedPref.isDisabledByAdmin()) {
+                return;
+            }
+            restrictedPref.checkRestrictionAndSetDisabled(UserManager.DISALLOW_CONFIG_DATE_TIME);
+            // TODO(b/540303885): Move this check to
+            // DateTimePolicyHelper.checkAutoTimeZonePolicyAndSetDisabledIfRequired function when
+            // policyStreamliningAutoTimeZone flag is enabled and
+            // enableSupervisionSettingsSessionUpdates flag is ready for clean-up.
+            if (enableSupervisionSettingsSessionUpdates()
+                    && restrictedPref.isDisabledBySupervisionOverridable()) {
+                boolean isAutoTimeZoneOn = mTimeManager.getTimeZoneCapabilitiesAndConfig()
+                        .getConfiguration().isAutoDetectionEnabled();
+                preference.setEnabled(!isAutoTimeZoneOn);
+                return;
+            }
+        }
         preference.setEnabled(shouldEnableManualTimeZoneSelection());
     }
 

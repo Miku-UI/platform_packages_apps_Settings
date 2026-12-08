@@ -24,7 +24,9 @@ import android.net.wifi.WifiManager
 import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settingslib.datastore.Permissions.Companion.anyOf
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -50,10 +52,12 @@ class ConfigureWifiApiScreen :
         flag { Flags.catalystMigration26q2() }
 
         preference(
-            key = "wifi_notify_open_networks",
+            key = "prf_notify_open_networks_enabled",
             purpose = R.string.wifi_notify_open_networks_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 execute {
                     val helper = OpenNetworkNotifierHelper.getInstance(context.applicationContext)
@@ -103,11 +107,14 @@ class ConfigureWifiApiScreen :
         }
 
         preference(
-            key = "wifi_allow_wep_networks",
+            key = "prf_allow_wep_networks_enabled",
             purpose = R.string.wifi_allow_wep_networks_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.wifi_allow_wep_networks_precondition) {
+            sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
+
+            precondition(R.string.wifi_allow_wep_networks_precondition) {
                 val wifiManager = context.getSystemService(WifiManager::class.java)!!
                 if (wifiManager.isWepSupported) {
                     Allowed
@@ -133,7 +140,7 @@ class ConfigureWifiApiScreen :
 
             set {
                 permissions(anyOf(NETWORK_SETTINGS, NETWORK_SETUP_WIZARD))
-                valuePreconditions(R.string.wifi_allow_wep_networks_set_value_precondition) {
+                valuePrecondition(R.string.wifi_allow_wep_networks_set_value_precondition) {
                     newValue ->
                     val connectivityManager =
                         context.getSystemService(ConnectivityManager::class.java)

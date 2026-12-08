@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Осы құрылғының микрофоны"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Дыбысты есту құрылғысына немесе телефон динамигіне бағыттау"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Дыбысты есту құрылғысына немесе құрылғы динамигіне бағыттау"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Түссіз болса, оған телефонда не гарнитурада қолдау көрсетілмейтінін білдіреді."</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Түссіз болса, оған құрылғыда не гарнитурада қолдау көрсетілмейтінін білдіреді."</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Телефон шифрланған"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Құрылғы шифрланған"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Құрылғы шифрланған"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Балаңыз телефон құлпын ашқысы келмесе де, біреу телефонды оның саусағына тақап тұрса, ол ашылып кетуі мүмкін."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Балаңыз планшеттің құлпын ашқысы келмесе де, біреу планшетті оның саусағына тақап тұрса, ол ашылып кетуі мүмкін."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Балаңыз құрылғының құлпын ашқысы келмесе де, біреу құрылғыны оның саусағына тақап тұрса, ол ашылып кетуі мүмкін."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Балаңыз құрылғының құлпын ашқысы келмесе де, біреу құрылғыны оның саусағына тақап тұрса, ол ашылып кетуі мүмкін."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Құрылғының құлпы балаңыздың еркінен тыс ашылып кетуі мүмкін. Мысалы, егер біреу оның саусағын датчикке тигізсе.\n\nСаусақ ізін оқу сканері жақсы жұмыс істеуі үшін, оның беті таза және ешқандай қоқым болмауын қадағалаңыз."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Планшет құлпын ашу немесе жеке басыңызды растау үшін (мысалы, қолданбаларға кіргенде) саусақ ізін пайдаланыңыз."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Құрылғы құлпын ашу немесе жеке басыңызды растау үшін (мысалы, қолданбаларға кіргенде) саусақ ізін пайдаланыңыз."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Телефон құлпын ашу немесе жеке басыңызды растау үшін (мысалы, қолданбаларға кіргенде) саусақ ізін пайдаланыңыз."</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Құрылғы құлпын ашу"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Саусақ ізін пайдалануды телефон құлпын ашудың бір жолы ретінде таңдадыңыз. Қазір өткізіп жіберсеңіз, мұны кейінірек реттеу керек. Реттеу бір минуттай уақыт алады."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Саусақ ізін пайдалануды құрылғы құлпын ашудың бір жолы ретінде таңдадыңыз. Қазір өткізіп жіберсеңіз, мұны кейінірек реттеу керек. Реттеу бір минуттай уақыт алады."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Телефон жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Құрылғы жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Телефон жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Құрылғы жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Телефон жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Құрылғы жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Телефон жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Құрылғы жоғалған немесе ұрланған жағдайда, өрнек оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Телефон жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Құрылғы жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Телефон жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Құрылғы жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Телефон жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Құрылғы жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Телефон жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Құрылғы жоғалған немесе ұрланған жағдайда, PIN коды оны қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Телефон жоғалған немесе ұрланған жағдайда, құпия сөз оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Құрылғы жоғалған немесе ұрланған жағдайда, құпия сөз оны қорғайды."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Жоғалған немесе ұрланған жағдайда, құпия сөз телефоныңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Жоғалған немесе ұрланған жағдайда, құпия сөз құрылғыңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін де жояды. Қолданбаларда аутентификациялану үшін саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Жоғалған немесе ұрланған жағдайда, құпия сөз телефоныңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Жоғалған немесе ұрланған жағдайда, құпия сөз құрылғыңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бет үлгіңіз біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Жоғалған немесе ұрланған жағдайда, құпия сөз телефоныңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Жоғалған немесе ұрланған жағдайда, құпия сөз құрылғыңызды қорғайды.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізі үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз жойылады. Қолданбаларда аутентификациялану үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Құрылғыны қорғау функциялары қосылмайды. Планшет жоғалса, ұрланса не бастапқы күйіне қайтарылса, оны басқалардың пайдалануына тыйым сала алмайсыз."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Құрылғыны қорғау функциялары қосылмайды. Құрылғы жоғалса, ұрланса не бастапқы күйіне қайтарылса, оны басқалардың пайдалануына тыйым сала алмайсыз."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Құрылғыны қорғау функциялары қосылмайды. Телефон жоғалса, ұрланса не бастапқы күйіне қайтарылса, оны басқалардың пайдалануына тыйым сала алмайсыз."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Планшеттің интернет байланысын Ethernet арқылы бөлісу"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Құрылғының интернет байланысын Ethernet арқылы бөлісу"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Құрылғының интернет байланысын Ethernet арқылы бөлісу"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Сіздегі интернет байланысы арқылы басқа құрылғыларды интернетке қосу үшін хотспот және тетеринг функцияларын пайдаланыңыз. Қолданбалар маңайдағы құрылғылармен контентті бөлісу үшін де хоспот жасай алады."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Сіздегі желі байланысы арқылы басқа құрылғыларды интернетке қосу үшін хотспот және тетеринг функцияларын пайдаланыңыз. Қолданбалар маңайдағы құрылғылармен контентті бөлісу үшін де хоспот жасай алады."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Wi‑Fi не мобильдік интернет байланысы арқылы басқа құрылғыларды интернетке қосу үшін хотспот және тетеринг функцияларын пайдаланыңыз. Қолданбалар маңайдағы құрылғылармен контентті бөлісу үшін де хотспот жасай алады."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Сіздегі желі байланысы арқылы басқа құрылғыларды интернетке қосу үшін хотспот және тетеринг функцияларын пайдаланыңыз. Қолданбалар маңайдағы құрылғылармен контентті бөлісу үшін де хоспот жасай алады."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Планшет туралы"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Телефон туралы"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Құрылғы туралы"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Орнатқан шекке жеткеннен кейін, телефон мобильдік интернетті өшіреді.\n\nДеректерді пайдалану шегін планшет белгілейді, бірақ оператор трафикті басқаша есептеуі мүмкін, сондықтан осыны ескеру қажет."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Орнатқан шекке жеткеннен кейін, телефон мобильдік интернетті өшіреді.\n\nДерек шамасын телефон өлшейді, бірақ оператор трафикті басқаша есептеуі мүмкін, сондықтан шекті орнатқанда, осыны ескеру қажет."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Орнатылған шектеу шамасына жеткенде, құрылғыдағы мобильдік интернет автоматты түрде өшіріледі.\n\nДерек трафигін құрылғы өзі қадағалағанымен, оператор дерек қолданысын басқаша есептеуі мүмкін, сондықтан шектеу шамасының орташа болғаны дұрыс."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Жаңа пайдаланушыларды енгізу арқылы құрылғыны ортақ пайдаланыңыз. Әр пайдаланушының құрылғыда арнаулы негізгі экрандар, аккаунттар, қолданбалар, параметрлер, т.б. үшін жеке профилі болады."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Жаңа пайдаланушыларды қосу арқылы планшетті бөлісіп қолдануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері, т.б. үшін жеке профилі болады."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Басқа пайдаланушыларды қосу арқылы телефонды бөлісіп пайдалануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері, т.б. үшін жеке профилі болады."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Жаңа пайдаланушыларды енгізу арқылы құрылғыны ортақ пайдаланыңыз. Әр пайдаланушының құрылғыда арнаулы негізгі экрандар, аккаунттар, қолданбалар, параметрлер, т.б. үшін жеке профилі болады."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Жаңа пайдаланушыларды қосу арқылы құрылғыны бөлісіп қолдануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері және т.б. үшін жеке профилі болады."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Жаңа пайдаланушыларды қосу арқылы планшетті бөлісіп қолдануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері және т.б. үшін жеке профилі болады."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Жаңа пайдаланушыларды қосу арқылы телефонды бөлісіп пайдалануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері және т.б. үшін жеке профилі болады."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Жаңа пайдаланушыларды қосу арқылы құрылғыны бөлісіп қолдануға болады. Әр пайдаланушының өз негізгі экраны, аккаунттары, қолданбалары, параметрлері және т.б. үшін жеке профилі болады."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Планшет иесі ғана пайдаланушыларды басқара алады."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Телефон иесі ғана пайдаланушыларды басқара алады."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Пайдаланушыларды құрылғы иесі ғана басқара алады."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Пайдаланушыларды құрылғы иесі ғана басқара алады."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Сіз бұл  планшеттегі кеңістігіңіз бен дерекқорыңызды жоғалтасыз. Бұл әрекетті кері орындау мүмкін болмайды."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Сіз бұл телефондағы кеңістігіңіз мен дерекқорыңызды жоғалтасыз. Бұл әрекетті кері орындау мүмкін болмайды."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Сіз осы құрылғыдағы жадыңыз бен деректеріңізді жоғалтасыз. Бұл әрекетті қайтару мүмкін болмайды."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Бет тану"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Бетпен құлып ашу"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Жұмысқа арналған бет тану функциясы"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Бетпен құлып ашу функциясын реттеу"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Егер бет тану функциясының арнайы мүмкіндіктері өшірулі болса, кейбір реттеу қадамы TalkBack функциясымен дұрыс істемеуі мүмкін."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Бетпен құлпын ашудың арнайы мүмкіндіктері өшірулі болса, кейбір реттеу қадамдары TalkBack функциясымен дұрыс істемеуі мүмкін."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Бет тану функциясын реттей алмадыңыз ба?"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Бетпен құлып ашу функциясын реттеу мүмкін емес"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Бет тану функциясын әзірге реттеу мүмкін емес"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Құлыпты бетпен ашу функциясын әзірге реттеу мүмкін емес"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Бет тану функциясының жұмысын жақсарту"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Бетпен құлып ашу өнімділігін жақсарту"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Бет тану функциясын қайта реттеу"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Жеке басты тексеру функциясы қолданбаларға рұқсатсыз кіруге жол бермейді. Енді саусақ ізімен ашу немесе бет тану функциясы пайдаланылатын кез келген қолданбада қолжетімді."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Жеке басты тексеру функциясы қолданбаларға рұқсатсыз кіруге жол бермейді. Енді бет және саусақ ізімен ашу функциясы пайдаланылатын кез келген қолданбада қолжетімді."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Файл тасымалдау"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Шексіз мобильдік интернет"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Шексіз мобильдік және трафик саналатын Wi-Fi желісі"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Құлыпты ашқан соң, бірден соңғы ашылған экранға өтесіз. Құлыптаулы экранда хабарландырулар көрсетілмейді. Оларды көру үшін жоғарыдан төмен сырғытыңыз."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Құлыпты ашқан соң, бірден соңғы ашылған экранға өтесіз. Құлыптаулы экранда хабарландырулар көрсетілмейді."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Құрылғыға құралдарды сынау үшін Mock Modem қызметін іске қосуға рұқсат беріңіз. Бұл параметрді телефонды әдеттегідей пайдаланған кезде қоспаңыз."</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Құрылғыға құралдарды сынау үшін Mock Modem қызметін іске қосуға рұқсат беріңіз. Бұл параметрді құрылғыны әдеттегідей пайдаланған кезде қоспаңыз."</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз және қолдау көрсетілетін қолданбаларды пайдалана аласыз. Мобильдік желі қолжетімді болған кезде, телефоныңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз және қолдау көрсетілетін қолданбаларды пайдалана аласыз. Мобильдік желі қолжетімді болған кезде, құрылғыңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз және қолданбаларда трафикті пайдалана аласыз. Мобильдік желі қолжетімді болған кезде, телефоныңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз және қолданбаларда трафикті пайдалана аласыз. Мобильдік желі қолжетімді болған кезде, құрылғыңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз. Мобильдік желі қолжетімді болған кезде, телефоныңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз. Мобильдік желі қолжетімді болған кезде, құрылғыңыз оған қайта қосылады."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Телефоныңыз қосылғаннан кейін, кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Құрылғыңыз қосылғаннан кейін, кез келген адамға, соның ішінде құтқару қызметтеріне мәтіндік хабар жібере аласыз."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Телефоныңыздағы қолдау көрсетілетін қолданбалар"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Құрылғыңыздағы қолдау көрсетілетін қолданбалар"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Телефоныңыздағы қолдау көрсетілетін қолданбалар"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Құрылғыңыздағы қолдау көрсетілетін қолданбалар"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Құрылғы дыбыссыз режимге қойылғандықтан, бұл параметр өшірулі."</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Құрылғы дыбыссыз режимге қойылғандықтан, бұл параметр өшірулі."</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Уақытты, хабарландыруларды және басқа ақпаратты көру үшін экранды екі рет түртіңіз."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Уақытты, хабарландыруларды және басқа ақпаратты көру үшін экранды екі рет түртіңіз."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Уақытты, хабарландыруларды және басқа ақпаратты көру үшін экранды түртіңіз."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Уақытты, хабарландыруларды және басқа ақпаратты көру үшін экранды түртіңіз."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Қолданбаны бекіту функциясы ағымдағы қолданбаны оны босатқанға дейін экранда ұстап тұруға мүмкіндік береді. Бұл функцияны, мысалы, сенімді досыңызға белгілі бір ойынды ойнауға бергенде пайдалануға болады."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Қолданбаны бекіту функциясы ағымдағы қолданбаны оны босатқанға дейін экранда ұстап тұруға мүмкіндік береді. Бұл функцияны, мысалы, сенімді досыңызға белгілі бір ойынды ойнауға бергенде пайдалануға болады."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Көмекші қолданбалар ашық тұрған экрандағы ақпарат негізінде сізге көмек бере алады. Кейбір қолданбалар кешенді көмек көрсету үшін Launcher және дауыспен енгізу қызметтерінің екеуін де қолдайды."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Көмекші қолданбалар ашық тұрған экрандағы ақпарат негізінде сізге көмек бере алады. Кейбір қолданбалар кешенді көмек көрсету үшін Launcher және дауыспен енгізу қызметтерінің екеуін де қолдайды."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Үйлесімді құрылғыны жалғау"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Үйлесімді құрылғыны жалғау"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Дыбыс сапасын азайту арқылы есту аппараттары сияқты кейбір құрылғыларды жалғауға көмектеседі."</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Дыбыс сапасын азайту арқылы есту аппараттары сияқты кейбір құрылғыларды жалғауға көмектеседі."</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Қалған батарея жұмысының ұзақтығы шамамен көрсетілген және пайдаланылу қарқынына қарай өзгеруі мүмкін."</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Қалған батарея жұмысының ұзақтығы шамамен көрсетілген және пайдаланылу қарқынына қарай өзгеруі мүмкін."</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Батарея қуаты келесі зарядтауға дейін жетпейтін болса, батареяны үнемдеу режимі іске қосылады."</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Батарея қуаты келесі зарядтауға дейін жетпейтін болса, батареяны үнемдеу режимі іске қосылады."</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Батарея қуаты <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> деңгейден асқанда, батареяны үнемдеу режимі өшіріледі."</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Батарея қуаты <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> деңгейден асқанда, батареяны үнемдеу режимі өшіріледі."</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Құлыпты ашу тәсілдері"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Құлыпты ашу тәсілдері"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Шифрланған желіге қосылды."</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Шифрланған желіге қосылды."</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Хабарландыру келгенін не дыбыстық сигнал берілгенін камера немесе экран жарығынан біле аласыз."</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Хабарландыру келгенін не дыбыстық сигнал берілгенін камера немесе экран жарығынан біле аласыз."</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, ажыратымдылық, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, ажыратымдылық, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Экран құлпын ұмытып қалсаңыз, әкімші оны қайта орната алмайды."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Экран құлпын ұмытып қалсаңыз, әкімші оны қайта орната алмайды."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Экранды ашу үшін өрнекті сызу қажет."</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Экранды ашу үшін өрнекті сызу қажет."</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Құрылғының құлпы ашылғанда, хабарландырулар экранның жоғарғы жағында баннер ретінде көрсетіледі."</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Құрылғының құлпы ашылғанда, хабарландырулар экранның жоғарғы жағында баннер ретінде көрсетіледі."</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Экранның жоғарғы жартысын төмен қарай тартыңыз, сол кезде оны бір қолмен басқару оңай болады."</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Экранның жоғарғы жартысын төмен қарай тартыңыз, сол кезде оны бір қолмен басқару оңай болады."</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Қуат мәзірі\nҚуат түймесі мен дыбысты арттыру түймесін бірге басыңыз."</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Қуат мәзірі\nҚуат түймесі мен дыбысты арттыру түймесін бірге басыңыз."</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Құлыпты ашу тәсілдері"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Құлыпты ашу тәсілдері"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Радио өшірулі"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Радио өшірулі"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Оқу ыңғайлы болуы үшін экранды қарайтады."</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Оқу ыңғайлы болуы үшін экранды қарайтады."</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Бағасын желі провайдерінен біліңіз."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Бағасын желі провайдерінен біліңіз."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"дисплей тығыздығы, экранды масштабтау, масштаб, масштабтау"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"дисплей тығыздығы, экранды масштабтау, масштаб, масштабтау"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"\"Трафикті үнемдеу\" қосулы кезде, тетерингті немесе мобильдік хотспотты пайдалану мүмкін емес."</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"\"Трафикті үнемдеу\" қосулы кезде, тетерингті немесе мобильдік хотспотты пайдалану мүмкін емес."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Құрылғыны қорғау функциялары экран құлпы болмаса, істемейді.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізінің үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз түрде жойылады. Қолданбаларда аутентификациялау үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Құрылғыны қорғау функциялары экран құлпы болмаса, істемейді.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізінің үлгісін жояды. Бет үлгіңіз де біржола әрі қауіпсіз түрде жойылады. Қолданбаларда аутентификациялау үшін бетіңізді немесе саусақ ізін пайдалана алмайтын боласыз."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Құрылғыны қорғау функциялары экран құлпы болмаса, істемейді.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізінің үлгісін де жояды. Қолданбаларда аутентификациялау үшін саусақ ізін пайдалана алмайтын боласыз."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Құрылғыны қорғау функциялары экран құлпы болмаса, істемейді.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Бұл әрекет құрылғыда сақталған саусақ ізінің үлгісін де жояды. Қолданбаларда аутентификациялау үшін саусақ ізін пайдалана алмайтын боласыз."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Бұл құрылғыны қажеттіліктеріңізге сай реттей аласыз. Осы арнайы мүмкіндіктерді кейінірек \"Параметрлер\" бөлімінде өзгертуге болады."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Бұл құрылғыны қажеттіліктеріңізге сай реттей аласыз. Осы арнайы мүмкіндіктерді кейінірек \"Параметрлер\" бөлімінде өзгертуге болады."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Дауыспен енгізу мен шығару"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Дауыспен енгізу мен шығару"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Дауыспен енгізу және шығару параметрлері"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Дауыспен енгізу және шығару параметрлері"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Дауыспен енгізу параметрлері"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Дауыспен енгізу параметрлері"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Дауыспен енгізу"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Дауыспен енгізу"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Бұл дауыспен енгізу қызметі әрдайым қосулы күйде дауысты бақылап, дауысты пайдалана алатын қолданбаларды сіздің атыңыздан басқарады. Бұны <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> қолданбасы ұсынады. Осы функцияны қосу керек пе?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Бұл дауыспен енгізу қызметі әрдайым қосулы күйде дауысты бақылап, дауысты пайдалана алатын қолданбаларды сіздің атыңыздан басқарады. Бұны <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g> қолданбасы ұсынады. Осы функцияны қосу керек пе?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Дауыспен енгізу қызметтері"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Дауыспен енгізу қызметтері"</string>
 </resources>

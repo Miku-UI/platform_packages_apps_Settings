@@ -19,14 +19,18 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.VibrationAttributes
 import android.os.Vibrator
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import android.provider.Settings
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.settings.accessibility.AccessibilityUtil.State
+import android.os.vibrator.Flags
 import com.android.settings.testutils.shadow.ShadowAudioManager
 import com.android.settingslib.datastore.SettingsSystemStore
 import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,6 +38,10 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(shadows = [ShadowAudioManager::class])
 class VibrationIntensitySettingsStoreTest {
+
+    @get:Rule
+    val setFlagsRule = SetFlagsRule()
+
     private companion object {
         const val TOUCH_KEY: String = Settings.System.HAPTIC_FEEDBACK_INTENSITY
         const val TOUCH_USAGE: Int = VibrationAttributes.USAGE_TOUCH
@@ -251,6 +259,19 @@ class VibrationIntensitySettingsStoreTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SYNC_VIBRATE_WHEN_RINGING_SETTING)
+    fun getValue_vibrateWhenRingingDisabled_returnsIntensityOff() {
+        settingsStore.setInt(
+            Settings.System.RING_VIBRATION_INTENSITY,
+            Vibrator.VIBRATION_INTENSITY_HIGH,
+        )
+        setVibrateWhenRinging(false)
+
+        assertThat(ringStore.getBoolean(RINGTONE_KEY)).isFalse()
+        assertThat(ringStore.getInt(RINGTONE_KEY)).isEqualTo(Vibrator.VIBRATION_INTENSITY_OFF)
+    }
+
+    @Test
     fun setValue_updatesCorrectly() {
         touchStore.setBoolean(TOUCH_KEY, null)
 
@@ -377,6 +398,34 @@ class VibrationIntensitySettingsStoreTest {
         )
         assertThat(getStoredHapticFeedbackEnabled()).isTrue()
         assertThat(getStoredHardwareFeedbackIntensity()).isEqualTo(Vibrator.VIBRATION_INTENSITY_LOW)
+    }
+
+    @Test
+    fun setValue_keyboardIntensity_syncsToEnabled() {
+        val keyboardStore =
+            VibrationIntensitySettingsStore(
+                context = context,
+                preferenceKey = "keyboard_key",
+                settingsProviderKey = Settings.System.KEYBOARD_VIBRATION_INTENSITY,
+                vibrationUsage = VibrationAttributes.USAGE_IME_FEEDBACK,
+                keyValueStoreDelegate = settingsStore,
+                defaultIntensity = DEFAULT_INTENSITY,
+                supportedIntensityLevels = SUPPORTED_INTENSITIES,
+            )
+
+        keyboardStore.setInt(
+            Settings.System.KEYBOARD_VIBRATION_INTENSITY,
+            Vibrator.VIBRATION_INTENSITY_HIGH,
+        )
+        assertThat(settingsStore.getInt(Settings.System.KEYBOARD_VIBRATION_ENABLED))
+            .isEqualTo(State.ON)
+
+        keyboardStore.setInt(
+            Settings.System.KEYBOARD_VIBRATION_INTENSITY,
+            Vibrator.VIBRATION_INTENSITY_OFF,
+        )
+        assertThat(settingsStore.getInt(Settings.System.KEYBOARD_VIBRATION_ENABLED))
+            .isEqualTo(State.OFF)
     }
 
     @Suppress("DEPRECATION")

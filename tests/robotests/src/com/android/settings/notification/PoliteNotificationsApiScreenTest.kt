@@ -25,7 +25,6 @@ import android.platform.test.flag.junit.SetFlagsRule
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.android.server.notification.Flags as NotificationFlags
 import com.android.settings.flags.Flags
 import com.android.settings.testutils2.ApiTester
 import com.android.settings.testutils2.MissingPermissionException
@@ -51,7 +50,7 @@ class PoliteNotificationsApiScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CATALYST_MIGRATION_26Q2, NotificationFlags.FLAG_POLITE_NOTIFICATIONS)
+    @EnableFlags(Flags.FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_allFlagsEnabled_isNotNull() {
         assertThat(tester.getScreen()).isNotNull()
     }
@@ -59,12 +58,6 @@ class PoliteNotificationsApiScreenTest {
     @Test
     @DisableFlags(Flags.FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_catalystFlagDisabled_isNull() {
-        assertThat(tester.getScreen()).isNull()
-    }
-
-    @Test
-    @DisableFlags(NotificationFlags.FLAG_POLITE_NOTIFICATIONS)
-    fun getScreen_notificationFlagsDisabled_isNull() {
         assertThat(tester.getScreen()).isNull()
     }
 

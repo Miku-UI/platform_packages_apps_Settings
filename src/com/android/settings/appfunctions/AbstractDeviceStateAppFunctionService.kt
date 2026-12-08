@@ -18,6 +18,7 @@ package com.android.settings.appfunctions
 
 import android.app.KeyguardManager
 import android.app.appfunctions.AppFunctionException
+import android.app.appfunctions.AppFunctionException.ERROR_CANCELLED
 import android.app.appfunctions.AppFunctionException.ERROR_DENIED
 import android.app.appfunctions.AppFunctionException.ERROR_FUNCTION_NOT_FOUND
 import android.app.appfunctions.AppFunctionException.ERROR_SYSTEM_ERROR
@@ -25,6 +26,7 @@ import android.app.appfunctions.AppFunctionService
 import android.app.appfunctions.ExecuteAppFunctionRequest
 import android.app.appfunctions.ExecuteAppFunctionResponse
 import android.app.appsearch.GenericDocument
+import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.pm.SigningInfo
 import android.content.res.Configuration
@@ -32,26 +34,37 @@ import android.os.CancellationSignal
 import android.os.OutcomeReceiver
 import android.os.SystemClock
 import android.os.Trace
+import android.provider.Settings
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.annotation.VisibleForTesting
 import com.android.settings.appfunctions.executors.AndroidApiStateMetadataProviderExecutor
 import com.android.settings.appfunctions.executors.AndroidApiStateProviderExecutor
 import com.android.settings.appfunctions.executors.AndroidApiStateSetterExecutor
-import com.android.settings.appfunctions.executors.CatalystStateGetterExecutor
-import com.android.settings.appfunctions.executors.CatalystStateMetadataProviderExecutor
-import com.android.settings.appfunctions.executors.CatalystStateProviderExecutor
-import com.android.settings.appfunctions.executors.CatalystStateSetterExecutor
+import com.android.settings.appfunctions.executors.CatalystStateGetterV2Executor
+import com.android.settings.appfunctions.executors.CatalystStateMetadataV2ProviderExecutor
+import com.android.settings.appfunctions.executors.CatalystStateSetterV2Executor
+import com.android.settings.appfunctions.executors.CatalystV2StateProviderExecutor
 import com.android.settings.appfunctions.executors.DeviceStateExecutor
+import com.android.settings.flags.Flags
 import com.android.settings.metrics.AppFunctionMetricsLogger
 import com.android.settings.metrics.toMetricsId
 import com.android.settings.utils.getLocale
 import com.android.settingslib.metadata.AppFunctionMetricsLoggerInterface
+import com.android.settingslib.metadata.SettingsApiCallerSourceContext
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
 
 /**
  * An abstract [AppFunctionService] that provides device state information.
@@ -68,14 +81,19 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
 
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private val executionMutex = Mutex()
+    open val executionTimeoutMs: Long
+        get() =
+            Settings.Global.getLong(
+                applicationContext.contentResolver,
+                SETTING_EXECUTION_TIMEOUT_MS,
+                DEFAULT_EXECUTION_TIMEOUT_MS,
+            )
+
     open val deviceStateProviderExecutors: List<DeviceStateExecutor> by lazy {
         listOf(
-            CatalystStateProviderExecutor(
-                getSettingsCatalystConfig(),
-                applicationContext,
-                englishContext,
-            ),
-            AndroidApiStateProviderExecutor(applicationContext),
+            CatalystV2StateProviderExecutor(getSettingsCatalystConfig(), englishContext),
+            AndroidApiStateProviderExecutor(englishContext),
         )
     }
     val deviceStateProviderAggregator by lazy {
@@ -83,51 +101,61 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
     }
 
     open val deviceStateItemProviderExecutors: List<DeviceStateExecutor> by lazy {
-        listOf(CatalystStateGetterExecutor(applicationContext))
+        val executor = CatalystStateGetterV2Executor(englishContext)
+        listOf(executor)
     }
     val deviceStateItemProviderAggregator by lazy {
         DeviceStateItemProviderAggregator(deviceStateItemProviderExecutors)
     }
 
+    open val deviceStateScreenProviderExecutors: List<DeviceStateExecutor> by lazy {
+        val executor = CatalystStateGetterV2Executor(englishContext)
+        listOf(executor)
+    }
+    val deviceStateScreenProviderAggregator by lazy {
+        DeviceStateScreenProviderAggregator(deviceStateScreenProviderExecutors)
+    }
+
     open val deviceStateMetadataProviderExecutors: List<DeviceStateExecutor> by lazy {
-        listOf(
-            CatalystStateMetadataProviderExecutor(
-                getSettingsCatalystConfig(),
-                applicationContext,
-                englishContext,
-            ),
-            AndroidApiStateMetadataProviderExecutor(applicationContext),
-        )
+        val catalystMetadataExecutor = CatalystStateMetadataV2ProviderExecutor(englishContext)
+        listOf(catalystMetadataExecutor, AndroidApiStateMetadataProviderExecutor(englishContext))
     }
     val deviceStateMetadataProviderAggregator by lazy {
         DeviceStateMetadataProviderAggregator(deviceStateMetadataProviderExecutors)
     }
 
     open val deviceStateSetterExecutors: List<DeviceStateExecutor> by lazy {
-        listOf(
-            CatalystStateSetterExecutor(applicationContext),
-            AndroidApiStateSetterExecutor(applicationContext),
-        )
+        val catalystSetterExecutor = CatalystStateSetterV2Executor(applicationContext)
+        listOf(catalystSetterExecutor, AndroidApiStateSetterExecutor(applicationContext))
     }
     val deviceStateSetterAggregator by lazy {
         DeviceStateSetterAggregator(deviceStateSetterExecutors)
     }
 
-    open val aggregators by lazy {
-        mapOf(
-            DeviceStateAppFunctionType.GET_UNCATEGORIZED to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_STORAGE to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_BATTERY to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_MOBILE_DATA to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_NOTIFICATIONS to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_APPS to deviceStateProviderAggregator,
-            DeviceStateAppFunctionType.GET_METADATA to deviceStateMetadataProviderAggregator,
-            DeviceStateAppFunctionType.GET_DEVICE_STATE to deviceStateItemProviderAggregator,
-            DeviceStateAppFunctionType.SET_DEVICE_STATE to deviceStateSetterAggregator,
-            DeviceStateAppFunctionType.ADJUST_DEVICE_STATE_BY_PERCENTAGE to
-                deviceStateSetterAggregator,
-            DeviceStateAppFunctionType.OFFSET_DEVICE_STATE_BY_VALUE to deviceStateSetterAggregator,
-        )
+    open val aggregators: Map<DeviceStateAppFunctionType, DeviceStateAggregator> by lazy {
+        val map =
+            mutableMapOf(
+                DeviceStateAppFunctionType.GET_UNCATEGORIZED to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_STORAGE to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_BATTERY to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_MOBILE_DATA to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_NOTIFICATIONS to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_APPS to deviceStateProviderAggregator,
+                DeviceStateAppFunctionType.GET_METADATA to deviceStateMetadataProviderAggregator,
+                DeviceStateAppFunctionType.GET_DEVICE_STATE to deviceStateItemProviderAggregator,
+                DeviceStateAppFunctionType.SET_DEVICE_STATE to deviceStateSetterAggregator,
+                DeviceStateAppFunctionType.ADJUST_DEVICE_STATE_BY_PERCENTAGE to
+                    deviceStateSetterAggregator,
+                DeviceStateAppFunctionType.OFFSET_DEVICE_STATE_BY_VALUE to
+                    deviceStateSetterAggregator,
+            )
+        if (Flags.catalystMigration26q3()) {
+            map[DeviceStateAppFunctionType.GET_DEVICE_STATE_ITEMS] =
+                deviceStateItemProviderAggregator
+            map[DeviceStateAppFunctionType.GET_DEVICE_STATE_SCREENS] =
+                deviceStateScreenProviderAggregator
+        }
+        map
     }
 
     override fun onCreate() {
@@ -143,12 +171,15 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
         callback: OutcomeReceiver<ExecuteAppFunctionResponse, AppFunctionException>,
     ) {
         val appFunctionType = DeviceStateAppFunctionType.fromId(request.functionIdentifier)
+        val targetKeys =
+            appFunctionType?.let { extractTargetKeys(it, request.parameters) } ?: emptyList()
         if (appFunctionType == null) {
             metricsLogger.logAppFunctionError(
                 callingPackage,
                 ERROR_FUNCTION_NOT_FOUND,
                 applicationContext,
                 null,
+                targetKeys,
             )
             callback.onError(
                 AppFunctionException(
@@ -168,6 +199,7 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
                 ERROR_DENIED,
                 applicationContext,
                 appFunctionType.toMetricsId(),
+                targetKeys,
             )
 
             // Any code beyond this point will not execute
@@ -178,9 +210,20 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
                         "the device is locked.",
                 )
             )
+            return
         }
 
-        backgroundScope.launch(NonCancellable) {
+        // Use NonCancellable to ensure that once execution starts, it runs to completion
+        // even if the service is stopped or its parent scope is cancelled. This guarantees
+        // we always release the mutex, log metrics, and invoke the callback (preventing client
+        // hangs). Inside, we use a cancellable coroutineScope to still support client-triggered
+        // cancellation (via cancellationSignal) and timeouts (via withTimeout).
+        backgroundScope.launch(
+            NonCancellable +
+                SettingsApiCallerSourceContext(
+                    SettingsEnums.SETTINGS_API_CALLER_SOURCE_APP_FUNCTION
+                )
+        ) {
             Trace.beginAsyncSection("DeviceStateAppFunction ${request.functionIdentifier}", 0)
             Log.d(TAG, "device state app function ${request.functionIdentifier} called.")
             if (!aggregators.containsKey(appFunctionType)) {
@@ -189,6 +232,7 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
                     ERROR_FUNCTION_NOT_FOUND,
                     applicationContext,
                     appFunctionType.toMetricsId(),
+                    targetKeys,
                 )
                 // Any code beyond this point will not execute
                 callback.onError(
@@ -200,26 +244,62 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
                 return@launch
             }
             try {
-                val startMs = SystemClock.elapsedRealtime()
+                coroutineScope {
+                    val currentJob = coroutineContext[Job]
+                    cancellationSignal.setOnCancelListener { currentJob?.cancel() }
 
-                val responseData =
-                    aggregators[appFunctionType]!!.aggregate(
-                        appFunctionType,
-                        request.parameters,
-                        applicationContext.getLocale().toString(),
-                    )
-                val response = buildResponse(responseData)
-                callback.onResult(response)
+                    withTimeout(executionTimeoutMs) {
+                        executionMutex.withLock {
+                            if (cancellationSignal.isCanceled) {
+                                throw CancellationException()
+                            }
 
-                val executeDurationMs = SystemClock.elapsedRealtime() - startMs
-                Log.d(TAG, "app function ${request.functionIdentifier} fulfilled.")
+                            val startMs = SystemClock.elapsedRealtime()
 
-                metricsLogger.logAppFunction(
-                    appFunctionType.toMetricsId(),
+                            val responseData =
+                                aggregators[appFunctionType]!!.aggregate(
+                                    appFunctionType,
+                                    request.parameters,
+                                    applicationContext.getLocale().toString(),
+                                )
+
+                            val response = buildResponse(responseData)
+
+                            val executeDurationMs = SystemClock.elapsedRealtime() - startMs
+                            Log.d(TAG, "app function ${request.functionIdentifier} fulfilled.")
+
+                            metricsLogger.logAppFunction(
+                                appFunctionType.toMetricsId(),
+                                callingPackage,
+                                executeDurationMs,
+                                applicationContext,
+                                targetKeys,
+                            )
+
+                            callback.onResult(response)
+                        }
+                    }
+                }
+            } catch (e: TimeoutCancellationException) {
+                metricsLogger.logAppFunctionError(
                     callingPackage,
-                    executeDurationMs,
+                    ERROR_SYSTEM_ERROR,
                     applicationContext,
+                    appFunctionType.toMetricsId(),
+                    targetKeys,
                 )
+                Log.e(TAG, "device state app function ${request.functionIdentifier} timed out.")
+                callback.onError(AppFunctionException(ERROR_SYSTEM_ERROR, "Request timed out"))
+            } catch (e: CancellationException) {
+                metricsLogger.logAppFunctionError(
+                    callingPackage,
+                    ERROR_CANCELLED,
+                    applicationContext,
+                    appFunctionType.toMetricsId(),
+                    targetKeys,
+                )
+                Log.d(TAG, "device state app function ${request.functionIdentifier} cancelled.")
+                callback.onError(AppFunctionException(ERROR_CANCELLED, "Request cancelled"))
             } catch (e: Exception) {
                 // TODO(b/491141423): granular exceptions handle
                 metricsLogger.logAppFunctionError(
@@ -227,13 +307,14 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
                     ERROR_SYSTEM_ERROR,
                     applicationContext,
                     appFunctionType.toMetricsId(),
+                    targetKeys,
                 )
 
                 Log.e(TAG, "device state app function ${request.functionIdentifier} failed.", e)
 
                 // Any code beyond this point will not execute
                 callback.onError(
-                    AppFunctionException(ERROR_SYSTEM_ERROR, e.javaClass::class.java.toString())
+                    AppFunctionException(ERROR_SYSTEM_ERROR, e.message ?: e.javaClass.name)
                 )
             } finally {
                 Trace.endAsyncSection("DeviceStateAppFunction ${request.functionIdentifier}", 0)
@@ -242,17 +323,23 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
     }
 
     private fun buildResponse(responseData: Any): ExecuteAppFunctionResponse {
-        val jetpackDocument = androidx.appsearch.app.GenericDocument.fromDocumentClass(responseData)
-        val platformDocument =
-            GenericDocumentToPlatformConverter.toPlatformGenericDocument(jetpackDocument)
-        val result =
-            GenericDocument.Builder<GenericDocument.Builder<*>>("", "", "")
-                .setPropertyDocument(
-                    ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE,
-                    platformDocument,
-                )
-                .build()
-        return ExecuteAppFunctionResponse(result)
+        val resultBuilder = GenericDocument.Builder<GenericDocument.Builder<*>>("", "", "")
+        if (responseData is List<*>) {
+            val platformDocuments =
+                GenericDocumentToPlatformConverter.fromDocumentClassList(responseData)
+            resultBuilder.setPropertyDocument(
+                ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE,
+                *platformDocuments,
+            )
+        } else {
+            val platformDocument =
+                GenericDocumentToPlatformConverter.fromDocumentClass(responseData)
+            resultBuilder.setPropertyDocument(
+                ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE,
+                platformDocument,
+            )
+        }
+        return ExecuteAppFunctionResponse(resultBuilder.build())
     }
 
     private fun createEnglishContext(): Context {
@@ -266,11 +353,59 @@ abstract class AbstractDeviceStateAppFunctionService : AppFunctionService() {
         appFunctionType: DeviceStateAppFunctionType,
     ): Boolean {
         return params
-            .getPropertyDocument(appFunctionType.functionId + "Params")
-            ?.getPropertyBoolean("requestInitiatedWhileUnlocked") != true
+            .getPropertyDocument(appFunctionType.functionId + PARAMS_SUFFIX)
+            ?.getPropertyBoolean(PROPERTY_REQUEST_INITIATED_WHILE_UNLOCKED) != true
+    }
+
+    @VisibleForTesting
+    open fun extractTargetKeys(
+        appFunctionType: DeviceStateAppFunctionType,
+        params: GenericDocument,
+    ): List<String> {
+        val paramPropertyName = "${appFunctionType.functionId}$PARAMS_SUFFIX"
+        return when (appFunctionType) {
+            DeviceStateAppFunctionType.GET_DEVICE_STATE -> {
+                val doc = params.getPropertyDocument(paramPropertyName)
+                listOfNotNull(doc?.getPropertyString(PROPERTY_KEY))
+            }
+            DeviceStateAppFunctionType.SET_DEVICE_STATE,
+            DeviceStateAppFunctionType.OFFSET_DEVICE_STATE_BY_VALUE,
+            DeviceStateAppFunctionType.ADJUST_DEVICE_STATE_BY_PERCENTAGE -> {
+                runCatching {
+                        listOf(GenericDeviceStateItemSetterParams(appFunctionType, params).getKey())
+                    }
+                    .getOrDefault(emptyList())
+            }
+            DeviceStateAppFunctionType.GET_DEVICE_STATE_ITEMS -> {
+                params.getPropertyDocumentArray(paramPropertyName)?.mapNotNull {
+                    it.getPropertyString(PROPERTY_KEY)
+                } ?: emptyList()
+            }
+            DeviceStateAppFunctionType.GET_DEVICE_STATE_SCREENS -> {
+                params.getPropertyDocumentArray(paramPropertyName)?.mapNotNull {
+                    it.getPropertyString(PROPERTY_SCREEN_KEY)
+                } ?: emptyList()
+            }
+            DeviceStateAppFunctionType.GET_METADATA,
+            DeviceStateAppFunctionType.GET_UNCATEGORIZED,
+            DeviceStateAppFunctionType.GET_STORAGE,
+            DeviceStateAppFunctionType.GET_BATTERY,
+            DeviceStateAppFunctionType.GET_MOBILE_DATA,
+            DeviceStateAppFunctionType.GET_NOTIFICATIONS,
+            DeviceStateAppFunctionType.GET_APPS -> emptyList()
+        }
     }
 
     companion object {
         private const val TAG = "AbstractDeviceStateAppFunctionService"
+        private const val ERROR_MESSAGE_SERVICE_BUSY = "Service busy"
+        private const val DEFAULT_EXECUTION_TIMEOUT_MS = 30000L
+        private const val SETTING_EXECUTION_TIMEOUT_MS =
+            "com.android.settings.APP_FUNCTION_EXECUTION_TIMEOUT_MS"
+        private const val PARAMS_SUFFIX = "Params"
+        private const val PROPERTY_KEY = "key"
+        private const val PROPERTY_SCREEN_KEY = "screenKey"
+        private const val PROPERTY_REQUEST_INITIATED_WHILE_UNLOCKED =
+            "requestInitiatedWhileUnlocked"
     }
 }

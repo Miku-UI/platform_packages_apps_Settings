@@ -16,6 +16,8 @@
 
 package com.android.settings.notification;
 
+import static com.android.settings.Utils.getTargetFragment;
+
 import android.app.Dialog;
 import android.app.settings.SettingsEnums;
 import android.content.ComponentName;
@@ -65,7 +67,14 @@ public class NotificationAssistantDialogFragment extends InstrumentedDialogFragm
         final Bundle args = getArguments();
         final ComponentName cn = ComponentName.unflattenFromString(args
                 .getString(KEY_COMPONENT));
-        ConfigureNotificationSettings parent = (ConfigureNotificationSettings) getTargetFragment();
-        parent.enableNAS(cn);
+        if (getTargetFragment() instanceof ConfigureNotificationSettings) {
+            ConfigureNotificationSettings parent =
+                    (ConfigureNotificationSettings) getTargetFragment();
+            parent.enableNAS(cn);
+        } else if (getTargetFragment() instanceof IntelligencePreferenceFragment) {
+            IntelligencePreferenceFragment parent =
+                    (IntelligencePreferenceFragment) getTargetFragment();
+            parent.setNotificationAssistantGranted(cn);
+        }
     }
 }

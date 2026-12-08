@@ -1,0 +1,222 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.settings.security.simprotection;
+
+import static com.android.settings.core.BasePreferenceController.AVAILABLE;
+import static com.android.settings.core.BasePreferenceController.CONDITIONALLY_UNAVAILABLE;
+import static com.android.settings.core.BasePreferenceController.DISABLED_DEPENDENT_SETTING;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import android.app.Application;
+import android.telephony.SubscriptionInfo;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceScreen;
+
+import com.android.settings.R;
+import com.android.settings.security.simprotection.model.SimProtectionModeViewModel;
+import com.android.settings.testutils.shadow.ShadowAlertDialogCompat;
+import com.android.settingslib.utils.StringUtil;
+import com.android.settingslib.widget.SelectorWithWidgetPreference;
+
+import com.google.common.util.concurrent.Futures;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.androidx.fragment.FragmentController;
+
+import java.util.function.Consumer;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(shadows = {ShadowAlertDialogCompat.class})
+public class AutomaticSimProtectionModePreferenceControllerTest
+        extends BaseSimProtectionControllerTest {
+    private static final int SUBSCRIPTION_ID = 3;
+    public static final String PREFERENCE_KEY = "sim_protection_mode_automatic_key";
+
+    @Mock private AutoManagedSimPinHelper mAutoManagedSimPinHelper;
+
+    private AutomaticSimProtectionModePreferenceController mController;
+
+    @Mock private PreferenceScreen mScreen;
+
+    private SelectorWithWidgetPreference mPreference;
+
+    @Before
+    public void setUp() {
+        super.setUp();
+        ShadowAlertDialogCompat.reset();
+
+        SimPinTestFragment parent = new SimPinTestFragment();
+        mPreference = new SelectorWithWidgetPreference(mContext);
+        when(mScreen.findPreference(PREFERENCE_KEY)).thenReturn(mPreference);
+
+        Application app = (Application) mContext.getApplicationContext();
+        SimProtectionModeViewModel viewModel =
+                new SimProtectionModeViewModel(app, mAutoManagedSimPinHelper, mTelephonyManager);
+
+        parent.setViewModelProviderFactory(
+                new ViewModelProvider.Factory() {
+                    @NonNull
+                    @Override
+                    @SuppressWarnings("unchecked")
+                    public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+                        return (T) viewModel;
+                    }
+                });
+
+        FragmentController.setupFragment(
+                parent, FragmentActivity.class, /* containerViewId= */ 0, /* bundle= */ null);
+
+        when(mAutoManagedSimPinHelper.getSubscriptionIdForSlot(eq(0))).thenReturn(SUBSCRIPTION_ID);
+        when(mAutoManagedSimPinHelper.isAutoPinAllowed(SUBSCRIPTION_ID)).thenReturn(true);
+        when(mAutoManagedSimPinHelper.isAnySimProtectionEnabled(eq(SUBSCRIPTION_ID)))
+                .thenReturn(true);
+        when(mAutoManagedSimPinHelper.getPinAttemptsRemaining(anyInt()))
+                .thenReturn(Futures.immediateFuture(3));
+
+        mController =
+                new AutomaticSimProtectionModePreferenceController(
+                        mContext, PREFERENCE_KEY, mAutoManagedSimPinHelper);
+        mController.init(0, parent);
+        mController.obtainViewModel();
+        mController.setupObservers(parent);
+        mController.displayPreference(mScreen);
+    }
+
+    @Test
+    public void getAvailabilityStatus_deviceIsSecure() {
+        assertThat(mController.getAvailabilityStatus()).isEqualTo(AVAILABLE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_mainToggleOff_returnsConditionallyUnavailable() {
+        when(mAutoManagedSimPinHelper.isAnySimProtectionEnabled(eq(SUBSCRIPTION_ID)))
+                .thenReturn(false);
+        assertThat(mController.getAvailabilityStatus()).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_carrierNotAllowed() {
+        when(mAutoManagedSimPinHelper.isAutoPinAllowed(SUBSCRIPTION_ID)).thenReturn(false);
+        assertThat(mController.getAvailabilityStatus()).isEqualTo(CONDITIONALLY_UNAVAILABLE);
+    }
+
+    @Test
+    public void getAvailabilityStatus_deviceIsNotSecure() {
+        when(mKeyguardManager.isDeviceSecure()).thenReturn(false);
+        assertThat(mController.getAvailabilityStatus()).isEqualTo(DISABLED_DEPENDENT_SETTING);
+    }
+
+    @Test
+    public void getAvailabilityStatus_eSim() {
+        SubscriptionInfo.Builder builder = new SubscriptionInfo.Builder(mSubscriptionInfo);
+        builder.setEmbedded(true);
+
+        when(mSubscriptionManager.getActiveSubscriptionInfo(anyInt())).thenReturn(builder.build());
+        assertThat(mController.getAvailabilityStatus()).isEqualTo(DISABLED_DEPENDENT_SETTING);
+    }
+
+    @Test
+    public void isModeCurrentlyActive_platformManaged() {
+        when(mAutoManagedSimPinHelper.isPinAutoManagedForSubscription(eq(SUBSCRIPTION_ID)))
+                .thenReturn(true);
+
+        assertThat(mController.isModeCurrentlyActive()).isTrue();
+    }
+
+    @Test
+    public void isModeCurrentlyActive_manuallyManaged() {
+        when(mAutoManagedSimPinHelper.isPinAutoManagedForSubscription(eq(SUBSCRIPTION_ID)))
+                .thenReturn(false);
+
+        assertThat(mController.isModeCurrentlyActive()).isFalse();
+    }
+
+    @Test
+    public void onRadioButtonClicked_modeAlreadyActive_doesNothing() {
+        when(mAutoManagedSimPinHelper.isPinAutoManagedForSubscription(eq(SUBSCRIPTION_ID)))
+                .thenReturn(true);
+
+        mController.onRadioButtonClicked(null);
+        verify(mAutoManagedSimPinHelper, never())
+                .getCarrierPresetSimPin(eq(SUBSCRIPTION_ID), any(), any());
+    }
+
+    @Test
+    public void onRadioButtonClicked_modeIsNotYetActive_queriesPresetPin() {
+        when(mAutoManagedSimPinHelper.isPinAutoManagedForSubscription(eq(SUBSCRIPTION_ID)))
+                .thenReturn(false);
+
+        mController.onRadioButtonClicked(null);
+        verify(mAutoManagedSimPinHelper).getCarrierPresetSimPin(eq(SUBSCRIPTION_ID), any(), any());
+    }
+
+    @Test
+    public void onRadioButtonClicked_modeIsNotYetActive_noCarrierPresetPin_showsPinEntry() {
+        when(mAutoManagedSimPinHelper.isPinAutoManagedForSubscription(eq(SUBSCRIPTION_ID)))
+                .thenReturn(false);
+
+        mController.onRadioButtonClicked(null);
+        ArgumentCaptor<Consumer<String>> captor = ArgumentCaptor.forClass(Consumer.class);
+        verify(mAutoManagedSimPinHelper)
+                .getCarrierPresetSimPin(eq(SUBSCRIPTION_ID), any(), captor.capture());
+
+        Consumer<String> cb = captor.getValue();
+        cb.accept("");
+
+        AlertDialog alertDialog = getLatestAlertDialog();
+        assertThat(alertDialog.isShowing()).isTrue();
+        ShadowAlertDialogCompat shadowDialog = ShadowAlertDialogCompat.shadowOf(alertDialog);
+        assertThat(shadowDialog.getMessage().toString())
+                .isEqualTo(
+                        mContext.getString(R.string.where_to_find_sim_pin)
+                                + "\n\n"
+                                + StringUtil.getIcuPluralsString(
+                                        mContext,
+                                        3,
+                                        R.string.enter_sim_pin_to_continue_attempts_left));
+        assertThat(shadowDialog.getTitle().toString())
+                .isEqualTo(
+                        mContext.getString(R.string.change_to_automatic_unlock_title));
+    }
+
+    private AlertDialog getLatestAlertDialog() {
+        ShadowLooper.idleMainLooper();
+        AlertDialog shadowAlertDialog = ShadowAlertDialogCompat.getLatestAlertDialog();
+        assertThat(shadowAlertDialog).isNotNull();
+        return shadowAlertDialog;
+    }
+}

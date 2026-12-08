@@ -24,13 +24,11 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
-import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.settings.R
 import com.android.settings.spa.app.specialaccess.ComputerControlAgentPageModel
+import com.android.settingslib.spa.framework.util.formatString
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Rule
@@ -47,7 +45,6 @@ import org.mockito.kotlin.whenever
 class ComputerControlAgentPageProviderTest {
 
     @get:Rule val mockitoRule: MockitoRule = MockitoJUnit.rule()
-    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @Mock private lateinit var appOpsManager: AppOpsManager
     @Mock private lateinit var virtualDeviceManager: VirtualDeviceManager
@@ -88,68 +85,9 @@ class ComputerControlAgentPageProviderTest {
     }
 
     @Test
-    @DisableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
-    fun getSummary_perAppConsentDisabled_modeAllowed_returnsAlwaysAllowedString() {
-        val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(
-                appOpsManager.checkOpNoThrow(
-                    AppOpsManager.OP_COMPUTER_CONTROL,
-                    app.uid,
-                    app.packageName,
-                )
-            )
-            .thenReturn(AppOpsManager.MODE_ALLOWED)
-
-        val summary = listModel.getSummary(context, app)
-
-        assertThat(summary)
-            .isEqualTo(context.getString(R.string.computer_control_automation_always_allow))
-    }
-
-    @Test
-    @DisableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
-    fun getSummary_perAppConsentDisabled_modeIgnored_returnsDontAllowString() {
-        val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(
-                appOpsManager.checkOpNoThrow(
-                    AppOpsManager.OP_COMPUTER_CONTROL,
-                    app.uid,
-                    app.packageName,
-                )
-            )
-            .thenReturn(AppOpsManager.MODE_IGNORED)
-
-        val summary = listModel.getSummary(context, app)
-
-        assertThat(summary)
-            .isEqualTo(context.getString(R.string.computer_control_automation_dont_allow))
-    }
-
-    @Test
-    @DisableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
-    fun getSummary_perAppConsentDisabled_modeDefault_returnsAskString() {
-        val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(
-                appOpsManager.checkOpNoThrow(
-                    AppOpsManager.OP_COMPUTER_CONTROL,
-                    app.uid,
-                    app.packageName,
-                )
-            )
-            .thenReturn(AppOpsManager.MODE_DEFAULT)
-
-        val summary = listModel.getSummary(context, app)
-
-        assertThat(summary)
-            .isEqualTo(context.getString(R.string.computer_control_automation_ask_every_time))
-    }
-
-    @Test
-    @EnableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
     fun getSummary_perAppConsentEnabled_noAppsAllowed_returnsNoAppsAllowedString() {
         val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(consentManager.getAutomatableAppListForAgent(app.uid, app.packageName))
-            .thenReturn(arrayOf())
+        whenever(consentManager.getUserConsents(app.uid, app.packageName)).thenReturn(emptyMap())
 
         val summary = listModel.getSummary(context, app)
 
@@ -158,26 +96,41 @@ class ComputerControlAgentPageProviderTest {
     }
 
     @Test
-    @EnableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
     fun getSummary_perAppConsentEnabled_oneAppAllowed_returnsOneAppAllowedString() {
         val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(consentManager.getAutomatableAppListForAgent(app.uid, app.packageName))
-            .thenReturn(arrayOf("target.app"))
+        whenever(consentManager.getUserConsents(app.uid, app.packageName))
+            .thenReturn(mapOf("target.app" to ComputerControlConsentManager.ALLOWED))
 
         val summary = listModel.getSummary(context, app)
 
-        assertThat(summary).contains("1 app allowed")
+        assertThat(summary)
+            .isEqualTo(
+                context.formatString(
+                    R.string.computer_control_automation_apps_allowed,
+                    "count" to 1,
+                )
+            )
     }
 
     @Test
-    @EnableFlags(android.companion.virtualdevice.flags.Flags.FLAG_COMPUTER_CONTROL_PER_APP_CONSENT)
     fun getSummary_perAppConsentEnabled_multipleAppsAllowed_returnsCountString() {
         val app = mockApp("test.app", 123, hasPermission = true)
-        whenever(consentManager.getAutomatableAppListForAgent(app.uid, app.packageName))
-            .thenReturn(arrayOf("target.app1", "target.app2"))
+        whenever(consentManager.getUserConsents(app.uid, app.packageName))
+            .thenReturn(
+                mapOf(
+                    "target.app1" to ComputerControlConsentManager.ALLOWED,
+                    "target.app2" to ComputerControlConsentManager.ALLOWED,
+                )
+            )
 
         val summary = listModel.getSummary(context, app)
 
-        assertThat(summary).contains("2 apps allowed")
+        assertThat(summary)
+            .isEqualTo(
+                context.formatString(
+                    R.string.computer_control_automation_apps_allowed,
+                    "count" to 2,
+                )
+            )
     }
 }

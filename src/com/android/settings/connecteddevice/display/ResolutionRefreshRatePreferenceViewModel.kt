@@ -18,6 +18,7 @@ package com.android.settings.connecteddevice.display
 
 import android.app.Application
 import android.graphics.Point
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.SystemProperties
 import android.util.DisplayMetrics
@@ -33,9 +34,13 @@ import com.android.settings.core.instrumentation.SettingsStatsLog
 import com.android.settingslib.display.DisplayDensityConfiguration
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ResolutionRefreshRatePreferenceViewModel
 @JvmOverloads
@@ -44,6 +49,7 @@ constructor(
     private val displayId: Int,
     val injector: ConnectedDisplayInjector =
         ConnectedDisplayInjector(application.applicationContext),
+    private val backgroundDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AndroidViewModel(application) {
 
     data class UiState(
@@ -69,8 +75,7 @@ constructor(
     private var peakWidth: Int = 0
     private var peakHeight: Int = 0
     private var peakRefreshRate: Int = 0
-    private var physicalXDpi: Float = 0f
-    private var physicalYDpi: Float = 0f
+    private var currentActivePhysicalDpi = PhysicalDpi(0f, 0f)
     private var currentActivePhysicalWidth: Int = 0
     private var currentActivePhysicalHeight: Int = 0
     private var isRefreshRateSyncEnabled: Boolean = false
@@ -83,35 +88,55 @@ constructor(
     private val _confirmationDialogEvent = MutableLiveData<ConfirmationDialogEvent?>(null)
     val confirmationDialogEvent: LiveData<ConfirmationDialogEvent?> = _confirmationDialogEvent
 
+    private var pendingUpdateJob: Job? = null
+
     private val displayListener =
         object : ExternalDisplaySettingsConfiguration.DisplayListener() {
             override fun update(updatedDisplayId: Int) {
                 if (displayId != updatedDisplayId) return
 
-                val display = injector.getDisplay(displayId)
-                if (display == null) {
-                    // Let reloadData handles null display disconnection to clear UI states
-                    reloadData(null)
-                    return
-                }
+                pendingUpdateJob?.cancel()
+                pendingUpdateJob =
+                    viewModelScope.launch {
+                        // Offload display fetch
+                        val display =
+                            withContext(backgroundDispatcher) { injector.getDisplay(displayId) }
+                        if (display == null) {
+                            // Let reloadData handles null display disconnection to clear UI states
+                            reloadData(null)
+                            return@launch
+                        }
 
-                if (pendingTransaction?.handleDisplayUpdate(display) == true) {
-                    pendingTransaction = null
-                }
-                // If a transaction is still pending, skip reloadData to prevent UI flickering
-                if (pendingTransaction != null) {
-                    logDebug(
-                        "Display update received but hasn't matched target mode yet. " +
-                            "Skipping UI refresh."
-                    )
-                    return
-                }
-                // Ignore updating states until confirmation dialog is resolved
-                if (_confirmationDialogEvent.value != null) {
-                    logDebug("Ignoring display update event during confirmation dialog.")
-                    return
-                }
-                reloadData(display)
+                        if (
+                            pendingTransaction?.hasRequestedAndAppliedModeConverged(display) == true
+                        ) {
+                            pendingTransaction = null
+                        }
+                        // If a transaction is still pending, skip reloadData to prevent UI
+                        // flickering
+                        if (pendingTransaction != null) {
+                            logDebug(
+                                "Display update received but hasn't matched target mode yet. " +
+                                    "Skipping UI refresh."
+                            )
+                            return@launch
+                        }
+                        // Ignore updating states until confirmation dialog is resolved or if the
+                        // user has a pending selection
+                        val state = _uiState.value
+                        if (
+                            _confirmationDialogEvent.value != null ||
+                                (state != null &&
+                                    state.pendingMode.modeId != state.currentActiveMode.modeId)
+                        ) {
+                            logDebug(
+                                "Ignoring display update event during pending user selection or " +
+                                    "confirmation dialog."
+                            )
+                            return@launch
+                        }
+                        reloadData(display)
+                    }
             }
         }
 
@@ -128,18 +153,22 @@ constructor(
         private val previousMode: Mode,
         scope: CoroutineScope,
         private val onSuccess: (target: Mode, previous: Mode) -> Unit,
-        private val onFailure: (target: Mode, previous: Mode) -> Unit,
+        private val onFailure: (target: Mode, previous: Mode, lastSeen: Mode?) -> Unit,
     ) {
+        // The last display mode recorded from onDisplayUpdate during this mode change transaction
+        private var lastSeenMode: Mode? = null
+
         // Automatically start the "failure" timer upon creation
         private val timeoutJob =
             scope.launch {
                 delay(RESOLVING_MODE_CHANGE_WAIT_TIMEOUT.inWholeMilliseconds)
-                onFailure(targetMode, previousMode)
+                onFailure(targetMode, previousMode, lastSeenMode)
             }
 
         /** Checks if the current display mode matches target mode change */
-        fun handleDisplayUpdate(display: DisplayDevice): Boolean {
+        fun hasRequestedAndAppliedModeConverged(display: DisplayDevice): Boolean {
             val displayMode = display.mode ?: return false
+            lastSeenMode = displayMode
 
             if (displayMode.modeId == targetMode.modeId) {
                 timeoutJob.cancel()
@@ -165,6 +194,12 @@ constructor(
     override fun onCleared() {
         super.onCleared()
         injector.unregisterDisplayListener(displayListener)
+        if (_uiState.value?.isApplying == true) {
+            logInfo("User exit settings page during applying, reverting mode change")
+            injector.resetUserPreferredDisplayMode(displayId)
+        }
+        pendingTransaction?.cancel()
+        pendingTransaction = null
     }
 
     private fun reloadData(display: DisplayDevice? = injector.getDisplay(displayId)) {
@@ -180,12 +215,16 @@ constructor(
         }
         currentActivePhysicalWidth = currentActiveMode.physicalWidth
         currentActivePhysicalHeight = currentActiveMode.physicalHeight
+        currentActivePhysicalDpi = display.physicalDpi
         val supportedModes = display.supportedModes
         allowedModes =
-            supportedModes.filter { isAllowed(it, supportedModes) }.associateBy { it.modeId }
-        // Active mode might not be part of supported modes, but might have previously been set by
-        // the system and should still be displayed
-        allowedModes += (currentActiveMode.modeId to currentActiveMode)
+            (supportedModes.filter { isAllowed(it, supportedModes) } +
+                    // Active mode might not be part of supported modes, but might have previously
+                    // been set by the system and should still be displayed
+                    currentActiveMode)
+                .distinctBy { it.modeId }
+                .let { filterModesByHdrPreference(it, currentActiveMode) }
+                .associateBy { it.modeId }
 
         logInfo("Currently selected display mode: $currentActiveMode")
         val resolutionGroups =
@@ -230,8 +269,10 @@ constructor(
             logDebug("$mode width is above the allowed limit")
             return false
         }
-        val adjXDpi = mode.physicalWidth * physicalXDpi / currentActivePhysicalWidth
-        val adjYDpi = mode.physicalHeight * physicalYDpi / currentActivePhysicalHeight
+        val adjXDpi =
+            mode.physicalWidth * currentActivePhysicalDpi.dpiX / currentActivePhysicalWidth
+        val adjYDpi =
+            mode.physicalHeight * currentActivePhysicalDpi.dpiY / currentActivePhysicalHeight
 
         val densityForMode =
             DisplayDensityConfiguration.calculateBaseDensity(
@@ -272,6 +313,55 @@ constructor(
         return true
     }
 
+    private fun filterModesByHdrPreference(
+        filteredModes: List<Mode>,
+        activeMode: Mode,
+    ): List<Mode> {
+        if (!ConnectedDisplayInjector.isUserPreferredHdrModeEnabled()) return filteredModes
+
+        val hdrPreference = injector.getUserHdrPreference(displayId)
+        val hdrModes = filteredModes.filter { it.supportedHdrTypes.isNotEmpty() }
+
+        return filteredModes.filter { mode ->
+            if (mode.modeId == activeMode.modeId) {
+                return@filter true
+            }
+            // If the activeMode was initially set to differ with HDR preference (e.g. activeMode
+            // supports HDR even though SDR preference is set), then the `activeMode` should be
+            // respected, and we ignore its counterpart mode.
+            if (
+                mode.hasSameResolutionAs(activeMode) &&
+                    mode.hasSameRefreshRateAs(activeMode) &&
+                    mode.modeId != activeMode.modeId
+            ) {
+                return@filter false
+            }
+
+            if (hdrPreference == DisplayManager.HDR_PREFERENCE_SDR_ONLY) {
+                // Note on mode coverage: If HDR-mode splitting is on, HDR-supported modes will
+                // always have the SDR counterpart and will still provide full mode change coverage.
+                if (mode.supportedHdrTypes.isNotEmpty()) {
+                    return@filter false
+                }
+            } else if (hdrPreference == DisplayManager.HDR_PREFERENCE_HDR_ALLOWED) {
+                if (mode.supportedHdrTypes.isEmpty()) {
+                    // If this is an SDR mode, check if there's an HDR alternative for the same
+                    // res/refresh rate
+                    val hasHdrAlternative =
+                        hdrModes.any {
+                            it.modeId != mode.modeId &&
+                                it.hasSameResolutionAs(mode) &&
+                                it.hasSameRefreshRateAs(mode)
+                        }
+                    if (hasHdrAlternative) {
+                        return@filter false
+                    }
+                }
+            }
+            true
+        }
+    }
+
     private fun loadFilterConfiguration() {
         val res = getApplication<Application>().resources
         peakRefreshRate =
@@ -281,9 +371,6 @@ constructor(
         isRefreshRateSyncEnabled =
             res.getBoolean(com.android.internal.R.bool.config_refreshRateSynchronizationEnabled) ||
                 (!ConnectedDisplayInjector.isRefreshRateFlagsEnabled())
-        val physicalDpi = injector.getPhysicalDpi(displayId)
-        physicalXDpi = physicalDpi.first
-        physicalYDpi = physicalDpi.second
         val resolutionsArray = res.getIntArray(R.array.config_resolutionsShownOnExternalDisplay)
         allowedResolutions =
             resolutionsArray
@@ -365,17 +452,44 @@ constructor(
                         "Active modeId ${target.modeId} has matched the requested mode change, " +
                             "proceed with confirm dialog"
                     )
+                    updateState { it.copy(isApplying = false) }
                     _confirmationDialogEvent.value = ConfirmationDialogEvent(target, previous)
                 },
-                onFailure = { target, previous ->
-                    // Revert UI state, mode change request wasn't confirmed by DisplayManager to be
-                    // success. We treat request as rejected, and revert the UI states
+                onFailure = { target, previous, lastSeen ->
                     logWarn(
-                        "Active modeId ${previous.modeId} doesn't match with requested modeId " +
-                            "${previous.modeId} after timeout, reverting UI"
+                        "Active modeId ${lastSeen?.modeId} doesn't match with requested modeId " +
+                            "${target.modeId} after timeout (last seen mode: $lastSeen)"
                     )
                     pendingTransaction = null
-                    updateState { it.copy(isApplying = false, pendingMode = previous) }
+
+                    val convergedMode = lastSeen ?: previous
+                    if (!allowedModes.containsKey(convergedMode.modeId)) {
+                        allowedModes += (convergedMode.modeId to convergedMode)
+                    }
+
+                    if (convergedMode.modeId != previous.modeId) {
+                        logDebug(
+                            "Display converged to a different mode, showing confirmation dialog for: $convergedMode"
+                        )
+                        _confirmationDialogEvent.value =
+                            ConfirmationDialogEvent(convergedMode, previous)
+                        updateState {
+                            it.copy(
+                                isApplying = false,
+                                pendingMode = convergedMode,
+                                refreshRateItems = buildRefreshRateItems(convergedMode),
+                            )
+                        }
+                    } else {
+                        logDebug("Mode didn't change, reverting UI state to: $previous")
+                        updateState {
+                            it.copy(
+                                isApplying = false,
+                                pendingMode = previous,
+                                refreshRateItems = buildRefreshRateItems(previous),
+                            )
+                        }
+                    }
                 },
             )
 
@@ -400,6 +514,7 @@ constructor(
                 it.copy(
                     pendingMode = previousMode,
                     currentActiveMode = previousMode,
+                    refreshRateItems = buildRefreshRateItems(previousMode),
                     isApplying = false,
                 )
             }
@@ -413,10 +528,16 @@ constructor(
                 RefreshRateItem(resolutionSelectedMode.modeId, resolutionSelectedMode.refreshRate)
             )
         } else {
+            // Ensure the selected mode is prioritized over other modes with the same refresh rate
+            // during deduplication.
             allowedModes.values
                 .filter { it.hasSameResolutionAs(resolutionSelectedMode) }
-                .sortedByDescending { it.refreshRate }
-                .distinctBy { it.refreshRate }
+                .sortedWith(
+                    compareByDescending<Mode> { it.getNormalizedRefreshRate() }
+                        .thenByDescending { it.modeId == resolutionSelectedMode.modeId }
+                        .thenByDescending { it.refreshRate }
+                )
+                .distinctBy { it.getNormalizedRefreshRate() }
                 .map { it.toRefreshRateItem() }
         }
     }
@@ -455,7 +576,7 @@ constructor(
             ResolutionItem(this.physicalWidth, this.physicalHeight)
 
         private fun Mode.toRefreshRateItem(): RefreshRateItem =
-            RefreshRateItem(this.modeId, this.refreshRate)
+            RefreshRateItem(this.modeId, getNormalizedRefreshRate(this.refreshRate))
 
         private fun Mode.hasSameResolutionAs(other: Mode?): Boolean {
             if (other == null) return false
@@ -466,6 +587,20 @@ constructor(
         private fun Mode.hasSameResolutionAs(other: ResolutionItem): Boolean {
             return this.physicalWidth == other.physicalWidth &&
                 this.physicalHeight == other.physicalHeight
+        }
+
+        private fun Mode.hasSameRefreshRateAs(other: Mode?): Boolean {
+            if (other == null) return false
+            return this.getNormalizedRefreshRate() == other.getNormalizedRefreshRate()
+        }
+
+        private fun Mode.getNormalizedRefreshRate(): Float {
+            return getNormalizedRefreshRate(this.refreshRate)
+        }
+
+        private fun getNormalizedRefreshRate(refreshRate: Float): Float {
+            // Format to 2 decimal places using US locale to ensure it can be parsed back to float.
+            return String.format(java.util.Locale.US, "%.2f", refreshRate).toFloat()
         }
 
         private const val TAG = "ResRefreshRatePref"

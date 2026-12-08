@@ -188,6 +188,32 @@ public class AudioStreamsHelper {
                 .collect(toMap(Function.identity(), mLeBroadcastAssistant::getAllSources));
     }
 
+    /** Retrieves the program info for a specific broadcast ID. */
+    @Nullable
+    public String getProgramInfo(int broadcastId) {
+        if (mLeBroadcastAssistant == null) {
+            return null;
+        }
+        List<BluetoothDevice> devices =
+                getConnectedBluetoothDevices(mBluetoothManager, /* inSharingOnly= */ true);
+        for (BluetoothDevice device : devices) {
+            for (BluetoothLeBroadcastReceiveState state :
+                    mLeBroadcastAssistant.getAllSources(device)) {
+                if (state.getBroadcastId() == broadcastId) {
+                    String programInfo = state.getSubgroupMetadata().stream()
+                            .map(BluetoothLeAudioContentMetadata::getProgramInfo)
+                            .filter(i -> !Strings.isNullOrEmpty(i))
+                            .findFirst()
+                            .orElse(null);
+                    if (programInfo != null) {
+                        return programInfo;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Retrieves LocalBluetoothLeBroadcastAssistant. */
     @Nullable
     public LocalBluetoothLeBroadcastAssistant getLeBroadcastAssistant() {
@@ -373,12 +399,21 @@ public class AudioStreamsHelper {
         if (broadcastName != null && !broadcastName.isEmpty()) {
             return broadcastName;
         }
+        String programInfo = getProgramInfo(source);
+        return programInfo != null ? programInfo : "Broadcast Id: " + source.getBroadcastId();
+    }
+
+    /** Retrieves the program info from BluetoothLeBroadcastMetadata. */
+    @Nullable
+    static String getProgramInfo(BluetoothLeBroadcastMetadata source) {
         return source.getSubgroups().stream()
                 .map(subgroup -> subgroup.getContentMetadata().getProgramInfo())
                 .filter(programInfo -> !Strings.isNullOrEmpty(programInfo))
                 .findFirst()
-                .orElse("Broadcast Id: " + source.getBroadcastId());
+                .orElse(null);
     }
+
+
 
     static String getBroadcastName(BluetoothLeBroadcastReceiveState state) {
         return state.getSubgroupMetadata().stream()

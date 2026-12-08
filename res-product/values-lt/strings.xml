@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Šio įrenginio mikrofonas"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Nukreipkite garsus į klausos įrenginį ar telefono garsiakalbį"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Nukreipkite garsus į klausos įrenginį ar įrenginio garsiakalbį"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Pilka spalva reiškia, kad telefonas arba ausinės nepalaiko tos funkcijos"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Pilka spalva reiškia, kad įrenginys arba ausinės nepalaiko tos funkcijos"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Telefonas užšifruotas"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Įrenginys šifruotas"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Įrenginys šifruotas"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Jūsų vaiko telefonas gali būti atrakinamas, kai vaikas to neketina atlikti, pvz., kam nors palaikius jį prie vaiko piršto."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Jūsų vaiko planšetinis kompiuteris gali būti atrakinamas, kai vaikas to neketina atlikti, pvz., kam nors palaikius jį prie vaiko piršto."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Jūsų vaiko įrenginys gali būti atrakinamas, kai vaikas to neketina atlikti, pvz., kam nors palaikius jį prie vaiko piršto."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Jūsų vaiko įrenginys gali būti atrakinamas, kai vaikas to neketina atlikti, pvz., kam nors palaikius jį prie vaiko piršto."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Jūsų vaiko įrenginys gali būti atrakinamas, kai vaikas to neketina atlikti, pvz., kam nors uždėjus pirštą ant jutiklio.\n\nJei norite geriausių rezultatų, įsitikinkite, kad piršto atspaudo jutiklis švarus ir ant jo nėra nešvarumų."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Naudodami kontrolinį kodą atrakinkite planšetinį kompiuterį ar patvirtinkite savo tapatybę, pvz., kai prisijungiate prie programų"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Naudodami kontrolinį kodą atrakinkite įrenginį ar patvirtinkite savo tapatybę, pvz., kai prisijungiate prie programų"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Naudodami kontrolinį kodą atrakinkite telefoną ar patvirtinkite savo tapatybę, pvz., kai prisijungiate prie programų"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Atrakinti įrenginį"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Pasirinkote naudoti piršto atspaudą kaip vieną iš telefono atrakinimo būdų. Jei praleisite dabar, turėsite nustatyti funkciją vėliau. Nustatymas užtruks tik apie minutę."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Pasirinkote naudoti piršto atspaudą kaip vieną iš įrenginio atrakinimo būdų. Jei praleisite dabar, turėsite nustatyti funkciją vėliau. Nustatymas užtruks tik apie minutę."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Atrakinimo piešinys apsaugo pamestą ar pavogtą telefoną"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Atrakinimo piešinys apsaugo pamestą ar pavogtą įrenginį"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Atrakinimo piešinys apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Atrakinimo piešinys apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Atrakinimo piešinys apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Atrakinimo piešinys apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Atrakinimo piešinys apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Atrakinimo piešinys apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"PIN kodas apsaugo pamestą ar pavogtą telefoną"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"PIN kodas apsaugo pamestą ar pavogtą įrenginį"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"PIN kodas apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"PIN kodas apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"PIN kodas apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"PIN kodas apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"PIN kodas apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"PIN kodas apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Slaptažodis apsaugo pamestą ar pavogtą telefoną"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Slaptažodis apsaugo pamestą ar pavogtą įrenginį"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Slaptažodis apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Slaptažodis apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Slaptažodis apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Slaptažodis apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Slaptažodis apsaugo pamestą ar pavogtą telefoną.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Slaptažodis apsaugo pamestą ar pavogtą įrenginį.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Įrenginyje ištrinamas išsaugotas piršto atspaudo modelis. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Įrenginio apsaugos funkcijos nebus įjungtos. Negalėsite užtikrinti, kad kiti asmenys negalėtų pasinaudoti planšetiniu kompiuteriu, jei jis bus pavogtas ar nustatytas iš naujo arba jį pamesite."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Įrenginio apsaugos funkcijos nebus įjungtos. Negalėsite užtikrinti, kad kiti asmenys negalėtų pasinaudoti įrenginiu, jei jis bus pavogtas ar nustatytas iš naujo arba jį pamesite."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Įrenginio apsaugos funkcijos nebus įjungtos. Negalėsite užtikrinti, kad kiti asmenys negalėtų pasinaudoti telefonu, jei jis bus pavogtas ar nustatytas iš naujo arba jį pamesite."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Bendrinti planšetinio kompiuterio interneto ryšį per eternetą"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Bendrinti įrenginio interneto ryšį per eternetą"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Bendrinti įrenginio interneto ryšį per eternetą"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Naudodami viešosios interneto prieigos tašką ir įrenginį kaip modemą galite teikti internetą kitiems įrenginiams duomenų ryšiu. Be to, programos gali sukurti viešosios interneto prieigos tašką ir bendrinti turinį su netoliese esančiais įrenginiais."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Naudodami viešosios interneto prieigos tašką ir įrenginį kaip modemą galite teikti internetą kitiems įrenginiams tinklo ryšiu. Be to, programos gali sukurti viešosios interneto prieigos tašką ir bendrinti turinį su netoliese esančiais įrenginiais."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Naudodami viešosios interneto prieigos tašką ir įrenginį kaip modemą galite teikti internetą kitiems įrenginiams „Wi-Fi“ arba mobiliųjų duomenų ryšiu. Be to, programos gali sukurti viešosios interneto prieigos tašką ir bendrinti turinį su netoliese esančiais įrenginiais."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Naudodami viešosios interneto prieigos tašką ir įrenginį kaip modemą galite teikti internetą kitiems įrenginiams tinklo ryšiu. Be to, programos gali sukurti viešosios interneto prieigos tašką ir bendrinti turinį su netoliese esančiais įrenginiais."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Apie planšetinį kompiuterį"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Apie telefoną"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Apie įrenginį"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Pasiekus nustatytą apribojimą planšetiniame kompiuteryje bus išjungti mobiliojo ryšio duomenys.\n\nKadangi sunaudoti duomenys skaičiuojami pagal planšetinį kompiuterį ir operatorius gali apskaičiuoti kitaip, apsvarstykite galimybę nustatyti mažesnį apribojimą."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Pasiekus nustatytą apribojimą telefone bus išjungti mobiliojo ryšio duomenys.\n\nKadangi sunaudoti duomenys skaičiuojami pagal telefoną ir operatorius gali apskaičiuoti kitaip, apsvarstykite galimybę nustatyti mažesnį apribojimą."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Pasiekus nustatytą apribojimą įrenginyje bus išjungti mobiliojo ryšio duomenys.\n\nKadangi sunaudoti duomenys skaičiuojami pagal įrenginį ir operatorius gali apskaičiuoti kitaip, apsvarstykite galimybę nustatyti mažesnį apribojimą."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Bendrai naudokite įrenginį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Bendrai naudokite planšetinį kompiuterį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Bendrai naudokite telefoną pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Bendrai naudokite įrenginį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Bendrai naudokite įrenginį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Bendrai naudokite planšetinį kompiuterį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Bendrai naudokite telefoną pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Bendrai naudokite įrenginį pridėję naujų naudotojų. Kiekvienam naudotojui įrenginyje sukuriama asmeninė erdvė, kurioje rodomi tinkinti pagrindiniai ekranai, paskyros, programos, nustatymai ir daugiau."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Tik planšetinio kompiuterio savininkas gali tvarkyti naudotojus."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Tik telefono savininkas gali tvarkyti naudotojus."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Tik įrenginio savininkas gali tvarkyti naudotojus."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Tik įrenginio savininkas gali tvarkyti naudotojus."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Jūsų vieta ir duomenys dings iš šio planšetinio kompiuterio. Šio veiksmo anuliuoti negalima."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Jūsų vieta ir duomenys dings iš šio telefono. Šio veiksmo anuliuoti negalima."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Jūsų vieta ir duomenys dings iš šio įrenginio. Šio veiksmo anuliuoti negalima."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Atrakinimas pagal veidą"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Atrakinimas pagal veidą"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Atrakinimas pagal veidą, skirtas darbo profiliui"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Atrakinimo pagal veidą nustatymas"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Jei neįgaliesiems pritaikyta atrakinimo pagal veidą funkcija išjungta, kai kurie nustatymo veiksmai gali tinkamai neveikti su „TalkBack“."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Jei neįgaliesiems pritaikyta atrakinimo pagal veidą funkcija išjungta, kai kurie nustatymo veiksmai gali tinkamai neveikti su „TalkBack“."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Nepavyksta nustatyti atrakinimo pagal veidą"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Nepavyksta nustatyti atrakinimo pagal veidą"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Dar nepavyko nustatyti atrakinimo pagal veidą"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Dar nepavyko nustatyti atrakinimo pagal veidą"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Atrakinimo pagal veidą našumo tobulinimas"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Atrakinimo pagal veidą našumo tobulinimas"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Atrakinimo pagal veidą nustatymas iš naujo"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Tapatybės patikra apsaugo nuo nepageidaujamos prieigos prie programų. Dabar pasiekiama bet kurioje programoje, kurioje naudojamas atrakinimas piršto atspaudu arba pagal veidą."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Tapatybės patikra apsaugo nuo nepageidaujamos prieigos prie programų. Dabar pasiekiama bet kurioje programoje, kurioje naudojamas atrakinimas pagal veidą ir piršto atspaudu."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Failo perkėlimas"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Neriboti mobiliojo ryšio duomenys"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Neriboti mobiliojo ryšio ir matuojamo „Wi-Fi“ duomenys"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Atrakinę tiesiogiai eikite į paskutinį naudotą ekraną. Pranešimai nebus rodomi užrakinimo ekrane. Peržiūrėkite perbraukę žemyn iš viršaus."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Atrakinę tiesiogiai eikite į paskutinį naudotą ekraną. Pranešimai nebus rodomi užrakinimo ekrane."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Leisti šiame įrenginyje vykdyti imituojamo modemo paslaugą atliekant stebimumo ir vertinamumo bandymą. Neįgalinkite to įprastai naudojant telefoną"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Leisti šiame įrenginyje vykdyti imituojamo modemo paslaugą atliekant stebimumo ir vertinamumo bandymą. Neįgalinkite to įprastai naudojant įrenginį"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas, ir naudoti palaikomas programas. Telefonas bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas, ir naudoti palaikomas programas. Įrenginys bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas, ir naudoti duomenis programoms. Telefonas bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas, ir naudoti duomenis programoms. Įrenginys bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas. Telefonas bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Galite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas. Įrenginys bus iš naujo prijungtas prie mobiliojo ryšio tinklo, kai šis bus pasiekiamas."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Kai telefonas prisijungs, galėsite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Kai įrenginys prisijungs, galėsite siųsti teksto pranešimą bet kam, įskaitant pagalbos tarnybas."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Telefone palaikomos programos"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Įrenginyje palaikomos programos"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Telefone palaikomos programos"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Įrenginyje palaikomos programos"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Nustatymas išjungtas, nes įrenginys nutildytas"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Nustatymas išjungtas, nes įrenginys nutildytas"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Jei norite sužinoti laiką, peržiūrėti pranešimus ir kitą informaciją, dukart palieskite ekraną."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Jei norite sužinoti laiką, peržiūrėti pranešimus ir kitą informaciją, dukart palieskite ekraną."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Jei norite sužinoti laiką, peržiūrėti pranešimus ir kitą informaciją, palieskite ekraną."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Jei norite sužinoti laiką, peržiūrėti pranešimus ir kitą informaciją, palieskite ekraną."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Prisegta dabartinė programa liks rodinyje tol, kol ją atsegsite. Šią funkciją galima naudoti, pavyzdžiui, leidžiant patikimam draugui žaisti konkretų žaidimą."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Prisegta dabartinė programa liks rodinyje tol, kol ją atsegsite. Šią funkciją galima naudoti, pavyzdžiui, leidžiant patikimam draugui žaisti konkretų žaidimą."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Pagalbinės programos gali padėti atsižvelgdamos į peržiūrimo ekrano informaciją. Kai kurios programos palaiko tiek paleidimo priemonę, tiek įvesties balsu paslaugas, kad teiktų integruotą pagalbą."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Pagalbinės programos gali padėti atsižvelgdamos į peržiūrimo ekrano informaciją. Kai kurios programos palaiko tiek paleidimo priemonę, tiek įvesties balsu paslaugas, kad teiktų integruotą pagalbą."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Suderinamo įrenginio prijungimas"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Suderinamo įrenginio prijungimas"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Padeda tam tikriems įrenginiams, pvz., klausos aparatams, prisijungti sumažinant garso kokybę"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Padeda tam tikriems įrenginiams, pvz., klausos aparatams, prisijungti sumažinant garso kokybę"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Likęs akumuliatoriaus veikimo laikas yra apytikslis ir gali pasikeisti atsižvelgiant į naudojimą"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Likęs akumuliatoriaus veikimo laikas yra apytikslis ir gali pasikeisti atsižvelgiant į naudojimą"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Akumuliatoriaus tausojimo priemonė įjungiama, jei numatoma, kad akumuliatorius išsikraus iki kito įprastai atliekamo įkrovimo"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Akumuliatoriaus tausojimo priemonė įjungiama, jei numatoma, kad akumuliatorius išsikraus iki kito įprastai atliekamo įkrovimo"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Akumuliatoriaus tausojimo priemonė išjungiama, kai akumuliatoriaus įkrovimo lygis viršija <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Akumuliatoriaus tausojimo priemonė išjungiama, kai akumuliatoriaus įkrovimo lygis viršija <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Atrakinimo metodai"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Atrakinimo metodai"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Prisijungta prie šifruoto tinklo"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Prisijungta prie šifruoto tinklo"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Įjungti fotoaparato blykstę arba ekraną gavus pranešimų ar nuskambėjus signalui"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Įjungti fotoaparato blykstę arba ekraną gavus pranešimų ar nuskambėjus signalui"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, skyra, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, skyra, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Jei pamiršite ekrano užraktą, IT administratorius negalės nustatyti jo iš naujo."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Jei pamiršite ekrano užraktą, IT administratorius negalės nustatyti jo iš naujo."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Jei norite atrakinti ekraną, reikia nupiešti atrakinimo piešinį"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Jei norite atrakinti ekraną, reikia nupiešti atrakinimo piešinį"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Kai įrenginys atrakintas, pranešimai rodomi kaip reklamjuostė ekrano viršuje"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Kai įrenginys atrakintas, pranešimai rodomi kaip reklamjuostė ekrano viršuje"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Patraukite viršutinę ekrano dalį žemyn, kad būtų lengviau pasiekti viena ranka"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Patraukite viršutinę ekrano dalį žemyn, kad būtų lengviau pasiekti viena ranka"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Įjungimo meniu:\nvienu metu paspauskite maitinimo mygtuką ir garsumo didinimo mygtuką"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Įjungimo meniu:\nvienu metu paspauskite maitinimo mygtuką ir garsumo didinimo mygtuką"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Atrakinimo metodai"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Atrakinimo metodai"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Radijas išjungtas"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Radijas išjungtas"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Padarykite ekraną blankesnį, kad būtų patogiau skaityti"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Padarykite ekraną blankesnį, kad būtų patogiau skaityti"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Dėl kainodaros kreipkitės į tinklo paslaugų teikėją."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Dėl kainodaros kreipkitės į tinklo paslaugų teikėją."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"ekrano tankis, ekrano mastelio keitimas, mastelis, mastelio nustatymas"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"ekrano tankis, ekrano mastelio keitimas, mastelis, mastelio nustatymas"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Negalima naudoti įrenginio kaip modemo arba viešosios interneto prieigos taškų, kai įjungta Duomenų taupymo priemonė"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Negalima naudoti įrenginio kaip modemo arba viešosios interneto prieigos taškų, kai įjungta Duomenų taupymo priemonė"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Įrenginio apsaugos funkcijos neveiks be ekrano užrakto.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Įrenginio apsaugos funkcijos neveiks be ekrano užrakto.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Be to, jūsų veido modelis bus visam laikui saugiai ištrintas. Negalėsite naudoti veido ar piršto atspaudo tapatybei nustatyti programose."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Įrenginio apsaugos funkcijos neveiks be ekrano užrakto.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Be to, įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Įrenginio apsaugos funkcijos neveiks be ekrano užrakto.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Be to, įrenginyje išsaugotas piršto atspaudo modelis ištrinamas. Negalėsite naudoti piršto atspaudo tapatybei nustatyti programose."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Galite tinkinti šį įrenginį pagal savo poreikius. Vėliau šias pritaikomumo funkcijas galite pakeisti nustatymuose."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Galite tinkinti šį įrenginį pagal savo poreikius. Vėliau šias pritaikomumo funkcijas galite pakeisti nustatymuose."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Įvestis ir išvestis balsu"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Įvestis ir išvestis balsu"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Įvesties ir išvesties balsu nustatymai"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Įvesties ir išvesties balsu nustatymai"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Įvesties balsu nustatymai"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Įvesties balsu nustatymai"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Įvestis balsu"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Įvestis balsu"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Ši įvesties balsu paslauga galės nuolat stebėti balsą ir jūsų vardu valdyti balsu valdomas programas. Ją teikia programa <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Įgalinti šios paslaugos naudojimą?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Ši įvesties balsu paslauga galės nuolat stebėti balsą ir jūsų vardu valdyti balsu valdomas programas. Ją teikia programa <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Įgalinti šios paslaugos naudojimą?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Įvesties balsu paslaugos"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Įvesties balsu paslaugos"</string>
 </resources>

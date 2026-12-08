@@ -24,7 +24,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import android.provider.Settings.Global
@@ -95,13 +97,6 @@ class SupervisionAppStoreFiltersScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
-    fun flagEnabled() {
-        assertThat(supervisionAppStoreFiltersScreen.isFlagEnabled(context)).isTrue()
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
     fun topIntroExists() {
         supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
             val topIntroPreference =
@@ -113,25 +108,37 @@ class SupervisionAppStoreFiltersScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
     fun preferenceGroupExists() {
+        addAppStoreActivity(
+            componentName = ComponentName("com.example.appstore", "Activity"),
+            label = "App Store",
+            hasInstallPackagesPermission = true,
+            iconId = R.drawable.ic_apps_library,
+        )
         supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
             val preferenceGroup =
                 fragment.findPreference<PreferenceGroup>(
                     SupervisionAppStoreFiltersScreen.SUPERVISION_APP_STORE_FILTERS_GROUP
                 )
             assertThat(preferenceGroup).isNotNull()
+            assertThat(preferenceGroup!!.isVisible).isTrue()
         }
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
     fun footerPreference() {
+        addAppStoreActivity(
+            componentName = ComponentName("com.example.appstore", "Activity"),
+            label = "App Store",
+            hasInstallPackagesPermission = true,
+            iconId = R.drawable.ic_apps_library,
+        )
         supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
             val footerPreference: FooterPreference =
                 fragment.findPreference(SupervisionAppStoreFiltersFooterPreference.KEY)!!
 
             assertThat(footerPreference).isNotNull()
+            assertThat(footerPreference.isVisible).isTrue()
             val context = footerPreference.context
             val learnMoreLink =
                 context.getString(R.string.supervision_app_store_filters_learn_more_link)
@@ -175,7 +182,32 @@ class SupervisionAppStoreFiltersScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
+    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_ZERO_STATE_PREFERENCE)
+    fun noAppStores_showsZeroState_hidesGroupAndFooter() {
+        supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
+            val preferenceGroup =
+                fragment.findPreference<PreferenceGroup>(
+                    SupervisionAppStoreFiltersScreen.SUPERVISION_APP_STORE_FILTERS_GROUP
+                )
+            val footerPreference =
+                fragment.findPreference<Preference>(SupervisionAppStoreFiltersFooterPreference.KEY)
+            val zeroStatePreference =
+                fragment.findPreference<Preference>(
+                    SupervisionAppStoreFiltersZeroStatePreference.KEY
+                )
+            val topIntroPreference =
+                fragment.findPreference<TopIntroPreference>(
+                    SupervisionAppStoreFiltersTopIntroPreference.KEY
+                )
+
+            assertThat(preferenceGroup?.isVisible).isFalse()
+            assertThat(footerPreference?.isVisible).isFalse()
+            assertThat(topIntroPreference?.isVisible).isFalse()
+            assertThat(zeroStatePreference?.isVisible).isTrue()
+        }
+    }
+
+    @Test
     fun getAppStoreFiltersEntries_findsAppsWithPermission() {
         val appWithPermissionPackage = "com.example.goodapp"
         val appWithPermissionLabel = "Good App Store"
@@ -241,7 +273,6 @@ class SupervisionAppStoreFiltersScreenTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_SCREEN)
     fun onAppStorePreferenceClick_launchesIntent() {
         val appPackage = "com.example.appstore"
         val appClass = "com.example.appstore.SettingsActivity"
@@ -275,6 +306,69 @@ class SupervisionAppStoreFiltersScreenTest {
 
             assertThat(startedIntent.component?.packageName).isEqualTo(appPackage)
             assertThat(startedIntent.component?.className).isEqualTo(appClass)
+        }
+    }
+
+    @Test
+    fun getLaunchIntent_returnsCorrectIntent() {
+        val intent = supervisionAppStoreFiltersScreen.getLaunchIntent(context, null)
+
+        assertThat(intent).isNotNull()
+        assertThat(intent?.component?.className)
+            .isEqualTo(SupervisionAppStoreFiltersActivity::class.java.name)
+    }
+
+    @Test
+    fun getAppStoreFiltersEntries_skipsDisabledActivities() {
+        val appPackage = "com.example.disabledapp"
+        val appClass = "com.example.disabledapp.AppFilterSettingsActivity"
+        val componentName = ComponentName(appPackage, appClass)
+
+        addAppStoreActivity(
+            componentName = componentName,
+            label = "Disabled App Store",
+            hasInstallPackagesPermission = true,
+            iconId = R.drawable.ic_apps_library,
+        )
+
+        // Disable the activity
+        context.packageManager.setComponentEnabledSetting(
+            componentName,
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP
+        )
+
+        supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
+            val preferenceGroup =
+                fragment.findPreference<PreferenceGroup>(
+                    SupervisionAppStoreFiltersScreen.SUPERVISION_APP_STORE_FILTERS_GROUP
+                )
+            assertThat(preferenceGroup).isNotNull()
+
+            // The disabled app should not be added to the preference group
+            val pref = preferenceGroup!!.findPreference<Preference>(appPackage)
+            assertThat(pref).isNull()
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_ENABLE_APP_STORE_FILTERS_ZERO_STATE_PREFERENCE)
+    fun flagDisabled_showsGroup_hidesZeroState() {
+        supervisionAppStoreFiltersScreen.launchFragmentScenario().onFragment { fragment ->
+            val preferenceGroup =
+                fragment.findPreference<PreferenceGroup>(
+                    SupervisionAppStoreFiltersScreen.SUPERVISION_APP_STORE_FILTERS_GROUP
+                )
+            val zeroStatePreference =
+                fragment.findPreference<Preference>(
+                    SupervisionAppStoreFiltersZeroStatePreference.KEY
+                )
+
+            // When flag is disabled, the zero state preference is not added to the hierarchy
+            assertThat(zeroStatePreference).isNull()
+
+            // The preference group should be present
+            assertThat(preferenceGroup).isNotNull()
         }
     }
 

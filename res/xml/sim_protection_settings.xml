@@ -18,30 +18,42 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:title="@string/automatic_sim_lock_protection">
 
+    <com.android.settings.widget.SettingsMainSwitchPreference
+        android:key="sim_pin_auto_management_toggle_inner"
+        android:title="@string/sim_auto_pin_management_toggle"
+        settings:controller="com.android.settings.security.simprotection.SimPinProtectionToggleController" />
+
     <PreferenceCategory
         android:key="radiobutton_group"
-        android:title="@string/choose_sim_pin_protection_mode">
-        <com.android.settingslib.widget.SelectorWithWidgetPreference
-            android:key="sim_protection_mode_manual_key"
-            android:title="@string/sim_pin_protection_mode_manual"
-            settings:controller="com.android.settings.security.ManualSimProtectionModePreferenceController"
-            />
+        android:title="@string/choose_sim_pin_protection_mode"
+        settings:controller="com.android.settings.widget.PreferenceCategoryController">
         <com.android.settingslib.widget.SelectorWithWidgetPreference
             android:key="sim_protection_mode_automatic_key"
             android:title="@string/sim_pin_protection_mode_automatic"
-            settings:controller="com.android.settings.security.AutomaticSimProtectionModePreferenceController"
+            android:summary="@string/sim_pin_protection_mode_automatic_summary"
+            settings:controller="com.android.settings.security.simprotection.AutomaticSimProtectionModePreferenceController"
+            />
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="sim_protection_mode_manual_key"
+            android:title="@string/sim_pin_protection_mode_manual"
+            android:summary="@string/sim_pin_protection_mode_manual_summary"
+            settings:controller="com.android.settings.security.simprotection.ManualSimProtectionModePreferenceController"
             />
     </PreferenceCategory>
 
-    <Preference
-        android:key="show_platform_managed_sim_pin_key"
-        android:title="@string/sim_display_platform_managed_pin_title"
-        settings:controller="com.android.settings.security.ShowAutoManagedSimPinController"
-        />
+    <com.android.settingslib.widget.UntitledPreferenceCategory>
+        <Preference
+            android:key="change_manually_managed_sim_pin"
+            android:title="@string/sim_pin_change"
+            android:summary="@string/sim_pin_change_summary"
+            settings:controller="com.android.settings.security.simprotection.ChangeSimPinPreferenceController"
+            />
 
-    <Preference
-        android:key="change_manually_managed_sim_pin"
-        android:title="@string/sim_pin_change"
-        settings:controller="com.android.settings.security.ChangeSimPinPreferenceController"
-        />
+        <Preference
+            android:key="show_platform_managed_sim_pin_key"
+            android:title="@string/sim_display_platform_managed_pin_title"
+            android:summary="@string/sim_display_platform_managed_pin_summary"
+            settings:controller="com.android.settings.security.simprotection.ShowAutoManagedSimPinController"
+            />
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
 </PreferenceScreen>

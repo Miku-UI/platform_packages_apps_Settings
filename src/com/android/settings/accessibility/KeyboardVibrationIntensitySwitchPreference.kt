@@ -15,14 +15,16 @@
  */
 package com.android.settings.accessibility
 
+import android.app.settings.SettingsEnums
 import android.content.Context
 import android.os.VibrationAttributes
 import android.os.vibrator.Flags
 import android.provider.Settings.System.KEYBOARD_VIBRATION_INTENSITY
 import com.android.settings.R
+import com.android.settings.metrics.PreferenceActionMetricsProvider
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.ReadWritePermit
+import com.android.settingslib.metadata.preferencesapi.Stability
 
 /** Accessibility settings for keyboard vibration, as a switch toggle. */
 // LINT.IfChange
@@ -41,7 +43,12 @@ class KeyboardVibrationIntensitySwitchPreference(
         vibrationUsage = VibrationAttributes.USAGE_IME_FEEDBACK,
         title = R.string.accessibility_keyboard_vibration_title,
     ),
+    PreferenceActionMetricsProvider,
     PreferenceAvailabilityProvider {
+
+    override val preferenceActionMetrics: Int
+        get() = SettingsEnums.ACTION_KEYBOARD_VIBRATION_INTENSITY_CHANGED
+
     override val keywords: Int
         get() = R.string.keywords_keyboard_vibration
 
@@ -57,16 +64,20 @@ class KeyboardVibrationIntensitySwitchPreference(
     override val availabilityDescription =
         "The device must support keyboard vibration intensity settings."
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean {
-        val isVibrationSupported = context.resources.getBoolean(
-            com.android.internal.R.bool.config_keyboardVibrationSettingsSupported
-        )
-        val isIntensitySupported = context.resources.getBoolean(
-            com.android.internal.R.bool.config_keyboardVibrationSettingsIntensitySupported
-        )
-        return isVibrationSupported && isIntensitySupported && Flags.keyboardIntensitySliderEnabled()
+        val isVibrationSupported =
+            context.resources.getBoolean(
+                com.android.internal.R.bool.config_keyboardVibrationSettingsSupported
+            )
+        val isIntensitySupported =
+            context.resources.getBoolean(
+                com.android.internal.R.bool.config_keyboardVibrationSettingsIntensitySupported
+            )
+        return isVibrationSupported &&
+            isIntensitySupported &&
+            Flags.keyboardIntensitySliderEnabled()
     }
 }
 // LINT.ThenChange(KeyboardVibrationIntensitySwitchPreferenceController.java)

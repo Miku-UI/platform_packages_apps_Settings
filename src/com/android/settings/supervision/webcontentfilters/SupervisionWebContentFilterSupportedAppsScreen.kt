@@ -30,8 +30,6 @@ import com.android.settings.supervision.ipc.SupportedApp
 import com.android.settingslib.HelpUtils
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.datastore.SettingsStore
-import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.metadata.PreferenceLifecycleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
@@ -48,11 +46,7 @@ import kotlinx.coroutines.withContext
 
 /** Abstract base class for screens displaying supported apps for web content filters. */
 abstract class SupervisionWebContentFilterSupportedAppsScreen :
-    PreferenceScreenMixin,
-    PreferenceLifecycleProvider,
-    PreferenceTitleProvider,
-    PreferenceBinding,
-    PreferenceAvailabilityProvider {
+    PreferenceScreenMixin, PreferenceLifecycleProvider, PreferenceTitleProvider, PreferenceBinding {
     protected var supportedApps: List<SupportedApp> = emptyList()
     private var supervisionClient: SupervisionMessengerClient? = null
     private var settingsStore: SettingsStore? = null
@@ -62,7 +56,9 @@ abstract class SupervisionWebContentFilterSupportedAppsScreen :
         StringUtil.getIcuPluralsString(
             context,
             supportedApps.size,
-            R.string.supervision_web_content_filters_switch_summary,
+            if (Flags.updateWebContentFiltersSupportedAppsTitle())
+                R.string.supervision_web_content_filters_supported_apps_title
+            else R.string.supervision_web_content_filters_switch_summary,
         )
 
     /** The key used to fetch the list of supported apps from [SupervisionMessengerClient]. */
@@ -72,12 +68,6 @@ abstract class SupervisionWebContentFilterSupportedAppsScreen :
     abstract val settingsKey: String
 
     override fun isEnabled(context: Context): Boolean = isFilterEnabled()
-
-    override val availabilityDescription = "The device must support the new supervision settings UI."
-
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
-
-    override fun isAvailable(context: Context) = Flags.enableSupervisionSettingsUiUpdates()
 
     override val indexable
         get() = true
@@ -155,25 +145,24 @@ abstract class SupervisionWebContentFilterSupportedAppsScreen :
     private suspend fun filterSupportedApps(
         context: Context,
         supportedApps: List<SupportedApp>,
-    ): List<SupportedApp> =
-        supportedApps.ifEmpty {
-            (supervisionClient?.getSupportedApps(listOf(supportedAppsKey))?.get(supportedAppsKey)
-                    ?: emptyList())
-                .filter { it.packageName != null }
-                .filter { supportedApp ->
-                    val packageName = supportedApp.packageName!!
-                    try {
-                        context.packageManager.getApplicationInfo(packageName, 0)
-                        true
-                    } catch (e: PackageManager.NameNotFoundException) {
-                        Log.d(TAG, "Package not found for supported app, skipping: $packageName", e)
-                        false
-                    } catch (e: Exception) {
-                        Log.d(TAG, "Exception thrown for supported app, skipping: $packageName", e)
-                        false
-                    }
+    ): List<SupportedApp> = supportedApps.ifEmpty {
+        (supervisionClient?.getSupportedApps(listOf(supportedAppsKey))?.get(supportedAppsKey)
+                ?: emptyList())
+            .filter { it.packageName != null }
+            .filter { supportedApp ->
+                val packageName = supportedApp.packageName!!
+                try {
+                    context.packageManager.getApplicationInfo(packageName, 0)
+                    true
+                } catch (e: PackageManager.NameNotFoundException) {
+                    Log.d(TAG, "Package not found for supported app, skipping: $packageName", e)
+                    false
+                } catch (e: Exception) {
+                    Log.d(TAG, "Exception thrown for supported app, skipping: $packageName", e)
+                    false
                 }
-        }
+            }
+    }
 
     private fun addSupportedAppsPreferences(context: PreferenceLifecycleContext) {
         val fragmentInstance = context.lifecycleOwner
@@ -189,8 +178,7 @@ abstract class SupervisionWebContentFilterSupportedAppsScreen :
                     .let {
                         addPreference(it)
                         if (
-                            Flags.enableSupervisionSettingsUiUpdates() &&
-                                (supportedApp.learnMoreLink != null) &&
+                            (supportedApp.learnMoreLink != null) &&
                                 fragmentInstance is CatalystFragment
                         ) {
                             fragmentInstance.attachFooter(

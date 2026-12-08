@@ -109,23 +109,9 @@
     <item msgid="7468449584777730187">"Dobro"</item>
     <item msgid="202124107702016530">"Odlično"</item>
   </string-array>
-  <string-array name="wifi_peap_phase2_entries">
-    <item msgid="8082624033981656770">"MSCHAPv2"</item>
-    <item msgid="4182817453412578800">"GTC"</item>
-  </string-array>
-  <string-array name="wifi_peap_phase2_entries_with_sim_auth">
-    <item msgid="5943169794516984261">"MSCHAPv2"</item>
-    <item msgid="2379904471264702148">"GTC"</item>
-    <item msgid="5248162884898921025">"SIM"</item>
-    <item msgid="3148964951886919224">"AKA"</item>
-    <item msgid="8987072060394684912">"AKA\'"</item>
-  </string-array>
-  <string-array name="wifi_ttls_phase2_entries">
-    <item msgid="7970149422845752634">"PAP"</item>
-    <item msgid="5204890303748068014">"MSCHAP"</item>
-    <item msgid="2210309879499032393">"MSCHAPv2"</item>
-    <item msgid="6686694694122598353">"GTC"</item>
-  </string-array>
+    <!-- no translation found for wifi_peap_phase2_entries:0 (216057524135120526) -->
+    <!-- no translation found for wifi_peap_phase2_entries_with_sim_auth:0 (7299975321525223825) -->
+    <!-- no translation found for wifi_ttls_phase2_entries:0 (155063150538826206) -->
   <string-array name="wifi_ip_settings">
     <item msgid="6665889765350160154">"DHCP"</item>
     <item msgid="6215795691318745695">"Statično"</item>
@@ -373,6 +359,18 @@
     <item msgid="4434319706635379779">"Kritična"</item>
     <item msgid="7582717864806562725">"?"</item>
   </string-array>
+    <!-- no translation found for color_filter_mode_names:0 (1371062195801038277) -->
+    <!-- no translation found for color_filter_mode_names:1 (7792834706388041802) -->
+    <!-- no translation found for color_filter_mode_names:2 (710093418454350037) -->
+    <!-- no translation found for color_filter_mode_names:3 (4347003279048256009) -->
+    <!-- no translation found for color_filter_mode_names:4 (2293045810894991691) -->
+    <!-- no translation found for color_filter_mode_names:5 (1393142365909723022) -->
+    <!-- no translation found for color_filter_mode_names:6 (5546598954430463173) -->
+    <!-- no translation found for color_filter_mode_names:7 (3716097892711020352) -->
+    <!-- no translation found for color_filter_mode_names:8 (6618536013969104962) -->
+    <!-- no translation found for color_filter_mode_names:9 (5019653854182523737) -->
+    <!-- no translation found for color_filter_mode_names:10 (5977136319777335159) -->
+    <!-- no translation found for color_filter_mode_names:11 (8063449413018889012) -->
   <string-array name="color_picker">
     <item msgid="7216413848731287689">"Cijan"</item>
     <item msgid="5661027589207588703">"Plava"</item>

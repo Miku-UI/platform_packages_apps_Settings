@@ -4,124 +4,40 @@ container: "system_ext"
 # NOTE: Keep alphabetized to help limit merge conflicts from multiple simultaneous editors.
 
 flag {
-  name: "allow_to_enter_dark_theme_settings_when_battery_saver"
+  name: "enable_a11y_menu_survey"
   namespace: "accessibility"
-  description: "Allow users to enter the dark theme settings page to change the option config during battery saver mode."
-  bug: "467786619"
+  description: "Allows a11y menu users to take survey."
+  bug: "487717690"
+  metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+  name: "enable_camera_category"
+  namespace: "accessibility"
+  description: "Display in the camera_category. If that category is unavailable, the allowlist app should appear in the default downloads category"
+  bug: "500056538"
+}
+
+flag {
+  name: "enable_color_correction_survey"
+  namespace: "accessibility"
+  description: "Allows color correction users to take survey."
+  bug: "537089779"
   metadata {
     purpose: PURPOSE_BUGFIX
   }
 }
 
 flag {
-  name: "catalyst_a11y_button_shortcut_setting"
+  name: "enable_display_size_slider_state_description"
   namespace: "accessibility"
-  description: "Migrate a11y button shortcut setting screen to the Catalyst infrastructure"
-  bug: "440381191"
-}
-
-flag {
-  name: "catalyst_a11y_shortcuts_settings"
-  namespace: "accessibility"
-  description: "Migrate a11y shortcuts settings screen to the Catalyst infrastructure"
-  bug: "440380982"
-}
-
-flag {
-  name: "catalyst_audio_adjustment_screen"
-  namespace: "accessibility"
-  description: "Migrate audio adjustment screen to the Catalyst infrastructure"
-  bug: "421227414"
-}
-
-flag {
-  name: "catalyst_autoclick_screen"
-  namespace: "accessibility"
-  description: "Migrate autoclick screen to the Catalyst infrastructure"
-  bug: "440382182"
-}
-
-flag {
-  name: "catalyst_dark_ui_mode"
-  namespace: "accessibility"
-  description: "Migrate dark mode screen to the Catalyst infrastructure"
-  bug: "337243099"
-}
-
-flag {
-  name: "catalyst_edit_shortcuts"
-  namespace: "accessibility"
-  description: "Migrate edit shortcuts screen to the Catalyst infrastructure"
-  bug: "440383851"
-}
-
-flag {
-  name: "catalyst_flash_notifications"
-  namespace: "accessibility"
-  description: "Migrate flash notification screen to the Catalyst infrastructure"
-  bug: "337243568"
-}
-
-flag {
-  name: "catalyst_hearing_devices"
-  namespace: "accessibility"
-  description: "Migrate hearing device screen to the Catalyst infrastructure"
-  bug: "337244007"
-}
-
-flag {
-  name: "catalyst_caption_preferences_screen"
-  namespace: "accessibility"
-  description: "Migrate caption preferences screen to Catalyst infrastructure"
-  bug: "440381963"
-}
-
-flag {
-  name: "catalyst_time_to_take_action_screen"
-  namespace: "accessibility"
-  description: "Migrate time to take action screen to Catalyst infrastructure"
-  bug: "440382902"
-}
-
-flag {
-  name: "catalyst_timing_controls_screen"
-  namespace: "accessibility"
-  description: "Migrate timing controls screen to Catalyst infrastructure"
-  bug: "440381971"
-}
-
-flag {
-  name: "check_prebundled_is_preinstalled"
-  namespace: "accessibility"
-  description: "Checks that all 'prebundled' components, used for grouping, are also preinstalled"
-  bug: "353888087"
+  description: "Enables descriptive state announcement for Display Size slider in TalkBack."
+  bug: "440211217"
   metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "desktop_magnification_settings_polish"
-  namespace: "accessibility"
-  description: "Enables polish of magnification settings related to input form factors (touch and keyboard)."
-  bug: "422204290"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "enable_color_contrast_control"
-  namespace: "accessibility"
-  description: "Allows users to control color contrast in the Accessibility settings page."
-  bug: "246577325"
-}
-
-flag {
-    name: "enable_edt_app_exceptions"
-    namespace: "accessibility"
-    description: "Allow users to opt-out selected apps from Expanded Dark Theme."
-    bug: "448469020"
+      purpose: PURPOSE_BUGFIX
+    }
 }
 
 flag {
@@ -153,6 +69,23 @@ flag {
 }
 
 flag {
+  name: "enable_magnification_preference_dynamic_update_via_input_listener"
+  namespace: "accessibility"
+  description: "Dynamically updates the preference state by registering an InputDeviceListener to monitor input device changes."
+  bug: "514207517"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+    name: "allow_remove_animations_in_setup_wizard"
+    namespace: "accessibility"
+    description: "Enables the setting to remove animations in Setup Wizard vision settings."
+    bug: "507171622"
+}
+
+flag {
     name: "enable_setuplib_in_a11y_setup_page"
     namespace: "accessibility"
     description: "Decides whether to use new accessibility setup page uses the SetupLib implementation."
@@ -160,41 +93,35 @@ flag {
 }
 
 flag {
-    name: "floating_menu_transparency_slider_announces_disabled"
+    name: "exclude_unsupported_shortcuts_from_tutorial"
     namespace: "accessibility"
-    description: "updates state description so slider handle reads 'disabled' when the setting is disabled."
-    bug: "456649436"
+    description: "Excludes unsupported shortcut types. If all types are unsupported, tutorial is not shown."
+    bug: "505830577"
     metadata {
-      purpose: PURPOSE_BUGFIX
+        purpose: PURPOSE_BUGFIX
     }
 }
 
 flag {
-  name: "never_restrict_accessibility_activity"
-  namespace: "accessibility"
-  description: "Stops possibly restricting AccessibilityActivityPreferences"
-  bug: "331990900"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
+    name: "hearing_device_control_api_screen"
+    namespace: "accessibility"
+    description: "Expose get/set apis to control remote hearing device"
+    bug: "493467446"
 }
 
 flag {
-  name: "preferred_shortcut_filters_navigation_mode"
-  namespace: "accessibility"
-  description: "Retrieving a user's preferred shortcuts filters out types that aren't available in the current navigation mode."
-  bug: "488115037"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
+    name: "hearing_devices_granular_output_routing_media"
+    namespace: "accessibility"
+    description: "Enables separate routing controls for Media"
+    bug: "500955433"
 }
 
 flag {
-  name: "text_cursor_blinking_user_setting"
-  namespace: "accessibility"
-  description: "Moves the text cursor blinking setting to the Color and Motion settings page."
-  bug: "405251212"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
+    name: "redundant_font_size_tooltip_fix"
+    namespace: "accessibility"
+    description: "Decides whether to suppress the font size tooltip if the QS tile is already added."
+    bug: "279957753"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
 }

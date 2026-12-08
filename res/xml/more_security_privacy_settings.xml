@@ -188,7 +188,7 @@
         android:key="sim_lock_settings"
         android:title="@string/sim_lock_settings_category"
         settings:isPreferenceVisible="@bool/config_show_sim_info"
-        settings:controller="com.android.settings.security.SimLockPreferenceController">
+        settings:controller="com.android.settings.security.simprotection.SimLockPreferenceController">
 
         <intent
             android:action="android.intent.action.MAIN"
@@ -200,9 +200,10 @@
     <Preference
         android:order="255"
         android:key="automatic_sim_lock_protection"
-        android:title="@string/automatic_sim_lock_settings_title"
-        settings:controller="com.android.settings.security.ProtectSimPreferenceController"
-        android:fragment="com.android.settings.security.ProtectSimPrimaryScreenFragment"/>
+        android:title="@string/sim_protection_title"
+        android:summary="@string/sim_protection_preference_summary"
+        settings:controller="com.android.settings.security.simprotection.ProtectSimPreferenceController"
+        android:fragment="com.android.settings.security.simprotection.ProtectSimPrimaryScreenFragment"/>
 
     <Preference
         android:order="260"
@@ -243,10 +244,7 @@
         android:title="@string/binary_transparency_title"
         android:summary="@string/binary_transparency_summary"
         settings:keywords="@string/keywords_binary_transparency"
-        settings:controller="com.android.settings.security.BinaryTransparencyPreferenceController" >
-        <!-- TODO: b/469390058 - Update these values once these are finalized with UX. -->
-        <intent android:action="com.android.binarytransparency.LAUNCHER"
-                android:targetPackage="com.google.attestation.verifier" />
-    </Preference>
+        android:fragment="com.android.settings.binarytransparency.BinaryTransparencyFragment"
+        settings:controller="com.android.settings.binarytransparency.BinaryTransparencyPreferenceController" />
 
 </PreferenceScreen>

@@ -16,14 +16,14 @@
 
 package com.android.settings.notification;
 
-import android.app.Flags;
+import static android.app.Flags.nmContextualDisplayLaunch;
+
 import android.content.Context;
 
-import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 
 /**
- * Controller for the bundled notifications settings page.
+ * Controller for the bundled notifications settings page from the main notifications page.
  */
 public class BundlePreferenceController extends BasePreferenceController {
 
@@ -36,11 +36,8 @@ public class BundlePreferenceController extends BasePreferenceController {
 
     @Override
     public int getAvailabilityStatus() {
-        return mBackend.isNotificationBundlingSupported() ? AVAILABLE : CONDITIONALLY_UNAVAILABLE;
-    }
-
-    @Override
-    public CharSequence getSummary() {
-        return mContext.getString(R.string.notification_bundle_summary);
+        return !nmContextualDisplayLaunch()
+                && mBackend.isNotificationBundlingSupported()
+                ? AVAILABLE : CONDITIONALLY_UNAVAILABLE;
     }
 }

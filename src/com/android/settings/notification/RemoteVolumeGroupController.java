@@ -16,8 +16,6 @@
 
 package com.android.settings.notification;
 
-import static com.android.media.flags.Flags.fixOutputSwitcherMultiuserSupport;
-
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -74,9 +72,6 @@ public class RemoteVolumeGroupController extends BasePreferenceController implem
         if (mLocalMediaManager == null) {
             mLocalMediaManager = new LocalMediaManager(mContext, /* packageName= */ null);
             mLocalMediaManager.registerCallback(this);
-            if (!Flags.cleanupUnnecessaryScanRequestInSettings()) {
-                mLocalMediaManager.startScan();
-            }
         }
         mRouterManager = MediaRouter2Manager.getInstance(context);
     }
@@ -91,9 +86,6 @@ public class RemoteVolumeGroupController extends BasePreferenceController implem
         mLocalMediaManager = localMediaManager;
         mRouterManager = mediaRouter2Manager;
         mLocalMediaManager.registerCallback(this);
-        if (!Flags.cleanupUnnecessaryScanRequestInSettings()) {
-            mLocalMediaManager.startScan();
-        }
     }
 
     @Override
@@ -120,9 +112,6 @@ public class RemoteVolumeGroupController extends BasePreferenceController implem
     @Override
     public void onDestroy() {
         mLocalMediaManager.unregisterCallback(this);
-        if (!Flags.cleanupUnnecessaryScanRequestInSettings()) {
-            mLocalMediaManager.stopScan();
-        }
     }
 
     private synchronized void refreshPreference() {
@@ -163,7 +152,8 @@ public class RemoteVolumeGroupController extends BasePreferenceController implem
             // TODO: b/291277292 - Remove references to MediaRouter2Manager and implement long-term
             //  solution in SettingsLib.
             final boolean isMediaOutputDisabled =
-                    mRouterManager.getTransferableRoutes(info.getClientPackageName()).isEmpty();
+                    !Flags.removeDisablingSettingsOutputChip()
+                    && mRouterManager.getTransferableRoutes(info.getClientPackageName()).isEmpty();
             final CharSequence outputTitle = mContext.getString(R.string.media_output_label_title,
                     appName);
             if (switcherPreference != null) {
@@ -227,13 +217,9 @@ public class RemoteVolumeGroupController extends BasePreferenceController implem
                         .setAction(MediaOutputConstants.ACTION_LAUNCH_MEDIA_OUTPUT_DIALOG)
                         .setPackage(MediaOutputConstants.SYSTEMUI_PACKAGE_NAME)
                         .putExtra(MediaOutputConstants.EXTRA_PACKAGE_NAME,
-                                info.getClientPackageName());
-                if (fixOutputSwitcherMultiuserSupport()) {
-                    intent.putExtra(MediaOutputConstants.EXTRA_USER_HANDLE, mContext.getUser());
-                    mContext.sendBroadcastAsUser(intent, UserHandle.SYSTEM);
-                } else {
-                    mContext.sendBroadcast(intent);
-                }
+                                info.getClientPackageName())
+                        .putExtra(MediaOutputConstants.EXTRA_USER_HANDLE, mContext.getUser());
+                mContext.sendBroadcastAsUser(intent, UserHandle.SYSTEM);
                 return true;
             }
         }

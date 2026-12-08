@@ -29,6 +29,7 @@ import static java.util.stream.Collectors.toMap;
 import android.app.settings.SettingsEnums;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothLeAudioContentMetadata;
 import android.bluetooth.BluetoothLeBroadcastMetadata;
 import android.bluetooth.BluetoothLeBroadcastReceiveState;
 import android.bluetooth.BluetoothProfile;
@@ -46,16 +47,20 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.settings.R;
+import com.android.settings.bluetooth.TopLevelBluetoothDashboardFragment;
 import com.android.settings.bluetooth.Utils;
 import com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment;
 import com.android.settings.connecteddevice.audiosharing.AudioSharingUtils;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.core.SubSettingLauncher;
+import com.android.settings.flags.Flags;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settingslib.bluetooth.BluetoothCallback;
 import com.android.settingslib.bluetooth.BluetoothUtils;
 import com.android.settingslib.bluetooth.CachedBluetoothDevice;
 import com.android.settingslib.bluetooth.LocalBluetoothLeBroadcastAssistant;
 import com.android.settingslib.bluetooth.LocalBluetoothManager;
+import com.android.settingslib.bluetooth.LocalBluetoothProfileManager;
 import com.android.settingslib.utils.ThreadUtils;
 
 import java.util.Comparator;
@@ -71,6 +76,7 @@ import javax.annotation.Nullable;
 
 public class AudioStreamsProgressCategoryController extends BasePreferenceController
         implements DefaultLifecycleObserver,
+                LocalBluetoothProfileManager.ServiceListener,
                 AudioStreamsProgressCategoryCallback.SourceStateListener {
     private static final String TAG = "AudioStreamsProgressCategoryController";
     private static final boolean DEBUG = BluetoothUtils.D;
@@ -182,6 +188,10 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
     public void onStart(@NonNull LifecycleOwner owner) {
         if (mBluetoothManager != null) {
             mBluetoothManager.getEventManager().registerCallback(mBluetoothCallback);
+            LocalBluetoothProfileManager profileManager = mBluetoothManager.getProfileManager();
+            if (profileManager != null) {
+                profileManager.addServiceListener(this);
+            }
         }
         if (mAccessibilityManager != null) {
             mAccessibilityManager.addAccessibilityServicesStateChangeListener(
@@ -194,12 +204,31 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
     public void onStop(@NonNull LifecycleOwner owner) {
         if (mBluetoothManager != null) {
             mBluetoothManager.getEventManager().unregisterCallback(mBluetoothCallback);
+            LocalBluetoothProfileManager profileManager = mBluetoothManager.getProfileManager();
+            if (profileManager != null) {
+                profileManager.removeServiceListener(this);
+            }
         }
         if (mAccessibilityManager != null) {
             mAccessibilityManager.removeAccessibilityServicesStateChangeListener(
                     mAccessibilityListener);
         }
         mExecutor.execute(this::stopScanningAndCleanUp);
+    }
+
+    @Override
+    public void onServiceConnected() {
+        if (DEBUG) {
+            Log.d(TAG, "onServiceConnected()");
+        }
+        mExecutor.execute(this::init);
+    }
+
+    @Override
+    public void onServiceDisconnected() {
+        if (DEBUG) {
+            Log.d(TAG, "onServiceDisconnected()");
+        }
     }
 
     void setFragment(Fragment fragment) {
@@ -220,10 +249,40 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
         mSourceFromQrCodeOriginForLogging = sourceOriginForLogging;
     }
 
-    void setScanningIconSpinning(boolean isScanning) {
+    boolean isUserConnectedToAudioStream() {
+        if (!mAudioStreamsHelper
+                .getConnectedBroadcastIdAndState(mHysteresisModeFixAvailable)
+                .isEmpty()) {
+            return true;
+        }
+        for (AudioStreamPreference preference : mBroadcastIdToPreferenceMap.values()) {
+            AudioStreamState state = preference.getAudioStreamState();
+            if (state == AudioStreamState.SOURCE_ADDED
+                    || (mHysteresisModeFixAvailable && state == AudioStreamState.SOURCE_PRESENT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void updateCategoryProgress() {
+        boolean showCategoryProgress =
+                mScanHelper.hasStartedScanning() && !isUserConnectedToAudioStream();
         ThreadUtils.postOnMainThread(
                 () -> {
-                    if (mCategoryPreference != null) mCategoryPreference.setProgress(isScanning);
+                    if (mCategoryPreference != null) {
+                        mCategoryPreference.setProgress(showCategoryProgress);
+                    }
+                });
+    }
+
+    void setScanningIconSpinning(boolean isScanning) {
+        boolean showCategoryProgress = isScanning && !isUserConnectedToAudioStream();
+        ThreadUtils.postOnMainThread(
+                () -> {
+                    if (mCategoryPreference != null) {
+                        mCategoryPreference.setProgress(showCategoryProgress);
+                    }
                 });
     }
 
@@ -282,7 +341,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                         // A preference with source founded existed either because it's already
                         // connected (SOURCE_ADDED) or present (SOURCE_PRESENT). Any other reason
                         // is unexpected. We update the preference with this source and won't
-                        // change it's state.
+                        // change its state.
                         existingPreference.setAudioStreamMetadata(source);
                         if (fromState != AudioStreamState.SOURCE_ADDED
                                 && (!mHysteresisModeFixAvailable
@@ -329,6 +388,11 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
             Log.d(TAG, "handleSourceFromQrCodeIfExists()");
         }
         if (mSourceFromQrCode == null) {
+            return;
+        }
+        if (Flags.enableLeAudioSharingDiscoveryFirst() && !hasLeAudioDeviceConnected()) {
+            showNoLeAudioDeviceDialog();
+            mSourceFromQrCode = null;
             return;
         }
         mBroadcastIdToPreferenceMap.compute(
@@ -385,35 +449,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
         if (DEBUG) {
             Log.d(TAG, "handleSourceRemoved()");
         }
-        for (var entry : mBroadcastIdToPreferenceMap.entrySet()) {
-            var preference = entry.getValue();
-
-            // Look for preference has SOURCE_ADDED or SOURCE_PRESENT state, re-check if they are
-            // still connected. If
-            // not, means the source is removed from the sink, we move back the preference to SYNCED
-            // state.
-            if ((preference.getAudioStreamState() == AudioStreamState.SOURCE_ADDED
-                            || (mHysteresisModeFixAvailable
-                                    && preference.getAudioStreamState()
-                                            == AudioStreamState.SOURCE_PRESENT))
-                    && !mAudioStreamsHelper
-                            .getConnectedBroadcastIdAndState(mHysteresisModeFixAvailable)
-                            .containsKey(preference.getAudioStreamBroadcastId())) {
-
-                ThreadUtils.postOnMainThread(
-                        () -> {
-                            var metadata = preference.getAudioStreamMetadata();
-
-                            if (metadata != null) {
-                                moveToState(preference, AudioStreamState.SYNCED);
-                            } else {
-                                handleSourceLost(preference.getAudioStreamBroadcastId());
-                            }
-                        });
-
-                return;
-            }
-        }
+        handleDisconnectedSources();
     }
 
     // Find preference by receiveState and decide next state.
@@ -456,6 +492,24 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                             && mSourceFromQrCode != null) {
                         existingPreference.setAudioStreamMetadata(mSourceFromQrCode);
                     }
+
+                    // If already in SOURCE_ADDED, update summary if programInfo changed
+                    if (existingPreference.getAudioStreamState() == AudioStreamState.SOURCE_ADDED) {
+                        String newProgramInfo =
+                                receiveState.getSubgroupMetadata().stream()
+                                        .map(BluetoothLeAudioContentMetadata::getProgramInfo)
+                                        .filter(i -> i != null && !i.isEmpty())
+                                        .findFirst()
+                                        .orElse(null);
+
+                        if (newProgramInfo != null
+                                && !newProgramInfo.equals(
+                                        String.valueOf(existingPreference.getSummary()))) {
+                            ThreadUtils.postOnMainThread(
+                                    () -> existingPreference.setSummary(newProgramInfo));
+                        }
+                    }
+
                     moveToState(existingPreference, AudioStreamState.SOURCE_ADDED);
                     return existingPreference;
                 });
@@ -571,6 +625,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                 () -> {
                     if (mCategoryPreference != null) {
                         mCategoryPreference.removePreference(preference);
+                        updateCategoryProgress();
                     }
                 });
     }
@@ -580,11 +635,14 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
     }
 
     private void init() {
+        boolean isBtOn =
+                mBluetoothManager != null && mBluetoothManager.getBluetoothAdapter().isEnabled();
         boolean hasConnected =
                 AudioStreamsHelper.getCachedBluetoothDeviceInSharingOrLeConnected(mBluetoothManager)
                         .isPresent();
         Set<ComponentName> screenReaderServices = getEnabledScreenReaderServices(mContext);
-        if (hasConnected && screenReaderServices.isEmpty()) {
+        boolean canScan = Flags.enableLeAudioSharingDiscoveryFirst() ? isBtOn : hasConnected;
+        if (canScan && screenReaderServices.isEmpty()) {
             startScanningIfNeeded();
             AudioSharingUtils.postOnMainThread(
                     mContext,
@@ -596,7 +654,11 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                     });
         } else {
             stopScanningAndCleanUp();
-            if (!hasConnected) {
+            boolean showNoLeAudioDevice =
+                    Flags.enableLeAudioSharingDiscoveryFirst()
+                            ? (!isBtOn || !hasConnected)
+                            : !hasConnected;
+            if (showNoLeAudioDevice) {
                 AudioSharingUtils.postOnMainThread(
                         mContext,
                         () ->
@@ -617,8 +679,8 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
     }
 
     private void startScanningIfNeeded() {
-        if (mLeBroadcastAssistant == null) {
-            Log.w(TAG, "startScanningIfNeeded(): LeBroadcastAssistant is null!");
+        if (mLeBroadcastAssistant == null || !mLeBroadcastAssistant.isProfileReady()) {
+            Log.w(TAG, "startScanningIfNeeded(): LeBroadcastAssistant is null or not ready!");
             return;
         }
         mLeBroadcastAssistant.registerServiceCallBack(mExecutor, mBroadcastAssistantCallback);
@@ -639,6 +701,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                 .forEach(
                         (device, stateList) ->
                                 stateList.forEach(state -> handleSourceStreaming(device, state)));
+        handleDisconnectedSources();
         // In handleSourceFromQrCodeIfExists(), we might start scanning with scan filter targeting
         // the specific source from the QR code. That's why we keep this function after the handling
         // of existed paused and streaming sources, so that we can skip the targeted scanning if the
@@ -648,6 +711,35 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
             mScanHelper.startScanning();
         }
         mMediaControlHelper.start();
+    }
+
+    private void handleDisconnectedSources() {
+        var connectedBroadcastIdsAndState =
+                mAudioStreamsHelper.getConnectedBroadcastIdAndState(mHysteresisModeFixAvailable);
+        for (var entry : mBroadcastIdToPreferenceMap.entrySet()) {
+            var preference = entry.getValue();
+
+            // Look for preferences in SOURCE_ADDED or SOURCE_PRESENT state and check if they are
+            // still connected. If not, move them back to SYNCED state.
+            if ((preference.getAudioStreamState() == AudioStreamState.SOURCE_ADDED
+                            || (mHysteresisModeFixAvailable
+                                    && preference.getAudioStreamState()
+                                            == AudioStreamState.SOURCE_PRESENT))
+                    && !connectedBroadcastIdsAndState.containsKey(
+                            preference.getAudioStreamBroadcastId())) {
+
+                ThreadUtils.postOnMainThread(
+                        () -> {
+                            var metadata = preference.getAudioStreamMetadata();
+
+                            if (metadata != null) {
+                                moveToState(preference, AudioStreamState.SYNCED);
+                            } else {
+                                handleSourceLost(preference.getAudioStreamBroadcastId());
+                            }
+                        });
+            }
+        }
     }
 
     private Map<BluetoothDevice, List<BluetoothLeBroadcastReceiveState>> getStreamSourcesByDevice(
@@ -715,6 +807,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                     if (mCategoryPreference != null) {
                         mCategoryPreference.removeAudioStreamPreferences();
                         mCategoryPreference.setVisible(false);
+                        mCategoryPreference.setProgress(false);
                     }
                 });
     }
@@ -753,6 +846,7 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                 () -> {
                     if (mCategoryPreference != null) {
                         mCategoryPreference.addAudioStreamPreference(preference, mComparator);
+                        updateCategoryProgress();
                     }
                 });
     }
@@ -780,6 +874,21 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
         return state;
     }
 
+    boolean hasLeAudioDeviceConnected() {
+        return AudioStreamsHelper.getCachedBluetoothDeviceInSharingOrLeConnected(mBluetoothManager)
+                .isPresent();
+    }
+
+    void showNoLeAudioDeviceDialog() {
+        AudioSharingUtils.postOnMainThread(
+                mContext,
+                () ->
+                        AudioStreamsDialogFragment.show(
+                                mFragment,
+                                getNoLeDeviceDialog(),
+                                SettingsEnums.DIALOG_AUDIO_STREAM_MAIN_NO_LE_DEVICE));
+    }
+
     private AudioStreamsDialogFragment.DialogBuilder getNoLeDeviceDialog() {
         return new AudioStreamsDialogFragment.DialogBuilder(mContext)
                 .setTitle(mContext.getString(R.string.audio_streams_dialog_no_le_device_title))
@@ -791,9 +900,12 @@ public class AudioStreamsProgressCategoryController extends BasePreferenceContro
                         mContext.getString(R.string.audio_streams_dialog_no_le_device_button))
                 .setRightButtonOnClickListener(
                         dialog -> {
+                            String destination =
+                                    DesktopSettingsUtils.isDesktopSettingsReorgEnabled()
+                                            ? TopLevelBluetoothDashboardFragment.class.getName()
+                                            : ConnectedDeviceDashboardFragment.class.getName();
                             new SubSettingLauncher(mContext)
-                                    .setDestination(
-                                            ConnectedDeviceDashboardFragment.class.getName())
+                                    .setDestination(destination)
                                     .setSourceMetricsCategory(
                                             SettingsEnums.DIALOG_AUDIO_STREAM_MAIN_NO_LE_DEVICE)
                                     .launch();

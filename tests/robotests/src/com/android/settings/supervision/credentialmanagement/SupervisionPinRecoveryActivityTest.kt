@@ -25,12 +25,14 @@ import android.app.supervision.SupervisionRecoveryInfo
 import android.app.supervision.SupervisionRecoveryInfo.EXTRA_SUPERVISION_RECOVERY_INFO
 import android.app.supervision.SupervisionRecoveryInfo.STATE_PENDING
 import android.app.supervision.SupervisionRecoveryInfo.STATE_VERIFIED
-import android.app.supervision.flags.Flags
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.content.pm.UserInfo
 import android.os.PersistableBundle
 import android.os.UserHandle
@@ -39,9 +41,13 @@ import android.os.UserManager.USER_TYPE_PROFILE_SUPERVISING
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
+import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.android.settings.R
 import com.android.settings.overlay.FeatureFactory
 import com.android.settings.password.ChooseLockGeneric
 import com.android.settings.password.ChooseLockPassword
@@ -141,6 +147,21 @@ class SupervisionPinRecoveryActivityTest {
     }
 
     @Test
+    fun onCreate_addsHideNonSystemOverlayMixin() {
+        val intent =
+            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
+                action = SupervisionPinRecoveryActivity.ACTION_SETUP
+            }
+        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
+            scenario.onActivity { activity ->
+                val windowFlags = activity.window.attributes.privateFlags
+                assertThat(windowFlags and SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+                    .isEqualTo(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
+            }
+        }
+    }
+
+    @Test
     fun onCreate_nullAction_activityCanceled() {
         val intent = Intent(context, SupervisionPinRecoveryActivity::class.java)
         ActivityScenario.launchActivityForResult<SupervisionPinRecoveryActivity>(intent).use {
@@ -233,7 +254,6 @@ class SupervisionPinRecoveryActivityTest {
         }
     }
 
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     @Test
     fun onCreate_recoveryAction_noApprovalMethods_pending_startsEmailRecovery() {
         mockSupervisionManager.stub {
@@ -254,7 +274,6 @@ class SupervisionPinRecoveryActivityTest {
         }
     }
 
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     @Test
     fun onCreate_recoveryAction_noApprovalMethods_verified_startsEmailRecovery() {
         mockSupervisionManager.stub {
@@ -275,7 +294,6 @@ class SupervisionPinRecoveryActivityTest {
         }
     }
 
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     @Test
     fun onCreate_recoveryAction_noEmail_oneApprovalMethod_startsApprovalActivity() {
         shadowPackageManager.removeActivity(
@@ -302,22 +320,13 @@ class SupervisionPinRecoveryActivityTest {
         }
     }
 
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     @Test
     fun onCreate_recoveryAction_noEmail_multipleApprovalMethods_showsChooser() {
         shadowPackageManager.removeActivity(
             ComponentName(CALLING_PACKAGE, "SupervisionRecoveryActivity")
         )
-        val resolveInfo1 =
-            context.packageManager.resolveActivity(
-                Intent(SupervisionManager.ACTION_CONFIRM_SUPERVISION_APPROVAL),
-                PackageManager.ResolveInfoFlags.of(0),
-            )
-        val resolveInfo2 =
-            context.packageManager.resolveActivity(
-                Intent(SupervisionManager.ACTION_CONFIRM_SUPERVISION_APPROVAL),
-                PackageManager.ResolveInfoFlags.of(0),
-            )
+        val resolveInfo1 = createApprovalResolveInfo(label = "method B")
+        val resolveInfo2 = createApprovalResolveInfo(label = "method A")
         mockISupervisionManager.stub {
             on { querySupervisionApprovalActivities(any()) } doReturn
                 listOf(resolveInfo1, resolveInfo2)
@@ -331,6 +340,25 @@ class SupervisionPinRecoveryActivityTest {
                 val dialog =
                     activity.supportFragmentManager.findFragmentByTag("ApprovalMethodChooser")
                 assertThat(dialog).isNotNull()
+
+                // Verify the options are sorted alphabetically by label.
+                val container =
+                    dialog
+                        ?.view
+                        ?.findViewById<LinearLayout>(R.id.supervision_approval_methods_container)
+                assertThat(container?.childCount).isEqualTo(2)
+
+                val firstItemLabel =
+                    container
+                        ?.getChildAt(0)
+                        ?.findViewById<TextView>(R.id.supervision_approval_method_label)
+                val secondItemLabel =
+                    container
+                        ?.getChildAt(1)
+                        ?.findViewById<TextView>(R.id.supervision_approval_method_label)
+
+                assertThat(firstItemLabel?.text).isEqualTo("method A")
+                assertThat(secondItemLabel?.text).isEqualTo("method B")
             }
         }
     }
@@ -377,196 +405,6 @@ class SupervisionPinRecoveryActivityTest {
         }
     }
 
-    // TODO: b/460563813 - Merge these test cases with the existing ones that cover the same flows
-    // when cleaning up the flag
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_setupAction_successfulResult_logsSuccessMetric() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_ON_SETUP_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_SETUP
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                val testActivityResult = Activity.RESULT_OK
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    testActivityResult,
-                    resultIntent,
-                )
-
-                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
-                    .action(eq(activity), eq(expectedMetric), eq(true))
-            }
-        }
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_setupAction_noMetricsLogWhenFlagDisabled() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_ON_SETUP_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_SETUP
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    resultIntent,
-                )
-
-                verify(metricsRule.metricsFeatureProvider, never())
-                    .action(any(), eq(expectedMetric), eq(false))
-            }
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_setupVerifiedAction_successfulResult_logsPostSetupAddMetric() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_POST_SETUP_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_SETUP_VERIFIED
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    null,
-                )
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    resultIntent,
-                )
-
-                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
-                    .action(eq(activity), eq(expectedMetric), eq(true))
-            }
-        }
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_setupVerifiedAction_noMetricsLogWhenFlagDisabled() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_POST_SETUP_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_SETUP_VERIFIED
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    null,
-                )
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    resultIntent,
-                )
-
-                verify(metricsRule.metricsFeatureProvider, never())
-                    .action(any(), eq(expectedMetric), eq(false))
-            }
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_postSetupVerifyAction_successfulResult_logsVerifyMetric() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_VERIFY_RECOVERY_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_POST_SETUP_VERIFY
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    null,
-                )
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    resultIntent,
-                )
-
-                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
-                    .action(eq(activity), eq(expectedMetric), eq(true))
-            }
-        }
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ENABLE_SUPERVISION_PIN_METRICS)
-    fun onVerification_postSetupVerifyAction_noMetricsLogWhenFlagDisabled() {
-        val expectedMetric = SettingsEnums.ACTION_SUPERVISION_VERIFY_RECOVERY_SUCCESS
-        val intent =
-            Intent(context, SupervisionPinRecoveryActivity::class.java).apply {
-                action = SupervisionPinRecoveryActivity.ACTION_POST_SETUP_VERIFY
-            }
-        val resultIntent =
-            Intent().apply {
-                putExtra(EXTRA_SUPERVISION_RECOVERY_INFO, EXPECTED_SUPERVISION_RECOVERY_INFO)
-            }
-
-        ActivityScenario.launch<SupervisionPinRecoveryActivity>(intent).use { scenario ->
-            scenario.onActivity { activity ->
-                val shadowActivity = shadowOf(activity)
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    null,
-                )
-                shadowActivity.receiveResult(
-                    shadowActivity.nextStartedActivity,
-                    Activity.RESULT_OK,
-                    resultIntent,
-                )
-
-                verify(metricsRule.metricsFeatureProvider, never())
-                    .action(any(), eq(expectedMetric), eq(false))
-            }
-        }
-    }
 
     @Test
     fun onVerification_setupVerifiedAction_successfulResult_setsRecoveryInfoAndFinishes() {
@@ -599,6 +437,12 @@ class SupervisionPinRecoveryActivityTest {
 
                 // Verifies that supervisionRecoveryInfo is set correctly.
                 verifySupervisionRecoveryInfo(EXPECTED_SUPERVISION_RECOVERY_INFO)
+                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
+                    .action(
+                        eq(activity),
+                        eq(SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_POST_SETUP_SUCCESS),
+                        eq(true),
+                    )
                 assertEquals(testActivityResult, shadowActivity.resultCode)
                 assertThat(activity.isFinishing).isTrue()
             }
@@ -814,6 +658,12 @@ class SupervisionPinRecoveryActivityTest {
 
                 // Verifies that supervisionRecoveryInfo is set correctly.
                 verifySupervisionRecoveryInfo(EXPECTED_SUPERVISION_RECOVERY_INFO)
+                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
+                    .action(
+                        eq(activity),
+                        eq(SettingsEnums.ACTION_SUPERVISION_VERIFY_RECOVERY_SUCCESS),
+                        eq(true),
+                    )
                 assertThat(shadowActivity.resultCode).isEqualTo(Activity.RESULT_OK)
                 assertThat(activity.isFinishing).isTrue()
             }
@@ -901,7 +751,6 @@ class SupervisionPinRecoveryActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ENABLE_SUPERVISION_SETTINGS_UI_UPDATES)
     fun onVerification_recoveryAction_successfulResult_setsSupervisionResetExtra() {
         mockSupervisionManager.stub {
             on { getSupervisionRecoveryInfo() } doReturn EXPECTED_SUPERVISION_RECOVERY_INFO
@@ -1017,6 +866,12 @@ class SupervisionPinRecoveryActivityTest {
 
                 // Verifies that supervisionRecoveryInfo is set correctly with PENDING state.
                 verifySupervisionRecoveryInfo(EXPECTED_PENDING_SUPERVISION_RECOVERY_INFO)
+                verify(FeatureFactory.featureFactory.metricsFeatureProvider)
+                    .action(
+                        eq(activity),
+                        eq(SettingsEnums.ACTION_SUPERVISION_ADD_RECOVERY_ON_SETUP_SUCCESS),
+                        eq(true),
+                    )
                 assertEquals(testActivityResult, shadowActivity.resultCode)
                 assertThat(activity.isFinishing).isTrue()
             }
@@ -1086,6 +941,30 @@ class SupervisionPinRecoveryActivityTest {
                 info.accountType == expectedInfo.accountType &&
                 info.state == expectedInfo.state &&
                 info.accountData.getString("id") == expectedInfo.accountData.getString("id")
+        }
+    }
+
+    /**
+     * Helper function to create a ResolveInfo object for testing approval methods.
+     *
+     * @param packageName The package name of the approval method activity.
+     * @param className The class name of the approval activity.
+     * @param label The non-localized label of the activity, used for sorting.
+     */
+    private fun createApprovalResolveInfo(
+        packageName: String? = null,
+        className: String? = null,
+        label: String? = null,
+    ): ResolveInfo {
+        val applicationInfo = ApplicationInfo().apply { this.packageName = packageName }
+        return ResolveInfo().apply {
+            activityInfo =
+                ActivityInfo().apply {
+                    this.packageName = packageName
+                    this.name = className
+                    this.nonLocalizedLabel = label
+                    this.applicationInfo = applicationInfo
+                }
         }
     }
 

@@ -24,10 +24,10 @@ import com.android.settings.applications.getApplicationInfo
 import com.android.settings.flags.Flags
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(UserAspectRatioAppApiScreen.KEY, parameterized = true)
@@ -47,29 +47,34 @@ class UserAspectRatioAppApiScreen :
                 name = ARG_PACKAGE_NAME,
                 purpose = R.string.user_aspect_ratio_app_parameter_purpose,
                 required = true,
-                type = InstalledPackageName
+                type = InstalledPackageName,
             )
 
-            prepareScreenExtras { parameters, extras ->
+            prepareScreenExtras { extras ->
                 extras.putString(ARG_PACKAGE_NAME, parameters[ARG_PACKAGE_NAME])
             }
         }
 
-        preconditions(R.string.user_aspect_ratio_app_screen_preconditions) {
-            val packageName = parameters.getRequired(ARG_PACKAGE_NAME)
-            val app = context.getApplicationInfo(packageName)
-            val manager = UserAspectRatioManager(context)
+        precondition(R.string.user_aspect_ratio_feature_precondition) {
             if (!UserAspectRatioManager.isFeatureEnabled(context)) {
                 Custom(
                     R.string.user_aspect_ratio_screen_unavailable,
-                    stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
                 )
-            } else if (app != null && manager.canDisplayAspectRatioUi(app)) {
+            } else {
+                Allowed
+            }
+        }
+        precondition(R.string.app_aspect_ratio_ui_supported_precondition) {
+            val packageName = parameters.getRequired(ARG_PACKAGE_NAME)
+            val app = context.getApplicationInfo(packageName)
+            val manager = UserAspectRatioManager(context)
+            if (app != null && manager.canDisplayAspectRatioUi(app)) {
                 Allowed
             } else {
                 Custom(
                     R.string.user_aspect_ratio_app_not_launchable,
-                    stability = PreconditionStability.UNSTABLE,
+                    stability = Stability.UNSTABLE,
                 )
             }
         }

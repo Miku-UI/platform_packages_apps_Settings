@@ -19,16 +19,24 @@ package com.android.settings.accessibility.setupwizard
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
+import android.provider.Settings
+import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
+import com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.HARDWARE
 import com.android.settings.EmptySetupWizardActivity
 import com.android.settings.accessibility.a11yservice.ui.UseServicePreference
+import com.android.settings.accessibility.data.AccessibilityRepositoryProvider
 import com.android.settings.accessibility.setupwizard.items.MainSwitchItem
+import com.android.settings.accessibility.shared.dialogs.AccessibilityServiceWarningDialogFragment
+import com.android.settings.accessibility.shared.dialogs.DisableAccessibilityServiceDialogFragment
+import com.android.settings.testutils.shadow.SettingsShadowResources
 import com.android.settings.testutils.shadow.ShadowAccessibilityManager
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
 import com.google.common.truth.Truth.assertThat
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,7 +51,9 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
 import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowLooper
 
 /** Tests for [AccessibilityServiceMainSwitchItemController]. */
 @RunWith(RobolectricTestRunner::class)
@@ -67,13 +77,29 @@ class AccessibilityServiceMainSwitchItemControllerTest {
                 on { loadHtmlDescription(any()) } doReturn TEST_SUMMARY
             }
         a11yManager.setInstalledAccessibilityServiceList(listOf(serviceInfo))
-        controller =
-            AccessibilityServiceMainSwitchItemController(
-                context,
-                serviceInfo,
-                mainSwitchItem,
-                useServiceMetadataDataStore = mockDataStore,
-            )
+
+        // Ensure the repository is clean and correctly initialized.
+        AccessibilityRepositoryProvider.resetInstanceForTesting()
+        // Initialize the repository instance and allow it to process the initial emission.
+        AccessibilityRepositoryProvider.get(context)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+
+        activityScenarioRule.scenario.onActivity { activity ->
+            controller =
+                AccessibilityServiceMainSwitchItemController(
+                    activity,
+                    serviceInfo,
+                    mainSwitchItem,
+                    activity.supportFragmentManager,
+                    activity,
+                    useServiceMetadataDataStore = mockDataStore,
+                )
+        }
+    }
+
+    @After
+    fun tearDown() {
+        AccessibilityRepositoryProvider.resetInstanceForTesting()
     }
 
     @Test
@@ -112,13 +138,53 @@ class AccessibilityServiceMainSwitchItemControllerTest {
     }
 
     @Test
-    fun onItemSelected_togglesSwitchState() {
+    fun interceptorTriggered_warningNotRequired_togglesSwitchState() {
+        a11yManager.setAccessibilityServiceWarningExempted(TEST_COMPONENT_NAME)
         activityScenarioRule.scenario.onActivity { activity ->
             mainSwitchItem.isChecked = false
+            controller.bindData(mainSwitchItem)
 
-            controller.onItemSelected(activity)
+            mainSwitchItem.onClick(View(context))
 
             verify(mockDataStore).setBoolean(eq(UseServicePreference.KEY), eq(true))
+        }
+    }
+
+    @Test
+    fun interceptorTriggered_warningRequired_showsWarningDialog() {
+        a11yManager.removeAccessibilityServiceWarningExempted(TEST_COMPONENT_NAME)
+        activityScenarioRule.scenario.onActivity { activity ->
+            mainSwitchItem.isChecked = false
+            controller.bindData(mainSwitchItem)
+
+            mainSwitchItem.onClick(View(context))
+            ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+
+            verify(mockDataStore, never()).setBoolean(any(), any())
+            val fragment =
+                activity.supportFragmentManager.findFragmentByTag(
+                    AccessibilityServiceWarningDialogFragment::class.simpleName
+                )
+            assertThat(fragment).isNotNull()
+        }
+    }
+
+    @Test
+    fun interceptorTriggered_toOff_showsDisableDialog() {
+        mockDataStore.stub { on { getBoolean(eq(UseServicePreference.KEY)) } doReturn true }
+        activityScenarioRule.scenario.onActivity { activity ->
+            mainSwitchItem.isChecked = true
+            controller.bindData(mainSwitchItem)
+
+            mainSwitchItem.onClick(View(context))
+            ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+
+            verify(mockDataStore, never()).setBoolean(any(), any())
+            val fragment =
+                activity.supportFragmentManager.findFragmentByTag(
+                    DisableAccessibilityServiceDialogFragment::class.simpleName
+                )
+            assertThat(fragment).isNotNull()
         }
     }
 
@@ -133,8 +199,27 @@ class AccessibilityServiceMainSwitchItemControllerTest {
         verify(mockDataStore, atLeastOnce()).getBoolean(eq(UseServicePreference.KEY))
     }
 
+    @Test
+    @Config(shadows = [SettingsShadowResources::class])
+    fun initialize_writesDefaultService() {
+        SettingsShadowResources.overrideResource(
+            com.android.internal.R.string.config_defaultAccessibilityService,
+            TEST_COMPONENT_NAME.flattenToString(),
+        )
+        Settings.Secure.putString(
+            context.contentResolver,
+            Settings.Secure.ACCESSIBILITY_SHORTCUT_TARGET_SERVICE,
+            null,
+        )
+
+        controller.initialize()
+
+        assertThat(a11yManager.getAccessibilityShortcutTargets(HARDWARE))
+            .containsExactly(TEST_COMPONENT_NAME.flattenToString())
+    }
+
     companion object {
-        private val TEST_COMPONENT_NAME = ComponentName("com.test.pkg", ".TestService")
+        private val TEST_COMPONENT_NAME = ComponentName("FakePackage", "StandardA11yService")
         private const val TEST_LABEL = "Test Service"
         private const val TEST_SUMMARY = "This is a test summary description."
     }

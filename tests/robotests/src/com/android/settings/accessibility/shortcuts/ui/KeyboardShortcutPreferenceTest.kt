@@ -17,29 +17,37 @@
 package com.android.settings.accessibility.shortcuts.ui
 
 import android.app.Application
+import android.os.UserHandle
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
+import android.view.accessibility.AccessibilityManager
 import androidx.test.core.app.ApplicationProvider
 import com.android.internal.accessibility.AccessibilityShortcutController.COLOR_INVERSION_COMPONENT_NAME
 import com.android.internal.accessibility.AccessibilityShortcutController.MAGNIFICATION_CONTROLLER_NAME
+import com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType
 import com.android.settings.R
+import com.android.settings.accessibility.data.AccessibilityRepositoryProvider
 import com.android.settings.accessibility.shared.utils.getAccessibilityFeatureName
 import com.android.settings.testutils.shadow.SettingsShadowResources
+import com.android.settings.testutils.shadow.ShadowAccessibilityManager
 import com.android.settings.testutils.shadow.ShadowInputDevice
 import com.google.common.truth.Truth.assertThat
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
 
 @Config(shadows = [SettingsShadowResources::class, ShadowInputDevice::class])
 @RunWith(RobolectricTestRunner::class)
 class KeyboardShortcutPreferenceTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     private val appContext: Application = ApplicationProvider.getApplicationContext()
+    private lateinit var a11yManager: ShadowAccessibilityManager
     private lateinit var preference: KeyboardShortcutPreference
 
     @Before
@@ -57,11 +65,17 @@ class KeyboardShortcutPreferenceTest {
             "voice_access",
         )
         setHardwareKeyboard(true)
+        a11yManager = Shadow.extract(appContext.getSystemService(AccessibilityManager::class.java))
         preference =
             KeyboardShortcutPreference(
                 context = appContext,
                 targets = setOf(MAGNIFICATION_CONTROLLER_NAME),
             )
+    }
+
+    @After
+    fun tearDown() {
+        AccessibilityRepositoryProvider.resetInstanceForTesting()
     }
 
     @Test
@@ -105,12 +119,31 @@ class KeyboardShortcutPreferenceTest {
     }
 
     @Test
-    @DisableFlags(com.android.server.accessibility.Flags.FLAG_ENABLE_KEY_GESTURE_SHORTCUT_SETTINGS)
-    fun isAvailable_whenNoKeyboard_returnsFalse() {
+    @EnableFlags(com.android.server.accessibility.Flags.FLAG_ENABLE_KEY_GESTURE_SHORTCUT_SETTINGS)
+    fun isAvailable_whenNoKeyboard_settingDisabled_returnsFalse() {
         setHardwareKeyboard(false)
-        preference = KeyboardShortcutPreference(context = appContext, targets = emptySet())
+        a11yManager.enableShortcutsForTargets(
+            /* enable= */ false,
+            UserShortcutType.KEY_GESTURE,
+            setOf(MAGNIFICATION_CONTROLLER_NAME),
+            UserHandle.myUserId(),
+        )
 
         assertThat(preference.isAvailable(appContext)).isFalse()
+    }
+
+    @Test
+    @EnableFlags(com.android.server.accessibility.Flags.FLAG_ENABLE_KEY_GESTURE_SHORTCUT_SETTINGS)
+    fun isAvailable_whenNoKeyboard_settingEnabled_returnsTrue() {
+        setHardwareKeyboard(false)
+        a11yManager.enableShortcutsForTargets(
+            /* enable= */ true,
+            UserShortcutType.KEY_GESTURE,
+            setOf(MAGNIFICATION_CONTROLLER_NAME),
+            UserHandle.myUserId(),
+        )
+
+        assertThat(preference.isAvailable(appContext)).isTrue()
     }
 
     @Test
@@ -166,7 +199,6 @@ class KeyboardShortcutPreferenceTest {
     @Test
     @EnableFlags(
         com.android.server.accessibility.Flags.FLAG_ENABLE_KEY_GESTURE_SHORTCUT_SETTINGS,
-        com.android.hardware.input.Flags.FLAG_ENABLE_COLOR_INVERSION_KEY_GESTURES,
     )
     fun isAvailable_whenTargetIsColorInversion_returnsTrue() {
         preference =

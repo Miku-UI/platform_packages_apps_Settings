@@ -18,13 +18,13 @@ package com.android.settings.accessibility.setupwizard
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
 import com.android.settings.R
 import com.android.settings.accessibility.setupwizard.items.TwoTargetItem
 import com.android.settings.accessibility.shared.ui.AccessibilityShortcutPreference
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.metadata.getPreferenceTitle
-import com.google.android.setupdesign.items.Item
 
 /**
  * Abstract controller for a two-target shortcut item in the Accessibility Setup Wizard.
@@ -41,28 +41,33 @@ import com.google.android.setupdesign.items.Item
  * @param metadata The metadata containing title, summary, and component information for the
  *   shortcut.
  * @param dataStore The key-value store where the shortcut preference is persisted.
+ * @param fragmentManager The fragment manager used to show the shortcut tutorial.
  */
 abstract class BaseShortcutTwoTargetItemController(
     protected val context: Context,
-    item: Item,
+    item: TwoTargetItem,
     private val metadata: AccessibilityShortcutPreference,
     private val dataStore: KeyValueStore,
-) : BaseItemController(item) {
+    private val fragmentManager: FragmentManager,
+) : BaseItemController<TwoTargetItem>(item) {
 
     private var shortcutObserver: KeyedObserver<String>? = null
     protected abstract val key: String
 
-    init {
-        (item as? TwoTargetItem)?.setOnCheckedChangeListener { _, isChecked ->
-            updateDataStore(isChecked)
-        }
-    }
+    override val metricsCategory: Int
+        get() = metadata.metricsCategory
 
-    override fun bindData(item: Item) {
-        if (item is TwoTargetItem) {
-            item.title = metadata.getPreferenceTitle(context)
-            item.summary = metadata.getSummary(context)
-            item.isChecked = dataStore.getBoolean(key) ?: false
+    override fun bindData(item: TwoTargetItem) {
+        item.title = metadata.getPreferenceTitle(context)
+        item.summary = metadata.getSummary(context)
+        item.isChecked = dataStore.getBoolean(key) ?: false
+
+        item.setOnCheckedChangeListener { _, isChecked -> onToggleClicked(isChecked) }
+        item.setOnItemClickInterceptor {
+            (context as? FragmentActivity)?.let { activity ->
+                onSettingsClicked(activity)
+                true
+            } ?: false
         }
     }
 
@@ -82,15 +87,39 @@ abstract class BaseShortcutTwoTargetItemController(
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {
-        EditShortcutSetupWizardFragment.show(
-            fragmentManager = activity.supportFragmentManager,
-            containerId = R.id.fragment_container,
-            metricsCategory = metadata.metricsCategory,
-            screenTitle = metadata.getPreferenceTitle(context) ?: "",
-            target = metadata.componentName,
-        )
+    fun writeToDataStore(enabled: Boolean) {
+        if (dataStore.getBoolean(key) != enabled) {
+            dataStore.setBoolean(key, enabled)
+            logItemValueChanged(key = key, value = if (enabled) 1 else 0)
+        }
     }
 
-    private fun updateDataStore(value: Boolean) = dataStore.setBoolean(key, value)
+    fun showTutorial() {
+        metadata.showShortcutsTutorial(fragmentManager)
+    }
+
+    fun navigateToEditShortcutSettings(activity: FragmentActivity) {
+        EditShortcutSetupWizardFragment.show(
+            activity = activity,
+            containerId = R.id.fragment_container,
+            metricsCategory = metadata.metricsCategory,
+            target = metadata.componentName,
+        )
+        logItemClick(activity)
+    }
+
+    open fun onSettingsClicked(activity: FragmentActivity) {
+        navigateToEditShortcutSettings(activity)
+    }
+
+    open fun onToggleClicked(isChecked: Boolean) {
+        if (dataStore.getBoolean(key) == isChecked) {
+            return
+        }
+
+        writeToDataStore(isChecked)
+        if (isChecked) {
+            showTutorial()
+        }
+    }
 }

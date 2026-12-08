@@ -16,7 +16,7 @@
   -->
 
 <!-- SUW related themes -->
-<resources>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
     <style name="GlifTheme" parent="SudThemeGlif.DayNight">
         <!-- For all AndroidX Alert Dialogs -->
         <item name="alertDialogTheme">@style/ThemeOverlay.AlertDialog</item>
@@ -181,14 +181,18 @@
     <style name="GlifV2Theme.Transparent">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
     <style name="GlifV2Theme.Light.Transparent">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
@@ -203,28 +207,36 @@
     <style name="GlifV3Theme.Transparent">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
     <style name="GlifV3Theme.Light.Transparent">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
     <style name="SetupWizardTheme.Transparent" parent="GlifTheme">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
     <style name="SetupWizardTheme.Light.Transparent" parent="GlifTheme.Light">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
@@ -238,6 +250,14 @@
         <item name="dialogCornerRadius">@*android:dimen/config_dialogCornerRadius</item>
 
         <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+
+        <!-- Focus ring support -->
+        <item name="focusRingsEnabled" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">true</item>
+        <item name="focusRingsOuterStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorSecondary</item>
+        <item name="focusRingsInnerStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorOnSecondary</item>
+        <item name="buttonBarPositiveButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton.Filled</item>
+        <item name="buttonBarNegativeButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton.Outline</item>
+        <item name="buttonBarNeutralButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton</item>
     </style>
 
     <style name="SuwAlertDialogThemeCompat.Light" parent="@style/Theme.AppCompat.Light.Dialog.Alert">
@@ -250,6 +270,14 @@
         <item name="dialogCornerRadius">@*android:dimen/config_dialogCornerRadius</item>
 
         <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+
+        <!-- Focus ring support -->
+        <item name="focusRingsEnabled" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">true</item>
+        <item name="focusRingsOuterStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorSecondary</item>
+        <item name="focusRingsInnerStrokeColor" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@color/settingslib_materialColorOnSecondary</item>
+        <item name="buttonBarPositiveButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton.Filled</item>
+        <item name="buttonBarNegativeButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton.Outline</item>
+        <item name="buttonBarNeutralButtonStyle" android:featureFlag="com.android.settingslib.flags.enable_focus_rings_read_only">@style/Widget.SettingsLib.DialogButton</item>
     </style>
 
     <!-- This theme was applied to Settings pages which are running under SUW. -->

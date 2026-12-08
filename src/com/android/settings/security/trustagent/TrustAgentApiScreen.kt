@@ -22,10 +22,10 @@ import com.android.settings.flags.Flags
 import com.android.settings.overlay.FeatureFactory
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(TrustAgentApiScreen.KEY)
@@ -38,23 +38,25 @@ class TrustAgentApiScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions("The device must support managing trust agents from settings, and the user must have a lock screen set.") {
+        precondition("The device must support managing trust agents from settings.") {
+            if (context.resources.getBoolean(R.bool.config_show_manage_trust_agents)) {
+                Allowed
+            } else {
+                Custom(
+                    R.string.trust_agents_not_available,
+                    stability = Stability.STABLE_UNTIL_APK_UPDATE,
+                )
+            }
+        }
+        precondition("The user must have a lock screen set.") {
             if (
-                context.resources.getBoolean(R.bool.config_show_manage_trust_agents) &&
-                    FeatureFactory.featureFactory.securityFeatureProvider
-                        .getLockPatternUtils(context)
-                        .isSecure(UserHandle.myUserId())
+                FeatureFactory.featureFactory.securityFeatureProvider
+                    .getLockPatternUtils(context)
+                    .isSecure(UserHandle.myUserId())
             ) {
                 Allowed
             } else {
-                if (!context.resources.getBoolean(R.bool.config_show_manage_trust_agents)) {
-                    Custom(R.string.trust_agents_not_available, stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE)
-                } else {
-                    Custom(
-                        R.string.trust_agents_unset_lock_screen,
-                        stability = PreconditionStability.UNSTABLE,
-                    )
-                }
+                Custom(R.string.trust_agents_unset_lock_screen, stability = Stability.UNSTABLE)
             }
         }
     }

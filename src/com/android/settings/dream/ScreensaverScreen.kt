@@ -39,15 +39,15 @@ import com.android.settingslib.dream.DreamBackend
 import com.android.settingslib.metadata.METADATA_IN_UI
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceChangeReason
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.metadata.preferenceHierarchy
-import kotlinx.coroutines.CoroutineScope
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
+import com.android.settingslib.metadata.preferencesapi.Stability
+import kotlinx.coroutines.CoroutineScope
 
 // LINT.IfChange
 @ProvidePreferenceScreen(ScreensaverScreen.KEY)
@@ -56,12 +56,14 @@ open class ScreensaverScreen(private val context: Context) :
     AbstractKeyedDataObservable<String>(),
     PreferenceAvailabilityProvider,
     PreferenceSummaryProvider {
-    override fun tags(context: Context) = arrayOf(
-        APP_FUNCTION_UNCATEGORIZED,
-        // exclude this screen from api result since it doesn't contain any relevant data, and we
-        // have data in api_screensaver screen
-        UI_ONLY_PREFERENCE
-    )
+    override fun tags(context: Context) =
+        arrayOf(
+            APP_FUNCTION_UNCATEGORIZED,
+            // exclude this screen from api result since it doesn't contain any relevant data, and
+            // we
+            // have data in api_screensaver screen
+            UI_ONLY_PREFERENCE,
+        )
 
     private var dreamBackend: DreamBackend = DreamBackend.getInstance(context)
     private var settingsStore: KeyValueStore = SettingsSecureStore.get(context)
@@ -85,6 +87,16 @@ open class ScreensaverScreen(private val context: Context) :
                     R.string.screensaver_settings_summary_on,
                     activeDreamName,
                 )
+
+            override fun dreamOnMultiple(
+                context: Context,
+                activeDreamName: CharSequence,
+                extraCount: Int,
+            ): CharSequence {
+                val pattern = context.getString(R.string.screensaver_settings_summary_multiple)
+                val arguments = mapOf("dream_name" to activeDreamName, "count" to extraCount)
+                return android.icu.text.MessageFormat.format(pattern, arguments)
+            }
 
             override fun dreamOffBedtime(context: Context) =
                 context.resources.getString(R.string.screensaver_unavailable_due_to_mode)
@@ -151,7 +163,7 @@ open class ScreensaverScreen(private val context: Context) :
     override val availabilityDescription =
         "The device must not be in demo mode (unless dreams are enabled in demo mode), dreams must be supported on the device, and either the user must be the 'dock' user or dreams must be supported on all users for this device."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override fun isAvailable(context: Context) = Utils.areDreamsAvailableToCurrentUser(context)
 
@@ -177,10 +189,18 @@ open class ScreensaverScreen(private val context: Context) :
 
     private fun getSummaryTextWithDreamName(context: Context): CharSequence {
         return if (dreamBackend.isEnabled) {
-            // In practice, activeDreamName would not be null, but it can be in tests and in that
-            // case it needs to have the same behavior as the corresponding method in
-            // DreamSettings (see b/411793272).
-            summaryStringsProvider.dreamOn(context, dreamBackend.activeDreamName ?: "null")
+            val selectedCount = dreamBackend.activeDreams.size
+
+            if (selectedCount > 1) {
+                val extraCount = selectedCount - 1
+                summaryStringsProvider.dreamOnMultiple(
+                    context,
+                    dreamBackend.activeDreamName ?: "null",
+                    extraCount,
+                )
+            } else {
+                summaryStringsProvider.dreamOn(context, dreamBackend.activeDreamName ?: "null")
+            }
         } else {
             summaryStringsProvider.dreamOff(context)
         }
@@ -195,26 +215,34 @@ open class ScreensaverScreen(private val context: Context) :
 
         fun dreamOn(context: Context, activeDreamName: CharSequence): CharSequence
 
+        fun dreamOnMultiple(
+            context: Context,
+            activeDreamName: CharSequence,
+            extraCount: Int,
+        ): CharSequence
+
         fun dreamOffBedtime(context: Context): CharSequence
     }
 
-    class ScreensaverScreenPreference(
-        private val screenMetadata : ScreensaverScreen
-    ) : PreferenceMetadata, PreferenceSummaryProvider, PreferenceAvailabilityProvider,
+    class ScreensaverScreenPreference(private val screenMetadata: ScreensaverScreen) :
+        PreferenceMetadata,
+        PreferenceSummaryProvider,
+        PreferenceAvailabilityProvider,
         PersistentPreference<String> {
-        override val key : String
+        override val key: String
             get() = "screensaver_preference"
 
-        override val purpose : Int
+        override val purpose: Int
             get() = screenMetadata.purpose
 
         override fun tags(context: Context) = arrayOf(METADATA_IN_UI)
 
         override val indexable = false
 
-        override fun isEnabled(context: Context) : Boolean = screenMetadata.isEnabled(context)
+        override fun isEnabled(context: Context): Boolean = screenMetadata.isEnabled(context)
 
-        override fun getSummary(context: Context) : CharSequence? = screenMetadata.getSummary(context)
+        override fun getSummary(context: Context): CharSequence? =
+            screenMetadata.getSummary(context)
 
         override val supportsWrite: Boolean
             get() = false
@@ -227,7 +255,7 @@ open class ScreensaverScreen(private val context: Context) :
 
         override fun getAvailabilityStability() = screenMetadata.getAvailabilityStability()
 
-        override fun isAvailable(context: Context) : Boolean = screenMetadata.isAvailable(context)
+        override fun isAvailable(context: Context): Boolean = screenMetadata.isAvailable(context)
     }
 
     companion object {

@@ -23,7 +23,9 @@ import android.view.Display
 import com.android.settings.DisplaySettings
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
@@ -43,17 +45,14 @@ class DisplayApiScreen :
         alreadyPartiallyMigrated = DisplayScreen::class,
     ) {
     init {
-        flag {
-            Flags.catalystMigration26q2() &&
-                com.android.server.display.feature.flags.Flags.displaySettingsApiScreenSupport()
-        }
+        flag { Flags.catalystMigration26q2() }
 
         // exclude this screen from api result since the adjust brightness preference (and more)
         // are in the display_settings_screen screen in the output. We can remove this tag when
         // we'll add other preferences.
         tags(UI_ONLY_PREFERENCE)
 
-        preconditions(R.string.display_settings_screen_preconditions) {
+        precondition(R.string.display_settings_screen_preconditions) {
             if (context.resources.getBoolean(R.bool.config_show_top_level_display)) {
                 Allowed
             } else {
@@ -65,8 +64,10 @@ class DisplayApiScreen :
             key = BRIGHTNESS_LEVEL_KEY,
             purpose = R.string.display_settings_api_screen_brightness_level_purpose,
             type = PercentageInt,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.brightness_level_preconditions) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            precondition(R.string.brightness_level_preconditions) {
                 if (context.isBrightnessLevelSettingsAvailable) {
                     Allowed
                 } else {
@@ -101,8 +102,7 @@ class DisplayApiScreen :
 
     companion object {
         const val KEY = "api_display_settings_screen"
-        const val BRIGHTNESS_LEVEL_KEY = "brightness"
+        const val BRIGHTNESS_LEVEL_KEY = "prf_brightness"
     }
 }
-// LINT.ThenChange(com.android.settings.DisplaySettings.java, DisplayScreen.kt,
-// BrightnessLevelPreference.kt, BrightnessLevelPreferenceController.java)
+// LINT.ThenChange(../DisplaySettings.java, DisplayScreen.kt, BrightnessLevelPreference.kt, BrightnessLevelPreferenceController.java)

@@ -23,8 +23,10 @@ import static android.os.UserManager.SWITCHABILITY_STATUS_USER_SWITCH_DISALLOWED
 import static android.app.admin.flags.Flags.FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED;
 
 import static com.android.settings.flags.Flags.FLAG_SHOW_USER_DETAILS_SETTINGS_FOR_SELF;
+import static com.android.settings.flags.Flags.FLAG_SHOW_SELECTED_USER_INFO_USER_DETAILS_SETTINGS;
 import static com.android.settings.testutils.DevicePolicyUtils.DPC_ADMIN;
 import static com.android.settings.testutils.DevicePolicyUtils.SYSTEM_ADMIN;
+import static com.android.settings.testutils.DevicePolicyUtils.SUPERVISION_SYSTEM_ADMIN;
 import static com.android.settings.users.UserDetailsSettings.REQUEST_CONFIRM_REMOVE;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -51,6 +53,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.UserInfo;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Drawable;
 import android.multiuser.Flags;
 import android.os.Bundle;
 import android.os.UserHandle;
@@ -66,6 +71,7 @@ import android.telephony.TelephonyManager;
 import androidx.fragment.app.FragmentActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreference;
 
 import com.android.settings.R;
@@ -90,7 +96,10 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadow.api.Shadow;
+import org.robolectric.android.util.concurrent.PausedExecutorService;
 import org.robolectric.shadows.ShadowIntent;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPausedAsyncTask;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
@@ -111,6 +120,8 @@ public class UserDetailsSettingsTest {
     private static final String KEY_REMOVE_USER = "remove_user";
     private static final String KEY_APP_AND_CONTENT_ACCESS = "app_and_content_access";
     private static final String KEY_APP_COPYING = "app_copying";
+    private static final String KEY_SELECTED_USER = "selected_user";
+    private static final String KEY_USER_DETAILS_SETTINGS_SCREEN = "user_details_settings_screen";
 
     private static final int DIALOG_CONFIRM_REMOVE = 1;
     private static final int DIALOG_CONFIRM_RESET_GUEST = 4;
@@ -131,11 +142,15 @@ public class UserDetailsSettingsTest {
     @Mock
     private SwitchPreference mGrantAdminPref;
     @Mock
-    private Preference mRemoveUserPref;
+    private RestrictedPreference mRemoveUserPref;
     @Mock
     private Preference mAppAndContentAccessPref;
     @Mock
     private Preference mAppCopyingPref;
+    @Mock
+    UserPreference mSelectedUserPref;
+    @Mock
+    private Preference mUserDetailsSettingsScreenPref;
 
     private FragmentActivity mActivity;
     private Context mContext;
@@ -164,7 +179,7 @@ public class UserDetailsSettingsTest {
         mFragment = spy(new UserDetailsSettings());
         mArguments = new Bundle();
 
-        UserManager userManager = (UserManager) mContext.getSystemService(Context.USER_SERVICE);
+        UserManager userManager = mContext.getSystemService(UserManager.class);
         mUserManager = Shadow.extract(userManager);
 
         doReturn(mTelephonyManager).when(mActivity).getSystemService(Context.TELEPHONY_SERVICE);
@@ -184,6 +199,9 @@ public class UserDetailsSettingsTest {
         doReturn(mAppAndContentAccessPref).when(mFragment).findPreference(
                 KEY_APP_AND_CONTENT_ACCESS);
         doReturn(mAppCopyingPref).when(mFragment).findPreference(KEY_APP_COPYING);
+        doReturn(mSelectedUserPref).when(mFragment).findPreference(KEY_SELECTED_USER);
+        doReturn(mUserDetailsSettingsScreenPref).when(mFragment).findPreference(
+                KEY_USER_DETAILS_SETTINGS_SCREEN);
     }
 
     @After
@@ -480,6 +498,19 @@ public class UserDetailsSettingsTest {
         mFragment.initialize(mActivity, mArguments);
 
         verify(mFragment).removePreference(KEY_REMOVE_USER);
+    }
+
+    @EnableFlags(FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @Test
+    public void initialize_disallowRemoveUserRestriction_SupervisionAdmin_refactoringEnabled_shouldShowRemovePreference() {
+        setupSelectedUser();
+        mUserManager.setIsAdminUser(true);
+        ShadowDevicePolicyManager.getShadow().setPolicyEnforcementInfoForUserRestriction(
+                DISALLOW_REMOVE_USER, new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
+
+        mFragment.initialize(mActivity, mArguments);
+
+        verify(mFragment, never()).removePreference(KEY_REMOVE_USER);
     }
 
     @DisableFlags(FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
@@ -820,12 +851,26 @@ public class UserDetailsSettingsTest {
 
     @EnableFlags(FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
     @Test
-    public void canDeleteUser_adminSelectsUser_hasRemoveRestriction_refactoringEnabled_shouldReturnFalse() {
+    public void canDeleteUser_adminSelectsUser_hasRemoveRestriction_refactoringEnabled_DpcAdmin_shouldReturnFalse() {
         setupSelectedUser();
         mUserManager.setIsAdminUser(true);
         mFragment.mUserInfo = mUserInfo;
         ShadowDevicePolicyManager.getShadow().setPolicyEnforcementInfoForUserRestriction(
                 DISALLOW_REMOVE_USER, new PolicyEnforcementInfo(List.of(DPC_ADMIN)));
+
+        boolean result = mFragment.canDeleteUser();
+
+        assertThat(result).isFalse();
+    }
+
+    @EnableFlags(FLAG_POLICY_TRANSPARENCY_REFACTOR_ENABLED)
+    @Test
+    public void canDeleteUser_adminSelectsUser_hasRemoveRestriction_refactoringEnabled_SupervisionAdmin_shouldReturnFalse() {
+        setupSelectedUser();
+        mUserManager.setIsAdminUser(true);
+        mFragment.mUserInfo = mUserInfo;
+        ShadowDevicePolicyManager.getShadow().setPolicyEnforcementInfoForUserRestriction(
+                DISALLOW_REMOVE_USER, new PolicyEnforcementInfo(List.of(SUPERVISION_SYSTEM_ADMIN)));
 
         boolean result = mFragment.canDeleteUser();
 
@@ -880,7 +925,6 @@ public class UserDetailsSettingsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_UNICORN_MODE_REFACTORING_FOR_HSUM_READ_ONLY)
     public void initialize_currentUserRestrict_shouldNotShowGrantAdminPref_MultipleAdminEnabled() {
         setupSelectedUser();
         ShadowUserManager.setIsMultipleAdminEnabled(true);
@@ -984,6 +1028,109 @@ public class UserDetailsSettingsTest {
     }
 
     @Test
+    public void initializeSelectedUserPreference_isCurrentUser_shouldSetTitleToYou() {
+        setupSelectedCurrentUser();
+        doReturn("You (" + mUserInfo.name + ")").when(mFragment).getString(
+                R.string.user_you, mUserInfo.name);
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref).setTitle("You (" + mUserInfo.name + ")");
+    }
+
+    @Test
+    public void initializeSelectedUserPreference_isOtherUser_shouldSetTitleToName() {
+        setupSelectedUser();
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref).setTitle(mUserInfo.name);
+    }
+
+    @Test
+    public void initializeSelectedUserPreference_isAdmin_shouldSetSummaryToAdmin() {
+        setupSelectedAdminUser();
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref).setSummary(R.string.user_admin);
+    }
+
+    @Test
+    public void initializeSelectedUserPreference_isNotAdmin_shouldNotSetSummaryToAdmin() {
+        setupSelectedUser();
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref, never()).setSummary(R.string.user_admin);
+    }
+
+    @Test
+    public void initializeSelectedUserPreference_hasUserIcon_shouldSetIcon() {
+        setupSelectedUser();
+        mUserInfo.iconPath = "path/to/icon";
+        Bitmap bitmap = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888);
+        UserManager mockUserManager =
+            spy(mContext.getSystemService(UserManager.class));
+        doReturn(bitmap).when(mockUserManager).getUserIcon(mUserInfo.id);
+        ReflectionHelpers.setField(mFragment, "mUserManager", mockUserManager);
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref).setIcon(any(Drawable.class));
+    }
+
+    @Test
+    public void initializeSelectedUserPreference_noUserIcon_shouldNotSetIcon() {
+        setupSelectedUser();
+        mUserInfo.iconPath = "path/to/icon";
+        UserManager mockUserManager =
+            spy(mContext.getSystemService(UserManager.class));
+        doReturn(null).when(mockUserManager).getUserIcon(mUserInfo.id);
+        ReflectionHelpers.setField(mFragment, "mUserManager", mockUserManager);
+
+        PausedExecutorService executorService = new PausedExecutorService();
+        ShadowPausedAsyncTask.overrideExecutor(executorService);
+
+        mFragment.initializeSelectedUserPreference();
+
+        executorService.runAll();
+        ShadowLooper.idleMainLooper();
+
+        verify(mSelectedUserPref, never()).setIcon(any(Drawable.class));
+    }
+
+    @Test
     @EnableFlags(FLAG_SHOW_USER_DETAILS_SETTINGS_FOR_SELF)
     public void onPreferenceChange_revokeOwnAdmin_lastAdmin_shouldShowWarningDialog() {
         setupSelectedCurrentUser();
@@ -998,6 +1145,102 @@ public class UserDetailsSettingsTest {
         verify(mMetricsFeatureProvider).action(any(),
                 eq(SettingsEnums.ACTION_REVOKE_ADMIN_FROM_SETTINGS));
         verify(mFragment).showDialog(DIALOG_REVOKE_LAST_ADMIN);
+    }
+
+    @Test
+    @EnableFlags(FLAG_SHOW_SELECTED_USER_INFO_USER_DETAILS_SETTINGS)
+    public void updateUserAdminStatus_flagEnabled_grantAdmin_shouldSetSummaryToAdmin() {
+        setupSelectedUser();
+        mFragment.mSelectedUserPref = mSelectedUserPref;
+        mFragment.mGrantAdminPref = mGrantAdminPref;
+
+        ReflectionHelpers.callInstanceMethod(mFragment, "updateUserAdminStatus",
+                ReflectionHelpers.ClassParameter.from(boolean.class, true));
+
+        verify(mSelectedUserPref).setSummary(R.string.user_admin);
+    }
+
+    @Test
+    @EnableFlags(FLAG_SHOW_SELECTED_USER_INFO_USER_DETAILS_SETTINGS)
+    public void updateUserAdminStatus_flagEnabled_revokeAdmin_shouldClearSummary() {
+        setupSelectedUser();
+        mFragment.mSelectedUserPref = mSelectedUserPref;
+        mFragment.mGrantAdminPref = mGrantAdminPref;
+
+        ReflectionHelpers.callInstanceMethod(mFragment, "updateUserAdminStatus",
+                ReflectionHelpers.ClassParameter.from(boolean.class, false));
+
+        verify(mSelectedUserPref).setSummary(null);
+    }
+
+    @Test
+    @DisableFlags(FLAG_SHOW_SELECTED_USER_INFO_USER_DETAILS_SETTINGS)
+    public void updateUserAdminStatus_flagDisabled_shouldNotSetSummary() {
+        setupSelectedUser();
+        mFragment.mSelectedUserPref = mSelectedUserPref;
+        mFragment.mGrantAdminPref = mGrantAdminPref;
+
+        ReflectionHelpers.callInstanceMethod(mFragment, "updateUserAdminStatus",
+                ReflectionHelpers.ClassParameter.from(boolean.class, true));
+
+        verify(mSelectedUserPref, never()).setSummary(anyString());
+        verify(mSelectedUserPref, never()).setSummary(null);
+    }
+
+    @Test
+    public void onCreate_shouldRegisterUserRestrictionsObserver() {
+        setupSelectedUser();
+        mFragment.setArguments(mArguments);
+
+        // 1. Bypass XML layout inflation
+        doNothing().when(mFragment).addPreferencesFromResource(anyInt());
+
+        // 2. Inject mock PreferenceManager via reflection to bypass protected access
+        // of getPrefContext()
+        PreferenceManager preferenceManager = mock(PreferenceManager.class);
+        doReturn(mContext).when(preferenceManager).getContext();
+        ReflectionHelpers.setField(mFragment, "mPreferenceManager", preferenceManager);
+
+        // Trigger onCreate, which initializes and registers KeyedObserver
+        mFragment.onCreate(null);
+
+        // Simulate system sending user restriction changed broadcast
+        Intent intent = new Intent(UserManager.ACTION_USER_RESTRICTIONS_CHANGED);
+        mContext.sendBroadcast(intent);
+        ShadowLooper.idleMainLooper();
+
+        // Verify mRemoveUserPref triggered checkRestrictionAndSetDisabled
+        verify(mRemoveUserPref).checkRestrictionAndSetDisabled(
+                UserManager.DISALLOW_REMOVE_USER);
+    }
+
+    @Test
+    public void onDestroy_shouldUnregisterUserRestrictionsObserver() {
+        setupSelectedUser();
+        mFragment.setArguments(mArguments);
+
+        // 1. Bypass XML layout inflation
+        doNothing().when(mFragment).addPreferencesFromResource(anyInt());
+
+        // 2. Inject mock PreferenceManager via reflection to bypass protected access
+        // of getPrefContext()
+        PreferenceManager preferenceManager = mock(PreferenceManager.class);
+        doReturn(mContext).when(preferenceManager).getContext();
+        ReflectionHelpers.setField(mFragment, "mPreferenceManager", preferenceManager);
+
+        mFragment.onCreate(null);
+
+        // Trigger onDestroy, which should unregister KeyedObserver
+        mFragment.onDestroy();
+
+        // Simulate system sending broadcast again
+        Intent intent = new Intent(UserManager.ACTION_USER_RESTRICTIONS_CHANGED);
+        mContext.sendBroadcast(intent);
+        ShadowLooper.idleMainLooper();
+
+        // Verify checkRestrictionAndSetDisabled is not triggered again
+        verify(mRemoveUserPref, never()).checkRestrictionAndSetDisabled(
+                UserManager.DISALLOW_REMOVE_USER);
     }
 
     private void setupSelectedUser() {

@@ -68,6 +68,7 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -113,8 +114,6 @@ public final class DataProcessor {
             Comparator.comparing(BatteryEvent::getTimestamp);
 
     @VisibleForTesting static boolean sDebug = false;
-
-    @VisibleForTesting static long sTestCurrentTimeMillis = 0;
 
     @VisibleForTesting static Set<String> sTestSystemAppsPackageNames;
 
@@ -179,6 +178,12 @@ public final class DataProcessor {
                         batteryLevelData);
     }
 
+    /** Gets the {@link BatteryUsageStats} from the system service for dump. */
+    @NonNull
+    public static BatteryUsageStats getBatteryUsageStatsForDump(final Context context) {
+        return getBatteryUsageStats(context, /* maxStatsAgeMs= */ 0L);
+    }
+
     /** Gets the {@link BatteryUsageStats} from system service. */
     @NonNull
     public static BatteryUsageStats getBatteryUsageStats(final Context context) {
@@ -215,7 +220,9 @@ public final class DataProcessor {
         final long elapsedTime = System.currentTimeMillis() - start;
         Log.d(
                 TAG,
-                String.format("getAppUsageEvents() for all unlocked users in %d/ms", elapsedTime));
+                String.format("getAppUsageEvents() size=%d for all unlocked users in %d/ms",
+                        resultMap.size(),
+                        elapsedTime));
         return resultMap.isEmpty() ? null : resultMap;
     }
 
@@ -242,6 +249,40 @@ public final class DataProcessor {
                 String.format(
                         "getAppUsageEventsForUser() for user %d in %d/ms", userID, elapsedTime));
         return events;
+    }
+
+    /** Gets the current on-screen (top) app usage events from {@link ActivityManager}. */
+    @NonNull
+    public static List<AppUsageEvent> getCurrentAppOnTopEvents(final @NonNull Context context) {
+        final long startTimeMs = System.currentTimeMillis();
+        final long currentTimeMs = TimestampUtils.getCurrentTimeMillis();
+        final ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+        final List<ActivityManager.RunningAppProcessInfo> runningAppProcesses =
+                activityManager.getRunningAppProcesses();
+        if (runningAppProcesses == null || runningAppProcesses.isEmpty()) {
+            return new ArrayList<>();
+        }
+        final List<AppUsageEvent> appOnScreenEvents = new ArrayList<>(runningAppProcesses.size());
+        runningAppProcesses.stream()
+                .filter(appProcessInfo -> appProcessInfo.processState == PROCESS_STATE_TOP)
+                .forEach(appProcessInfo -> {
+                    final int uid = appProcessInfo.uid;
+                    final String packageName =
+                            BatteryUtils.getInstance(context).getPackageName(uid);
+                    final AppUsageEvent.Builder builder = AppUsageEvent.newBuilder()
+                            .setTimestamp(currentTimeMs)
+                            .setUid(uid)
+                            .setType(AppUsageEventType.ACTIVITY_ON_TOP)
+                            .setUserId(UserHandle.getUserId(uid));
+                    if (packageName != null) {
+                        builder.setPackageName(packageName).setTaskRootPackageName(packageName);
+                    }
+                    appOnScreenEvents.add(builder.build());
+                });
+        Log.d(TAG, String.format("getCurrentAppOnTopEvents() size=%d from ActivityManager in %d/ms",
+                appOnScreenEvents.size(),
+                System.currentTimeMillis() - startTimeMs));
+        return appOnScreenEvents;
     }
 
     /**
@@ -373,15 +414,6 @@ public final class DataProcessor {
                 String.format(
                         "Read %d relevant events (%d total) from UsageStatsManager for all users",
                         numEventsFetched, numAllEventsFetched));
-
-        final List<AppUsageEvent> appOnScreenEvents = getCurrentAppOnTopEvents(context);
-        Log.d(
-                TAG,
-                String.format(
-                        "Read %d current on top events from ActivityManager running app processes",
-                        appOnScreenEvents.size()));
-
-        appUsageEventList.addAll(appOnScreenEvents);
         return appUsageEventList;
     }
 
@@ -435,7 +467,7 @@ public final class DataProcessor {
      */
     static Map<Long, Map<String, BatteryHistEntry>> getHistoryMapWithExpectedTimestamps(
             Context context, final Map<Long, Map<String, BatteryHistEntry>> batteryHistoryMap) {
-        final long startTime = System.currentTimeMillis();
+        final long startTimeMs = System.currentTimeMillis();
         final List<Long> rawTimestampList = new ArrayList<>(batteryHistoryMap.keySet());
         final Map<Long, Map<String, BatteryHistEntry>> resultMap = new ArrayMap();
         if (rawTimestampList.isEmpty()) {
@@ -443,7 +475,7 @@ public final class DataProcessor {
             return resultMap;
         }
         Collections.sort(rawTimestampList);
-        final long currentTime = getCurrentTimeMillis();
+        final long currentTime = TimestampUtils.getCurrentTimeMillis();
         final List<Long> expectedTimestampList = getTimestampSlots(rawTimestampList, currentTime);
         interpolateHistory(
                 context, rawTimestampList, expectedTimestampList, batteryHistoryMap, resultMap);
@@ -451,7 +483,7 @@ public final class DataProcessor {
                 TAG,
                 String.format(
                         "getHistoryMapWithExpectedTimestamps() size=%d in %d/ms",
-                        resultMap.size(), (System.currentTimeMillis() - startTime)));
+                        resultMap.size(), (System.currentTimeMillis() - startTimeMs)));
         return resultMap;
     }
 
@@ -652,7 +684,7 @@ public final class DataProcessor {
             return new BatteryDiffData(
                     context,
                     startTimestamp,
-                    getCurrentTimeMillis(),
+                    TimestampUtils.getCurrentTimeMillis(),
                     /* startBatteryLevel= */ 100,
                     getCurrentLevel(context),
                     /* screenOnTime= */ 0L,
@@ -699,7 +731,7 @@ public final class DataProcessor {
         return new BatteryDiffData(
                 context,
                 startTimestamp,
-                getCurrentTimeMillis(),
+                TimestampUtils.getCurrentTimeMillis(),
                 /* startBatteryLevel= */ 100,
                 getCurrentLevel(context),
                 /* screenOnTime= */ 0L,
@@ -731,6 +763,7 @@ public final class DataProcessor {
         // use.
         final List<AppUsageEvent> deviceEvents = new ArrayList<>();
         final ArrayMap<Long, List<AppUsageEvent>> appOnTopEventsByUid = new ArrayMap<>();
+        final ArraySet<Long> uidWithUsageEvents = new ArraySet<>();
         final ArrayMap<Integer, List<AppUsageEvent>> usageEventsByInstanceId = new ArrayMap<>();
         for (final AppUsageEvent event : appUsageEvents) {
             final AppUsageEventType eventType = event.getType();
@@ -741,6 +774,7 @@ public final class DataProcessor {
                     usageEventsByInstanceId.put(instanceId, new ArrayList<>());
                 }
                 usageEventsByInstanceId.get(instanceId).add(event);
+                uidWithUsageEvents.add(event.getUid());
             } else if (eventType == AppUsageEventType.DEVICE_SHUTDOWN
                     || eventType == AppUsageEventType.SCREEN_NON_INTERACTIVE) {
                 // Track device-wide events in their own list as they affect any app.
@@ -753,6 +787,8 @@ public final class DataProcessor {
                 appOnTopEventsByUid.get(uid).add(event);
             }
         }
+        convertOrphanAppOnTopEventsToInstance(
+                usageEventsByInstanceId, appOnTopEventsByUid, uidWithUsageEvents);
         if (usageEventsByInstanceId.isEmpty()) {
             return null;
         }
@@ -1018,9 +1054,10 @@ public final class DataProcessor {
     static Set<Integer> getSystemAppsUids(Context context) {
         Set<Integer> result = new ArraySet<>(1);
         try {
-            result.add(
+            final int uid =
                     context.getPackageManager()
-                            .getUidForSharedUser(ANDROID_CORE_APPS_SHARED_USER_ID));
+                            .getUidForSharedUser(ANDROID_CORE_APPS_SHARED_USER_ID);
+            result.add(UserHandle.getAppId(uid));
         } catch (PackageManager.NameNotFoundException e) {
             // No Android Core Apps
         }
@@ -1031,7 +1068,7 @@ public final class DataProcessor {
     @NonNull
     private static BatteryUsageStats getBatteryUsageStats(final Context context,
             final long maxStatsAgeMs) {
-        final long startTime = System.currentTimeMillis();
+        final long startTimeMs = System.currentTimeMillis();
         final BatteryUsageStatsQuery.Builder builder = new BatteryUsageStatsQuery.Builder();
         if (maxStatsAgeMs != BATTERY_STATS_MAX_AGE_UNSET) {
             builder.setMaxStatsAgeMs(maxStatsAgeMs);
@@ -1047,7 +1084,7 @@ public final class DataProcessor {
                 String.format(
                         "getBatteryUsageStats() from BatteryStatsManager in %d/ms, "
                                 + "maxStatsAgeMs=%d",
-                        System.currentTimeMillis() - startTime, maxStatsAgeMs));
+                        System.currentTimeMillis() - startTimeMs, maxStatsAgeMs));
         return batteryUsageStats;
     }
 
@@ -1103,31 +1140,6 @@ public final class DataProcessor {
         return resultList;
     }
 
-    private static List<AppUsageEvent> getCurrentAppOnTopEvents(final Context context) {
-        final long startTime = System.currentTimeMillis();
-        final long currentTimeMs = getCurrentTimeMillis();
-        final ActivityManager activityManager = context.getSystemService(ActivityManager.class);
-        final List<ActivityManager.RunningAppProcessInfo> runningAppProcesses =
-                activityManager.getRunningAppProcesses();
-        if (runningAppProcesses == null || runningAppProcesses.isEmpty()) {
-            return  new ArrayList<>();
-        }
-        final List<AppUsageEvent> appOnScreenEvents = new ArrayList<>(runningAppProcesses.size());
-        for (ActivityManager.RunningAppProcessInfo appProcessInfo : runningAppProcesses) {
-            if (appProcessInfo.processState == PROCESS_STATE_TOP) {
-                final int uid = appProcessInfo.uid;
-                appOnScreenEvents.add(AppUsageEvent.newBuilder()
-                        .setTimestamp(currentTimeMs)
-                        .setUid(uid)
-                        .setType(AppUsageEventType.ACTIVITY_ON_TOP)
-                        .setUserId(UserHandle.getUserId(uid)).build());
-            }
-        }
-        Log.d(TAG, String.format("getCurrentAppOnTopEvents() from ActivityManager in %d/ms",
-                System.currentTimeMillis() - startTime));
-        return appOnScreenEvents;
-    }
-
     private static void validateAndAddToPeriodList(
             final List<AppUsagePeriod> appUsagePeriodList,
             final AppUsagePeriod appUsagePeriod,
@@ -1163,6 +1175,30 @@ public final class DataProcessor {
         final Map<String, List<AppUsagePeriod>> packageNameMap = usagePeriodMap.get(userId);
         packageNameMap.computeIfAbsent(packageName, key -> new ArrayList<>());
         packageNameMap.get(packageName).addAll(usagePeriodList);
+    }
+
+    private static void convertOrphanAppOnTopEventsToInstance(
+            final ArrayMap<Integer, List<AppUsageEvent>> usageEventsByInstanceId,
+            final ArrayMap<Long, List<AppUsageEvent>> appOnTopEventsByUid,
+            final ArraySet<Long> uidWithUsageEvents) {
+
+        // Find maximum instance ID to use as a safe offset for synthetic IDs.
+        final int instanceIdOffset = usageEventsByInstanceId.keySet().stream()
+                .max(Integer::compareTo)
+                .orElse(0);
+
+        // Convert orphaned ACTIVITY_ON_TOP events (without RESUME/STOP) into synthetic instances.
+        appOnTopEventsByUid.entrySet().stream()
+                .filter(entry -> !uidWithUsageEvents.contains(entry.getKey()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList())
+                .forEach(uid -> {
+                    usageEventsByInstanceId.put(
+                            instanceIdOffset + uid.intValue(),
+                            new ArrayList<>(appOnTopEventsByUid.get(uid)));
+                    // Remove to prevent duplicate while combined with device events later.
+                    appOnTopEventsByUid.remove(uid);
+                });
     }
 
     private static boolean isLastActiveTimeEarlierThanQueryBufferDuration(
@@ -1262,6 +1298,7 @@ public final class DataProcessor {
             Log.w(TAG, "batteryEntryList is null or empty in convertToBatteryHistEntry()");
             return null;
         }
+        final Map<String, String> internMap = new HashMap<>();
         return batteryEntryList.stream()
                 .filter(
                         entry -> {
@@ -1271,7 +1308,8 @@ public final class DataProcessor {
                                     || (entry.getConsumedPower() == 0
                                             && (foregroundMs != 0 || backgroundMs != 0));
                         })
-                .map(entry -> ConvertUtils.convertToBatteryHistEntry(entry, batteryUsageStats))
+                .map(entry -> ConvertUtils.convertToBatteryHistEntry(
+                        entry, batteryUsageStats, internMap))
                 .collect(Collectors.toList());
     }
 
@@ -1892,14 +1930,14 @@ public final class DataProcessor {
         final UserManager userManager = context.getSystemService(UserManager.class);
         final SparseArray<BatteryEntry> batteryEntryList = new SparseArray<>();
         final ArrayList<BatteryEntry> results = new ArrayList<>();
-        final long startTime = System.currentTimeMillis();
+        final long startTimeMs = System.currentTimeMillis();
         final List<UidBatteryConsumer> uidBatteryConsumers =
                 batteryUsageStats.getUidBatteryConsumers();
         Log.d(
                 TAG,
                 String.format(
                         "get %d uidBatteryConsumers from BatteryUsageStats in %d/ms",
-                        uidBatteryConsumers.size(), (System.currentTimeMillis() - startTime)));
+                        uidBatteryConsumers.size(), (System.currentTimeMillis() - startTimeMs)));
 
         // Sort to have all apps with "real" UIDs first, followed by apps that are supposed
         // to be combined with the real ones.
@@ -2117,10 +2155,6 @@ public final class DataProcessor {
             return 0.0;
         }
         return delta;
-    }
-
-    private static long getCurrentTimeMillis() {
-        return sTestCurrentTimeMillis > 0 ? sTestCurrentTimeMillis : System.currentTimeMillis();
     }
 
     private static void log(

@@ -23,12 +23,14 @@ import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.android.settings.api.SettingsApiContext
 import com.android.settings.flags.Flags
 import com.android.settings.testutils.FakeFeatureFactory
 import com.android.settings.testutils2.ApiTester
 import com.android.settings.wifi.factory.WifiFeatureProvider
 import com.android.settings.wifi.repository.SavedNetworkInfo
 import com.android.settings.wifi.repository.SavedNetworkRepository
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_MOBILE_DATA
 import com.google.common.truth.Truth.assertThat
 import java.util.Base64
 import kotlinx.coroutines.flow.first
@@ -51,6 +53,7 @@ class WifiPrivacyScreenApiTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     // TODO(b/494298373): Replace SavedNetworkRepository with SaveNetwork.
+    private val settingsApiContext = SettingsApiContext(context)
     private val mockSavedNetworkRepository = mock<SavedNetworkRepository>()
     private val mockWifiConfiguration = mock<WifiConfiguration>()
     private lateinit var provider: WifiFeatureProvider
@@ -83,9 +86,14 @@ class WifiPrivacyScreenApiTest {
     }
 
     @Test
+    fun getScreenTags_containsAppFunctionMobileData() {
+        assertThat(tester.getScreenTags()).contains(APP_FUNCTION_MOBILE_DATA)
+    }
+
+    @Test
     @EnableFlags(Flags.FLAG_CATALYST_MIGRATION_26Q2)
     fun getSpaRoute_parameterized_returnsCorrectRoute() = runTest {
-        val allParameters = screen.getAllPossibleParameters(context).first()
+        val allParameters = screen.getAllPossibleParameters(context, settingsApiContext).first()
         screen.initializeParameters(allParameters)
 
         val route = screen.getSpaRoute()
@@ -109,7 +117,7 @@ class WifiPrivacyScreenApiTest {
         mockSavedNetworkRepository.stub {
             on { getWifiConfiguration(TEST_LOOKUP_KEY) } doReturn mockWifiConfiguration
         }
-        val allParameters = screen.getAllPossibleParameters(context).first()
+        val allParameters = screen.getAllPossibleParameters(context, settingsApiContext).first()
         screen.initializeParameters(allParameters)
 
         val value = tester.get<Boolean>(WifiPrivacyScreenApi.SEND_DEVICES_NAME_SWITCH_KEY)
@@ -124,7 +132,7 @@ class WifiPrivacyScreenApiTest {
         mockSavedNetworkRepository.stub {
             on { getWifiConfiguration(TEST_LOOKUP_KEY) } doReturn mockWifiConfiguration
         }
-        val allParameters = screen.getAllPossibleParameters(context).first()
+        val allParameters = screen.getAllPossibleParameters(context, settingsApiContext).first()
         screen.initializeParameters(allParameters)
 
         val value = tester.get<Boolean>(WifiPrivacyScreenApi.SEND_DEVICES_NAME_SWITCH_KEY)
@@ -138,7 +146,7 @@ class WifiPrivacyScreenApiTest {
         mockSavedNetworkRepository.stub {
             on { getWifiConfiguration(TEST_LOOKUP_KEY) } doReturn mockWifiConfiguration
         }
-        val allParameters = screen.getAllPossibleParameters(context).first()
+        val allParameters = screen.getAllPossibleParameters(context, settingsApiContext).first()
         screen.initializeParameters(allParameters)
 
         tester.set(WifiPrivacyScreenApi.SEND_DEVICES_NAME_SWITCH_KEY, true)
@@ -152,7 +160,7 @@ class WifiPrivacyScreenApiTest {
         mockSavedNetworkRepository.stub {
             on { getWifiConfiguration(TEST_LOOKUP_KEY) } doReturn mockWifiConfiguration
         }
-        val allParameters = screen.getAllPossibleParameters(context).first()
+        val allParameters = screen.getAllPossibleParameters(context, settingsApiContext).first()
         screen.initializeParameters(allParameters)
 
         tester.set(WifiPrivacyScreenApi.SEND_DEVICES_NAME_SWITCH_KEY, false)

@@ -17,18 +17,27 @@
 package com.android.settings.applications
 
 import android.content.Context
+import android.os.Bundle
 import android.os.UserHandle
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settings.spa.app.storage.StorageType
 import com.android.settingslib.applications.StorageStatsSource
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
+import com.android.settingslib.metadata.KeyParametersSchema
+import com.android.settingslib.metadata.ParameterizedPreferenceScreenArgumentsFactory
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
+import com.android.settingslib.metadata.ValidatedKeyParameters
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_APPS
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.multiusers.ManagementScope
 import com.android.settingslib.metadata.preferencesapi.multiusers.PreferenceTarget
 import com.android.settingslib.metadata.preferencesapi.types.AnyInt
+import com.android.settingslib.spaprivileged.model.app.AppListRepositoryImpl
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 @ProvidePreferenceScreen(AppStorageSettingsScreenApi.KEY, parameterized = true)
 open class AppStorageSettingsScreenApi :
@@ -53,8 +62,8 @@ open class AppStorageSettingsScreenApi :
                 type = InstalledPackageName,
             )
 
-            prepareScreenExtras { keyParameters, extras ->
-                val pkg = keyParameters[PARAM_PACKAGE]
+            prepareScreenExtras { extras ->
+                val pkg = parameters[PARAM_PACKAGE]
                 if (pkg != null) {
                     extras.putString("package", pkg)
                 }
@@ -65,6 +74,7 @@ open class AppStorageSettingsScreenApi :
             key = KEY_APP_SIZE,
             purpose = R.string.app_storage_app_size_purpose,
             type = AnyInt(unitOfMeasurement = "kilobytes"),
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.USER(canManage = ManagementScope.PROFILE_GROUP),
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
@@ -81,6 +91,7 @@ open class AppStorageSettingsScreenApi :
             key = KEY_DATA_SIZE,
             purpose = R.string.app_storage_data_size_purpose,
             type = AnyInt(unitOfMeasurement = "kilobytes"),
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.USER(canManage = ManagementScope.PROFILE_GROUP),
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
@@ -99,6 +110,7 @@ open class AppStorageSettingsScreenApi :
             key = KEY_CACHE_SIZE,
             purpose = R.string.app_storage_cache_size_purpose,
             type = AnyInt(unitOfMeasurement = "kilobytes"),
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.USER(canManage = ManagementScope.PROFILE_GROUP),
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
@@ -115,6 +127,7 @@ open class AppStorageSettingsScreenApi :
             key = KEY_TOTAL_SIZE,
             purpose = R.string.app_storage_total_size_purpose,
             type = AnyInt(unitOfMeasurement = "kilobytes"),
+            introducedVersion = API_CINNAMON_BUN,
             appliesTo = PreferenceTarget.USER(canManage = ManagementScope.PROFILE_GROUP),
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
@@ -155,13 +168,40 @@ open class AppStorageSettingsScreenApi :
         )
     }
 
-    companion object {
+    companion object : ParameterizedPreferenceScreenArgumentsFactory {
         const val KEY = "api_app_storage_settings"
         const val PARAM_PACKAGE = "package"
 
-        const val KEY_APP_SIZE = "app_size"
-        const val KEY_DATA_SIZE = "data_size"
-        const val KEY_CACHE_SIZE = "cache_size"
-        const val KEY_TOTAL_SIZE = "total_size"
+        const val KEY_APP_SIZE = "prf_app_size"
+        const val KEY_DATA_SIZE = "prf_data_size"
+        const val KEY_CACHE_SIZE = "prf_cache_size"
+        const val KEY_TOTAL_SIZE = "prf_total_size"
+
+        private val delegate =
+            PackageParameterizedScreenFactory(
+                paramName = PARAM_PACKAGE,
+                packageFlowProvider = { context ->
+                    flow {
+                        AppListRepositoryImpl(context).loadApps(context.userId).forEach { app ->
+                            if (StorageType.Apps.filter(app)) {
+                                emit(app.packageName)
+                            }
+                        }
+                    }
+                },
+            )
+
+        override val parametersSchema: KeyParametersSchema
+            get() = delegate.parametersSchema
+
+        @JvmStatic
+        override fun keyParameters(context: Context): Flow<ValidatedKeyParameters> =
+            delegate.keyParameters(context)
+
+        @Deprecated(
+            "This method will be removed once the catalyst framework stops passing the arguments as a bundle. Use keyParameters instead."
+        )
+        @JvmStatic
+        fun parameters(context: Context): Flow<Bundle> = delegate.parameters(context)
     }
 }

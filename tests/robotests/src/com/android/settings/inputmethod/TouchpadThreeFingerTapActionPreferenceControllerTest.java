@@ -38,6 +38,7 @@ import android.app.settings.SettingsEnums;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.provider.Settings;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -46,9 +47,6 @@ import android.database.ContentObserver;
 import android.hardware.input.InputManager;
 import android.hardware.input.KeyGestureEvent;
 import android.os.Bundle;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 import android.view.InputDevice;
 import android.view.View;
 
@@ -57,7 +55,6 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.android.settings.SettingsActivity;
 import com.android.settings.core.BasePreferenceController;
-import com.android.settings.flags.Flags;
 import com.android.settings.testutils.FakeFeatureFactory;
 import com.android.settings.testutils.shadow.ShadowInputDevice;
 import com.android.settings.testutils.shadow.ShadowSystemSettings;
@@ -83,10 +80,6 @@ import org.robolectric.annotation.Config;
         ShadowSystemSettings.class,
 })
 public class TouchpadThreeFingerTapActionPreferenceControllerTest {
-
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-
     private static final String GO_HOME_KEY = "go_home";
     private static final String LAUNCH_APP_KEY = "launch_app";
 
@@ -184,19 +177,10 @@ public class TouchpadThreeFingerTapActionPreferenceControllerTest {
      * Separating these from the one with a basic action (Go Home) since it has more complex logic.
      */
     @Test
-    @EnableFlags(Flags.FLAG_THREE_FINGER_TAP_APP_LAUNCH)
     public void isAppLaunchPref_getAvailabilityStatus_flagsEnabled_shouldReturnAvailable() {
         setupController(/* preferenceKey= */ LAUNCH_APP_KEY);
         assertThat(mController.getAvailabilityStatus())
                 .isEqualTo(BasePreferenceController.AVAILABLE);
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_THREE_FINGER_TAP_APP_LAUNCH)
-    public void isAppLaunchPref_getAvailabilityStatus_flagsDisabled_shouldReturnUnavailable() {
-        setupController(/* preferenceKey= */ LAUNCH_APP_KEY);
-        assertThat(mController.getAvailabilityStatus())
-                .isEqualTo(BasePreferenceController.CONDITIONALLY_UNAVAILABLE);
     }
 
     @Test
@@ -209,7 +193,6 @@ public class TouchpadThreeFingerTapActionPreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_THREE_FINGER_TAP_APP_LAUNCH)
     public void onExtraWidgetClick_whenNotLaunchApp_launchesAppSelectionWithoutSettingGesture() {
         setupController(LAUNCH_APP_KEY);
         // Set a different gesture type, so "launch app" is not the current one.
@@ -226,7 +209,6 @@ public class TouchpadThreeFingerTapActionPreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_THREE_FINGER_TAP_APP_LAUNCH)
     public void onExtraWidgetClick_whenIsLaunchApp_launchesAppSelectionAndSetsGesture() {
         setupController(LAUNCH_APP_KEY);
         // Set "launch app" as the current gesture type.
@@ -299,5 +281,23 @@ public class TouchpadThreeFingerTapActionPreferenceControllerTest {
             throw new RuntimeException(e);
         }
         assertEquals(expected, mController.getSummary().toString());
+    }
+
+    @Test
+    public void getDefaultAssistantTitle_whenGoogleAppAssistant_returnsLaunchGeminiString() {
+        Context context = ApplicationProvider.getApplicationContext();
+        String googleAssistantPackage = context.getString(
+                com.android.settings.R.string.config_google_assistant_package);
+        ComponentName assistantComponent =
+                new ComponentName(googleAssistantPackage, "dummyService");
+        Settings.Secure.putString(context.getContentResolver(), Settings.Secure.ASSISTANT,
+                assistantComponent.flattenToString());
+
+        CharSequence title = TouchpadThreeFingerTapUtils.getDefaultAssistantTitle(
+                context, mMockPackageManager);
+        CharSequence expected = context.getString(
+                com.android.settings.R.string.three_finger_tap_launch_gemini);
+
+        assertThat(title.toString()).isEqualTo(expected.toString());
     }
 }

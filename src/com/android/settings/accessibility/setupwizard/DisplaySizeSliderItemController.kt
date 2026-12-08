@@ -16,22 +16,37 @@
 
 package com.android.settings.accessibility.setupwizard
 
+import android.app.settings.SettingsEnums
 import android.content.Context
-import androidx.fragment.app.FragmentActivity
+import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.TextReadingPreferenceFragment
 import com.android.settings.accessibility.setupwizard.items.SliderItem
+import com.android.settings.accessibility.textreading.data.DisplaySize
+import com.android.settings.accessibility.textreading.data.DisplaySizeDataStore
+import com.android.settings.accessibility.textreading.ui.DisplaySizeDelegate
 import com.android.settings.accessibility.textreading.ui.DisplaySizePreference
-import com.google.android.setupdesign.items.Item
+import com.google.android.material.slider.Slider
+import kotlinx.coroutines.flow.Flow
 
 /** Controller for the display size slider item in the Accessibility Setup Wizard. */
 internal class DisplaySizeSliderItemController(
     private val context: Context,
-    item: Item,
+    item: SliderItem,
     private val metadata: DisplaySizePreference,
-) : BaseItemController(item) {
+) : BaseItemController<SliderItem>(item) {
 
-    override fun bindData(item: Item) {
-        (item as? SliderItem)?.apply {
+    private val key = metadata.key
+    private val displaySizeDataStore = metadata.storage(context) as DisplaySizeDataStore
+    private val delegate by lazy {
+        DisplaySizeDelegate(displaySizeDataStore = displaySizeDataStore, dataStoreKey = key)
+    }
+    val displaySizeReadingFlow: Flow<DisplaySize>
+        get() = delegate.sizePreview
+
+    override val metricsCategory: Int = SettingsEnums.SUW_ACCESSIBILITY_TEXT_READING_OPTIONS
+
+    override fun bindData(item: SliderItem) {
+        item.apply {
             with(metadata) {
                 val minValue = getMinValue(context)
                 val maxValue = getMaxValue(context)
@@ -39,7 +54,33 @@ internal class DisplaySizeSliderItemController(
                     min = minValue
                     max = maxValue
                     sliderIncrement = getIncrementStep(context)
-                    isVisible = true
+                    sliderValue = delegate.sizePreview.value.currentIndex
+                    if (Flags.enableDisplaySizeSliderStateDescription()) {
+                        sliderStateDescriptionProvider =
+                            SliderItem.SliderStateDescriptionProvider { index ->
+                                getSliderStateDescription(context, index)
+                            }
+                    }
+                    extraChangeListener =
+                        Slider.OnChangeListener { _, value, fromUser ->
+                            val intValue = value.toInt()
+                            delegate.onValueChange(index = intValue)
+                            if (fromUser && !item.isTrackingTouch) {
+                                logItemValueChanged(key = key, value = intValue)
+                            }
+                        }
+                    extraTouchListener =
+                        object : Slider.OnSliderTouchListener {
+                            override fun onStartTrackingTouch(slider: Slider) {
+                                delegate.onStartTrackingTouch()
+                            }
+
+                            override fun onStopTrackingTouch(slider: Slider) {
+                                val intValue = slider.value.toInt()
+                                logItemValueChanged(key = key, value = intValue)
+                                delegate.onStopTrackingTouch(intValue)
+                            }
+                        }
                 } else {
                     // Determine visibility based on range availability.
                     // If min equals max, we provide a valid fallback range to prevent
@@ -53,14 +94,10 @@ internal class DisplaySizeSliderItemController(
         }
     }
 
-    override fun onItemSelected(activity: FragmentActivity) {}
-
     companion object {
-        const val KEY = "display_size"
-
         /** Creates a new instance of [DisplaySizeSliderItemController]. */
         @JvmStatic
-        fun create(context: Context, item: Item): DisplaySizeSliderItemController {
+        fun create(context: Context, item: SliderItem): DisplaySizeSliderItemController {
             val metadata =
                 DisplaySizePreference(
                     context,

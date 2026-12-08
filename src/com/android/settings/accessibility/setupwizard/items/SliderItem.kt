@@ -63,6 +63,9 @@ class SliderItem : Item {
             }
         }
 
+    var extraTouchListener: Slider.OnSliderTouchListener? = null
+    var extraChangeListener: Slider.OnChangeListener? = null
+
     /**
      * Listener reacting to the user pressing DPAD left/right keys if {@code adjustable} attribute
      * is set to true; it transfers the key presses to the {@link Slider} to be handled accordingly.
@@ -96,29 +99,33 @@ class SliderItem : Item {
         object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {
                 isTrackingTouch = true
+                extraTouchListener?.onStartTrackingTouch(slider)
             }
 
             override fun onStopTrackingTouch(slider: Slider) {
                 isTrackingTouch = false
                 syncValueInternal(slider)
+                extraTouchListener?.onStopTrackingTouch(slider)
             }
         }
 
     private val sliderChangeListener =
         Slider.OnChangeListener { slider, value, fromUser ->
+            val intValue = value.toInt()
+            sliderStateDescriptionProvider?.let { provider ->
+                slider.stateDescription = provider.getStateDescription(intValue)
+            }
+
             if (fromUser && (updatesContinuously || !isTrackingTouch)) {
                 syncValueInternal(slider)
             }
+            extraChangeListener?.onValueChange(slider, value, fromUser)
         }
 
-    var sliderValue: Int = 0
-        set(value) {
-            val validated = value.coerceIn(min, max)
-            if (field != validated) {
-                field = validated
-                notifyChanged()
-            }
-        }
+    private var _sliderValue: Int = 0
+    var sliderValue: Int
+        get() = _sliderValue
+        set(value) = updateSliderValueInternal(value, notify = true)
 
     private var _sliderIncrement: Int = 0
     var sliderIncrement: Int
@@ -127,7 +134,7 @@ class SliderItem : Item {
             val validated = (max - min).coerceAtMost(abs(value))
             if (_sliderIncrement != validated) {
                 _sliderIncrement = validated
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -137,7 +144,7 @@ class SliderItem : Item {
                 field = value
                 // Re-validate sliderValue if min moves above it
                 sliderValue = sliderValue
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -148,7 +155,7 @@ class SliderItem : Item {
                 field = validated
                 // Re-validate sliderValue if max moves below it
                 sliderValue = sliderValue
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -156,7 +163,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -164,7 +171,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -172,7 +179,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -180,7 +187,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -188,7 +195,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -196,7 +203,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -204,15 +211,14 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
-    var sliderStateDescription: CharSequence? = null
+    var sliderStateDescriptionProvider: SliderStateDescriptionProvider? = null
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
             }
         }
 
@@ -225,7 +231,7 @@ class SliderItem : Item {
         set(value) {
             if (field != value) {
                 field = value
-                notifyChanged()
+                notifyItemChanged()
             }
         }
 
@@ -294,10 +300,8 @@ class SliderItem : Item {
             } else {
                 setContentDescription(null)
             }
-            if (!sliderStateDescription.isNullOrEmpty()) {
-                setStateDescription(sliderStateDescription)
-            } else {
-                setStateDescription(null)
+            sliderStateDescriptionProvider?.let { provider ->
+                stateDescription = provider.getStateDescription(sliderValue)
             }
 
             valueFrom = min.toFloat()
@@ -312,10 +316,10 @@ class SliderItem : Item {
             if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
                 applyExpressiveStyles(dimensions)
             }
-        }
 
-        updateIconStartIfNeeded(view.findViewById(R.id.icon_start))
-        updateIconEndIfNeeded(view.findViewById(R.id.icon_end))
+            updateIconStartIfNeeded(view.findViewById(R.id.icon_start), this)
+            updateIconEndIfNeeded(view.findViewById(R.id.icon_end), this)
+        }
     }
 
     private fun initDimensions(context: Context) {
@@ -350,7 +354,7 @@ class SliderItem : Item {
         tickInactiveRadius = dims.tickRadius
     }
 
-    private fun updateIconStartIfNeeded(iconView: ImageView?) {
+    private fun updateIconStartIfNeeded(iconView: ImageView?, slider: Slider?) {
         val iconFrame = iconView?.parent as? ViewGroup ?: return
         if (iconStartId == 0 || sliderIncrement == 0) {
             iconFrame.visibility = View.GONE
@@ -363,12 +367,17 @@ class SliderItem : Item {
                 iconFrame.context.getString(iconStartContentDescriptionId)
         }
 
-        iconFrame.setOnClickListener { if (sliderValue > min) sliderValue -= sliderIncrement }
+        iconFrame.setOnClickListener {
+            if (sliderValue > min) {
+                sliderValue -= sliderIncrement
+                slider?.let { extraChangeListener?.onValueChange(it, sliderValue.toFloat(), true) }
+            }
+        }
         iconFrame.visibility = View.VISIBLE
         setIconViewAndFrameEnabled(iconView, iconFrame, sliderValue > min)
     }
 
-    private fun updateIconEndIfNeeded(iconView: ImageView?) {
+    private fun updateIconEndIfNeeded(iconView: ImageView?, slider: Slider?) {
         val iconFrame = iconView?.parent as? ViewGroup ?: return
         if (iconEndId == 0 || sliderIncrement == 0) {
             iconFrame.visibility = View.GONE
@@ -380,7 +389,12 @@ class SliderItem : Item {
             iconFrame.contentDescription = iconFrame.context.getString(iconEndContentDescriptionId)
         }
 
-        iconFrame.setOnClickListener { if (sliderValue < max) sliderValue += sliderIncrement }
+        iconFrame.setOnClickListener {
+            if (sliderValue < max) {
+                sliderValue += sliderIncrement
+                slider?.let { extraChangeListener?.onValueChange(it, sliderValue.toFloat(), true) }
+            }
+        }
         iconFrame.visibility = View.VISIBLE
         setIconViewAndFrameEnabled(iconView, iconFrame, sliderValue < max)
     }
@@ -391,10 +405,20 @@ class SliderItem : Item {
         iconFrame.accessibilityDelegate = buttonAccessibilityDelegate
     }
 
+    private fun updateSliderValueInternal(value: Int, notify: Boolean) {
+        val validated = value.coerceIn(min, max)
+        if (_sliderValue != validated) {
+            _sliderValue = validated
+            if (notify) {
+                notifyItemChanged()
+            }
+        }
+    }
+
     private fun syncValueInternal(slider: Slider) {
         val newValue = slider.value.toInt()
         if (newValue != sliderValue) {
-            sliderValue = newValue
+            updateSliderValueInternal(newValue, notify = false)
             when (hapticFeedbackMode) {
                 HAPTIC_FEEDBACK_MODE_ON_TICKS -> slider.performHapticFeedback(CLOCK_TICK)
                 HAPTIC_FEEDBACK_MODE_ON_ENDS -> {
@@ -409,6 +433,10 @@ class SliderItem : Item {
     @IntDef(HAPTIC_FEEDBACK_MODE_NONE, HAPTIC_FEEDBACK_MODE_ON_TICKS, HAPTIC_FEEDBACK_MODE_ON_ENDS)
     @Retention(AnnotationRetention.SOURCE)
     annotation class HapticFeedbackMode
+
+    fun interface SliderStateDescriptionProvider {
+        fun getStateDescription(value: Int): CharSequence?
+    }
 
     companion object {
         const val HAPTIC_FEEDBACK_MODE_NONE = 0

@@ -22,6 +22,7 @@ import android.Manifest.permission.USE_BIOMETRIC_INTERNAL
 import android.annotation.ColorRes
 import android.annotation.DrawableRes
 import android.app.ActivityManager
+import android.app.role.RoleManager
 import android.app.settings.SettingsEnums
 import android.app.supervision.ISupervisionManager
 import android.app.supervision.SupervisionManager
@@ -56,6 +57,7 @@ import com.android.settings.supervision.credentialmanagement.SupervisionPinRecov
 import com.android.settings.supervision.shared.canLaunchPinRecovery
 import com.android.settings.supervision.shared.isSupervisingCredentialSet
 import com.android.settings.supervision.shared.supervisingUserHandle
+import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin
 import com.android.settingslib.supervision.SupervisionLog.TAG
 
 /**
@@ -80,13 +82,19 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
 
     private lateinit var mSupervisingUser: UserHandle
     @VisibleForTesting var mProfileStarted = false
+    @VisibleForTesting var mCancellationSignal: CancellationSignal? = null
     private var mBiometricPromptShown = false
+    private var mPendingShowBiometricPrompt = false
     private var mUserStateChangeReceiverRegistered = false
     private lateinit var mApprovalMethods: List<ResolveInfo>
 
     private val externalApprovalResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            onResultCode(result.resultCode)
+            if (Flags.forwardAlternativeApprovalActivitiesResultData()) {
+                onResultCode(result.resultCode, result.data)
+            } else {
+                onResultCode(result.resultCode)
+            }
         }
 
     private val userStateChangeReceiver =
@@ -108,19 +116,49 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
                             mProfileStarted = true
                         }
                         if (!mBiometricPromptShown) {
-                            showBiometricPrompt(mSupervisingUser.identifier)
-                            mBiometricPromptShown = true
+                            if (Flags.showBiometricPromptWhenActivityGainsWindowFocus()) {
+                                if (this@ConfirmSupervisionCredentialsActivity.hasWindowFocus()) {
+                                    showBiometricPrompt(mSupervisingUser.identifier)
+                                    mBiometricPromptShown = true
+                                } else {
+                                    mPendingShowBiometricPrompt = true
+                                }
+                            } else {
+                                showBiometricPrompt(mSupervisingUser.identifier)
+                                mBiometricPromptShown = true
+                            }
                         }
                     }
                 }
             }
         }
 
+    private val restrictToCaller: Boolean by lazy {
+        if (!Flags.allowRestrictedApprovalMethods()) {
+            false
+        } else {
+            val restrictExtra =
+                intent.getBooleanExtra(SupervisionManager.EXTRA_RESTRICT_APPROVAL_METHODS, false)
+            restrictExtra &&
+                (getSystemService(RoleManager::class.java)
+                    ?.getRoleHolders(RoleManager.ROLE_SUPERVISION)
+                    ?.contains(callingPackage) ?: false)
+        }
+    }
+
+    private val forceConfirmation: Boolean by lazy {
+        intent.getBooleanExtra(EXTRA_FORCE_CONFIRMATION, false)
+    }
+
     @VisibleForTesting
     val mAuthenticationCallback =
         object : AuthenticationCallback() {
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 Log.w(TAG, "onAuthenticationError(errorCode=$errorCode, errString=$errString)")
+                if (Flags.fixSupervisionBiometricPromptCrash() && isChangingConfigurations) {
+                    Log.i(TAG, "Ignoring authentication error due to configuration change")
+                    return
+                }
                 setResult(RESULT_CANCELED)
                 finish()
             }
@@ -156,7 +194,16 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
                         ApprovalMethodChooserDialogFragment.BUNDLE_KEY_RESULT_CODE,
                         RESULT_CANCELED,
                     )
-                onResultCode(resultCode)
+                if (Flags.forwardAlternativeApprovalActivitiesResultData()) {
+                    val resultData =
+                        bundle.getParcelable(
+                            ApprovalMethodChooserDialogFragment.BUNDLE_KEY_RESULT_DATA,
+                            Intent::class.java,
+                        )
+                    onResultCode(resultCode, resultData)
+                } else {
+                    onResultCode(resultCode)
+                }
             }
         }
     }
@@ -166,15 +213,10 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
     )
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(HideNonSystemOverlayMixin(this))
 
         val supervisingUser = supervisingUserHandle()
         val isSupervisingCredentialSet = isSupervisingCredentialSet(supervisingUser)
-        if (!Flags.enableSupervisionSettingsUiUpdates()) {
-            if (supervisingUser == null) {
-                errorHandler("No supervising user exists, cannot verify credentials.")
-                return
-            }
-        }
         if (isSupervisingCredentialSet) {
             mSupervisingUser = supervisingUser!!
             val intentFilter = IntentFilter().apply { addAction(Intent.ACTION_USER_STOPPED) }
@@ -182,30 +224,36 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
             mUserStateChangeReceiverRegistered = true
         }
 
+        val binder = ServiceManager.getService("supervision")
+        val supervisionManager = ISupervisionManager.Stub.asInterface(binder)
+        val allMethods = supervisionManager.querySupervisionApprovalActivities(userId)
+        mApprovalMethods =
+            if (Flags.allowRestrictedApprovalMethods() && restrictToCaller) {
+                allMethods.filter { it.activityInfo.packageName == callingPackage }
+            } else {
+                allMethods
+            }
+
         if (savedInstanceState != null) {
             mProfileStarted = savedInstanceState.getBoolean(KEY_PROFILE_STARTED, mProfileStarted)
             mBiometricPromptShown =
                 savedInstanceState.getBoolean(KEY_BIOMETRIC_PROMPT_SHOWN, mBiometricPromptShown)
+            if (Flags.showBiometricPromptWhenActivityGainsWindowFocus()) {
+                mPendingShowBiometricPrompt =
+                    savedInstanceState.getBoolean(
+                        KEY_PENDING_SHOW_BIOMETRIC_PROMPT,
+                        mPendingShowBiometricPrompt,
+                    )
+            }
+            if (
+                Flags.fixSupervisionBiometricPromptCrash() &&
+                    mBiometricPromptShown &&
+                    isSupervisingCredentialSet
+            ) {
+                showBiometricPrompt(mSupervisingUser.identifier)
+            }
         } else {
-            // BiometricPrompt persists through configuration change, so only create it on initial
-            // activity creation.
-            mApprovalMethods =
-                if (Flags.enableSupervisionSettingsUiUpdates()) {
-                    val binder = ServiceManager.getService("supervision")
-                    val supervisionManager = ISupervisionManager.Stub.asInterface(binder)
-                    supervisionManager.querySupervisionApprovalActivities(userId)
-                } else {
-                    emptyList()
-                }
             if (!isSupervisingCredentialSet) {
-                // --- SUPERVISION CREDENTIAL NOT SET ---
-                if (!Flags.enableSupervisionSettingsUiUpdates()) {
-                    // Redirects to the setup supervision flow when credential is not set.
-                    val setupIntent = Intent(this, SetupSupervisionActivity::class.java)
-                    getResultLauncher.launch(setupIntent)
-                    return
-                }
-                val forceConfirmation = intent.getBooleanExtra(EXTRA_FORCE_CONFIRMATION, false)
                 val isSessionActive =
                     if (Flags.enableSupervisionSettingsSessionUpdates())
                         SupervisionSessionController.getInstance(this)
@@ -242,7 +290,6 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
                 }
             } else {
                 // --- SUPERVISION CREDENTIAL IS SET ---
-                val forceConfirmation = intent.getBooleanExtra(EXTRA_FORCE_CONFIRMATION, false)
                 val isSessionActive =
                     if (Flags.enableSupervisionSettingsSessionUpdates())
                         SupervisionSessionController.getInstance(this)
@@ -258,8 +305,17 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
                     }
                     val isUserRunning = activityManager.isUserRunning(mSupervisingUser.identifier)
                     if (isUserRunning) {
-                        showBiometricPrompt(mSupervisingUser.identifier)
-                        mBiometricPromptShown = true
+                        if (Flags.showBiometricPromptWhenActivityGainsWindowFocus()) {
+                            if (hasWindowFocus()) {
+                                showBiometricPrompt(mSupervisingUser.identifier)
+                                mBiometricPromptShown = true
+                            } else {
+                                mPendingShowBiometricPrompt = true
+                            }
+                        } else {
+                            showBiometricPrompt(mSupervisingUser.identifier)
+                            mBiometricPromptShown = true
+                        }
                     }
                 } else {
                     Log.i(TAG, "Bypassing authentication due to active session")
@@ -273,13 +329,32 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(KEY_PROFILE_STARTED, mProfileStarted)
         outState.putBoolean(KEY_BIOMETRIC_PROMPT_SHOWN, mBiometricPromptShown)
+        outState.putBoolean(KEY_PENDING_SHOW_BIOMETRIC_PROMPT, mPendingShowBiometricPrompt)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (
+            Flags.showBiometricPromptWhenActivityGainsWindowFocus() &&
+                hasFocus &&
+                mPendingShowBiometricPrompt &&
+                !mBiometricPromptShown
+        ) {
+            mPendingShowBiometricPrompt = false
+            showBiometricPrompt(mSupervisingUser.identifier)
+            mBiometricPromptShown = true
+        }
     }
 
     @RequiresPermission(anyOf = [INTERACT_ACROSS_USERS_FULL, MANAGE_USERS])
     @VisibleForTesting
     public override fun onDestroy() {
         super.onDestroy()
+        if (Flags.fixSupervisionBiometricPromptCrash()) {
+            // Ensure the prompt does not outlive the activity.
+            mCancellationSignal?.cancel()
+        }
         if (mUserStateChangeReceiverRegistered) {
             unregisterReceiver(userStateChangeReceiver)
         }
@@ -299,9 +374,13 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
 
     @RequiresPermission(allOf = [USE_BIOMETRIC_INTERNAL, SET_BIOMETRIC_DIALOG_ADVANCED])
     fun showBiometricPrompt(userId: Int) {
+        if (Flags.fixSupervisionBiometricPromptCrash()) {
+            mCancellationSignal = CancellationSignal()
+        }
         getBiometricPrompt()
             .authenticateUser(
-                CancellationSignal(),
+                if (Flags.fixSupervisionBiometricPromptCrash()) mCancellationSignal!!
+                else CancellationSignal(),
                 ContextCompat.getMainExecutor(this),
                 mAuthenticationCallback,
                 userId,
@@ -316,62 +395,49 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
                 .setConfirmationRequired(true)
                 .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
 
-        if (com.android.systemui.Flags.largeScreenBp()) {
-            builder
-                .setTitle(getString(R.string.supervision_pin_verification_title))
-                .setSubtitle(getString(R.string.supervision_pin_verification_subtitle))
-                .setLogoBitmap(
-                    getTintedBitmap(
-                        R.drawable.ic_account_child_invert_48,
-                        com.android.internal.R.color.materialColorOnSurface,
-                    )
+        builder
+            .setTitle(getString(R.string.supervision_pin_verification_title))
+            .setSubtitle(getString(R.string.supervision_pin_verification_subtitle))
+            .setLogoBitmap(
+                getTintedBitmap(
+                    R.drawable.ic_account_child_invert_48,
+                    com.android.internal.R.color.materialColorOnSurface,
                 )
-                .setLogoDescription(getString(R.string.supervision_settings_title))
-        } else {
-            builder.setTitle(getString(R.string.supervision_full_screen_pin_verification_title))
-        }
+            )
+            .setLogoDescription(getString(R.string.supervision_settings_title))
 
         // Add fallback for each other available approval method
-        if (Flags.enableSupervisionSettingsUiUpdates()) {
-            val packageManager = applicationContext.packageManager
-            for (resolveInfo in mApprovalMethods) {
-                val activityInfo = resolveInfo.activityInfo
-                val label = resolveInfo.loadLabel(packageManager)
-                val componentName = ComponentName(activityInfo.packageName, activityInfo.name)
+        val packageManager = applicationContext.packageManager
+        val approvalMethodsSortedWithLabels =
+            mApprovalMethods
+                .map { it to it.loadLabel(packageManager).toString() }
+                .sortedBy { it.second }
 
-                val listener =
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        onApprovalMethodsClicked(componentName)
-                    }
-                // TODO(b/454404010): Use icon from resolveInfo once the arbitrary icon is
-                // supported.
-                builder.addFallbackOption(
-                    label.toString(),
-                    BiometricManager.ICON_TYPE_SUPERVISED,
-                    ContextCompat.getMainExecutor(this),
-                    listener,
-                )
+        for ((resolveInfo, label) in approvalMethodsSortedWithLabels) {
+            val activityInfo = resolveInfo.activityInfo
+            val componentName = ComponentName(activityInfo.packageName, activityInfo.name)
+
+            val listener = DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
+                onApprovalMethodsClicked(componentName)
             }
+            // TODO(b/454404010): Use icon from resolveInfo once the arbitrary icon is
+            // supported.
+            builder.addFallbackOption(
+                label,
+                BiometricManager.ICON_TYPE_SUPERVISED,
+                ContextCompat.getMainExecutor(this),
+                listener,
+            )
         }
 
-        val supportSupervisionRecovery =
-            if (Flags.enableSupervisionSettingsUiUpdates()) {
-                this.canLaunchPinRecovery()
-            } else {
-                getSystemService(SupervisionManager::class.java)?.getSupervisionRecoveryInfo() !=
-                    null
+        if (this.canLaunchPinRecovery()) {
+            val listener = DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
+                onForgotPinFallbackClicked()
             }
-
-        if (supportSupervisionRecovery) {
-            val listener =
-                DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                    onForgotPinFallbackClicked()
-                }
 
             builder.addFallbackOption(
                 getString(R.string.supervision_auth_prompt_forgot_pin_button_label),
-                if (Flags.enableSupervisionSettingsUiUpdates()) BiometricManager.ICON_TYPE_RESET
-                else BiometricManager.ICON_TYPE_ACCOUNT,
+                BiometricManager.ICON_TYPE_RESET,
                 ContextCompat.getMainExecutor(this),
                 listener,
             )
@@ -381,6 +447,10 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
 
     @VisibleForTesting
     fun onApprovalMethodsClicked(componentName: ComponentName) {
+        if (Flags.fixSupervisionBiometricPromptCrash() && (isFinishing || isDestroyed)) {
+            return
+        }
+
         val intent =
             Intent(ACTION_CONFIRM_SUPERVISION_APPROVAL)
                 .setComponent(componentName)
@@ -390,6 +460,10 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
 
     @VisibleForTesting
     fun onForgotPinFallbackClicked() {
+        if (Flags.fixSupervisionBiometricPromptCrash() && (isFinishing || isDestroyed)) {
+            return
+        }
+
         val metricsFeatureProvider = FeatureFactory.featureFactory.metricsFeatureProvider
         metricsFeatureProvider.action(
             this,
@@ -402,25 +476,44 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
         getResultLauncher.launch(intent)
     }
 
-    private fun setSuccessfulAuthenticationResultAndFinish() {
-        if (Flags.enableSupervisionSettingsSessionUpdates()) {
-            val sessionsRepository =
-                SupervisionSessionController.getInstance(this@ConfirmSupervisionCredentialsActivity)
-            sessionsRepository.startSession(taskId, SUPERVISION_AUTH_SESSION_KEY)
-        } else {
-            val authController =
-                SupervisionAuthController.getInstance(this@ConfirmSupervisionCredentialsActivity)
-            authController.startSession(taskId)
+    private fun setSuccessfulAuthenticationResultAndFinish(resultData: Intent? = null) {
+        // Only start a session if confirmation wasn't forced and the approval methods are not
+        // restricted to the caller.
+        if (
+            (!Flags.enableSupervisionSettingsSessionUpdates() || !forceConfirmation) &&
+                !restrictToCaller
+        ) {
+            if (Flags.enableSupervisionSettingsSessionUpdates()) {
+                val sessionsRepository =
+                    SupervisionSessionController.getInstance(
+                        this@ConfirmSupervisionCredentialsActivity
+                    )
+                sessionsRepository.startSession(taskId, SUPERVISION_AUTH_SESSION_KEY)
+            } else {
+                val authController =
+                    SupervisionAuthController.getInstance(
+                        this@ConfirmSupervisionCredentialsActivity
+                    )
+                authController.startSession(taskId)
+            }
         }
-        setResult(RESULT_OK)
+        if (Flags.forwardAlternativeApprovalActivitiesResultData() && resultData != null) {
+            setResult(RESULT_OK, resultData)
+        } else {
+            setResult(RESULT_OK)
+        }
         finish()
     }
 
-    private fun onResultCode(resultCode: Int) {
+    private fun onResultCode(resultCode: Int, resultData: Intent? = null) {
         if (resultCode == RESULT_OK) {
-            setSuccessfulAuthenticationResultAndFinish()
+            setSuccessfulAuthenticationResultAndFinish(resultData)
         } else {
-            setResult(RESULT_CANCELED)
+            if (Flags.forwardAlternativeApprovalActivitiesResultData() && resultData != null) {
+                setResult(RESULT_CANCELED, resultData)
+            } else {
+                setResult(RESULT_CANCELED)
+            }
             finish()
         }
     }
@@ -470,5 +563,6 @@ class ConfirmSupervisionCredentialsActivity : FragmentActivity() {
         // Whether the supervising profile was started by this activity
         const val KEY_PROFILE_STARTED = "profile_started"
         const val KEY_BIOMETRIC_PROMPT_SHOWN = "biometric_prompt_shown"
+        const val KEY_PENDING_SHOW_BIOMETRIC_PROMPT = "pending_show_biometric_prompt"
     }
 }

@@ -27,7 +27,6 @@ import androidx.preference.Preference
 import com.android.settings.R
 import com.android.settings.Settings.DarkThemeSettingsActivity
 import com.android.settings.accessibility.FeedbackManager
-import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.ForceInvertSurveyButtonPreference
 import com.android.settings.accessibility.shared.ui.FeedbackButtonPreference
 import com.android.settings.contract.KEY_DARK_THEME
@@ -41,7 +40,6 @@ import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
 import com.android.settingslib.metadata.BooleanValuePreference
 import com.android.settingslib.metadata.MUSTPASS_SET
-import com.android.settingslib.metadata.MUSTPASS_SET
 import com.android.settingslib.metadata.PreferenceCategory
 import com.android.settingslib.metadata.PreferenceIndexableProvider
 import com.android.settingslib.metadata.PreferenceLifecycleContext
@@ -53,10 +51,9 @@ import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.metadata.preferenceHierarchy
+import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_NONE
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen.Companion.APP_FUNCTION_UNCATEGORIZED
 import kotlinx.coroutines.CoroutineScope
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
-
 
 // LINT.IfChange
 abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
@@ -101,8 +98,6 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
     override val sensitivityLevel
         get() = SensitivityLevel.NO_SENSITIVITY
 
-    override fun isFlagEnabled(context: Context) = Flags.catalystDarkUiMode()
-
     override fun fragmentClass(): Class<out Fragment>? = DarkModeSettingsFragment::class.java
 
     override fun getLaunchIntent(context: Context, metadata: PreferenceMetadata?): Intent? =
@@ -113,18 +108,16 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
             +DarkModeTopIntroPreference()
             +DarkModeMainSwitchPreference(darkModeStorage, isUiOnly)
             +TwilightLocationPreference()
-            if (android.view.accessibility.Flags.forceInvertColor()) {
-                +PreferenceCategory(
-                    key = "dark_theme_group",
-                    purpose = R.string.dark_theme_group_purpose,
-                    title = R.string.dark_theme_version_category,
-                ) +=
-                    {
-                        val modeStorage = DarkThemeModeStorage(context)
-                        +StandardDarkModeSelectorPreference(modeStorage, isUiOnly)
-                        +ExpandedDarkModeSelectorPreference(modeStorage, isUiOnly)
-                    }
-            }
+            +PreferenceCategory(
+                key = "dark_theme_group",
+                purpose = R.string.dark_theme_group_purpose,
+                title = R.string.dark_theme_version_category,
+            ) +=
+                {
+                    val modeStorage = DarkThemeModeStorage(context)
+                    +StandardDarkModeSelectorPreference(modeStorage, isUiOnly)
+                    +ExpandedDarkModeSelectorPreference(modeStorage, isUiOnly)
+                }
             +PreferenceCategory(
                 key = "display_category",
                 purpose = R.string.display_category_purpose,
@@ -148,12 +141,10 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
         super.bind(preference, metadata)
         if (preference is DarkModePreference) preference.setCatalystEnabled(true)
-        if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) {
-            (preference as? PrimarySwitchPreference)?.apply {
-                // Disable the switch during power save mode, but allow users to enter the Settings
-                // page for the Dark theme option selection.
-                isSwitchEnabled = !context.isPowerSaveMode()
-            }
+        (preference as? PrimarySwitchPreference)?.apply {
+            // Disable the switch during power save mode, but allow users to enter the Settings
+            // page for the Dark theme option selection.
+            isSwitchEnabled = !context.isPowerSaveMode()
         }
     }
 
@@ -174,17 +165,7 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
         }
     }
 
-    override fun isEnabled(context: Context) =
-        if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) true
-        else !context.isPowerSaveMode()
-
-    override fun getEnabledDescription() = if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) "Always enabled." else "Battery saver must be turned off."
-
-    override fun getEnabledStability() = if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) PreconditionStability.STABLE_UNTIL_APK_UPDATE else PreconditionStability.UNSTABLE
-
-    override fun isIndexable(context: Context) =
-        Flags.catalystDarkUiMode() &&
-            (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver() || !context.isPowerSaveMode())
+    override fun isIndexable(context: Context) = true
 
     override fun getSummary(context: Context): CharSequence? {
         val active = darkModeStorage.getBoolean(key) == true
@@ -201,11 +182,12 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
     }
 }
 
-// LINT.ThenChange(../DarkUIPreferenceController.java)
+// LINT.ThenChange(DarkModeApiFirstScreen.kt)
 
 @ProvidePreferenceScreen(DarkModeScreen.KEY)
-open class DarkModeScreen(context: Context) : BaseDarkModeScreen(context, false) {
-    override fun tags(context: Context) = arrayOf(APP_FUNCTION_UNCATEGORIZED, MUSTPASS_SET)
+open class DarkModeScreen(context: Context) : BaseDarkModeScreen(context, true) {
+    override fun tags(context: Context) =
+        arrayOf(APP_FUNCTION_UNCATEGORIZED, UI_ONLY_PREFERENCE, MUSTPASS_SET)
 
     override val key
         get() = KEY
@@ -223,7 +205,7 @@ open class DarkModeScreenOnAccessibility(context: Context) : BaseDarkModeScreen(
     override val key
         get() = KEY
 
-    override fun tags(context: Context) = arrayOf(UI_ONLY_PREFERENCE)
+    override fun tags(context: Context) = arrayOf(UI_ONLY_PREFERENCE, APP_FUNCTION_NONE)
 
     override val purpose: Int
         get() = R.string.dark_ui_mode_accessibility_purpose

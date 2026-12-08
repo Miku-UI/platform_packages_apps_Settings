@@ -25,12 +25,15 @@ import android.print.PrintJobInfo;
 import android.print.PrintManager;
 import android.printservice.PrintServiceInfo;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
+import com.android.settings.dashboard.DashboardFragment;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settingslib.RestrictedPreference;
 import com.android.settingslib.core.lifecycle.LifecycleObserver;
 import com.android.settingslib.core.lifecycle.events.OnStart;
@@ -46,17 +49,33 @@ import java.util.List;
 public class PrintSettingPreferenceController extends BasePreferenceController implements
         LifecycleObserver, OnStart, OnStop, PrintManager.PrintJobStateChangeListener {
 
-    private static final String KEY_PRINTING_SETTINGS = "connected_device_printing";
+    public static final String KEY_PRINTING_SETTINGS = "connected_device_printing";
+    public static final String KEY_CONNECTED_DEVICE_PRINTING_DESKTOP =
+            "connected_device_printing_desktop";
+    public static final String KEY_DEVICE_DASHBOARD_PRINT = "device_dashboard_print";
 
-    private final PackageManager mPackageManager;
-    private final PrintManager mPrintManager;
+    private @Nullable PackageManager mPackageManager;
+    private @Nullable PrintManager mPrintManager;
 
-    private Preference mPreference;
+    private @Nullable Preference mPreference;
     private @Nullable List<PrintJob> mPrintJobs;
     private @Nullable List<PrintServiceInfo> mPrintServices;
 
-    public PrintSettingPreferenceController(Context context) {
-        super(context, KEY_PRINTING_SETTINGS);
+    public PrintSettingPreferenceController(@NonNull Context context,
+            @NonNull String preferenceKey) {
+        super(context, preferenceKey);
+    }
+
+    /**
+     * Initializes the controller with the host fragment context.
+     *
+     * @param fragment Host {@link DashboardFragment} for this controller.
+     */
+    public void init(DashboardFragment fragment) {
+        Context context = fragment.getContext();
+        if (context == null) {
+            return;
+        }
         mPackageManager = context.getPackageManager();
         mPrintManager = ((PrintManager) context.getSystemService(Context.PRINT_SERVICE))
                 .getGlobalPrintManagerForUser(context.getUserId());
@@ -64,9 +83,26 @@ public class PrintSettingPreferenceController extends BasePreferenceController i
 
     @Override
     public int getAvailabilityStatus() {
-        return mPackageManager.hasSystemFeature(PackageManager.FEATURE_PRINTING)
-                && mPrintManager != null
-                ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
+        if (mPackageManager == null || mPrintManager == null) {
+            return UNSUPPORTED_ON_DEVICE;
+        }
+
+        boolean hasFeature = mPackageManager.hasSystemFeature(PackageManager.FEATURE_PRINTING);
+        if (!hasFeature) {
+            return UNSUPPORTED_ON_DEVICE;
+        }
+
+        boolean movePrinting = DesktopSettingsUtils
+                .shouldMovePrintSettingsToDeviceAccessories(mContext);
+
+        if (getPreferenceKey().equals(KEY_PRINTING_SETTINGS)
+                || getPreferenceKey().equals(KEY_CONNECTED_DEVICE_PRINTING_DESKTOP)) {
+            return movePrinting ? CONDITIONALLY_UNAVAILABLE : AVAILABLE;
+        } else if (getPreferenceKey().equals(KEY_DEVICE_DASHBOARD_PRINT)) {
+            return movePrinting ? AVAILABLE : CONDITIONALLY_UNAVAILABLE;
+        }
+
+        return AVAILABLE;
     }
 
     @Override
@@ -98,6 +134,9 @@ public class PrintSettingPreferenceController extends BasePreferenceController i
     }
 
     private void updatePrintJobs() {
+        if (mPreference == null || mPrintManager == null) {
+            return;
+        }
         updateState(mPreference);
         ThreadUtils.postOnBackgroundThread(
                 () -> {
@@ -108,7 +147,9 @@ public class PrintSettingPreferenceController extends BasePreferenceController i
                             () -> {
                                 mPrintJobs = printJobs;
                                 mPrintServices = printServices;
-                                updateState(mPreference);
+                                if (mPreference != null) {
+                                    updateState(mPreference);
+                                }
                             });
                 });
     }

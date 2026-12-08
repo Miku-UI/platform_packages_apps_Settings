@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Mikrofoni i kësaj pajisjeje"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Drejto tingujt te pajisja jote ndihmëse për dëgjimin ose tek altoparlanti i telefonit"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Drejto tingujt te pajisja jote ndihmëse për dëgjimin ose tek altoparlanti i pajisjes"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Çaktivizimi do të thotë se nuk mbështetet nga telefoni ose kufjet"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Çaktivizimi do të thotë se nuk mbështetet nga pajisja ose kufjet"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Telefoni është i enkriptuar"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Pajisja është e enkriptuar"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Pajisja është e enkriptuar"</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Telefoni i fëmijës tënd mund të shkyçet pa dashje, si p.sh. nëse dikush ia mban te gishti."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Tableti i fëmijës tënd mund të shkyçet pa dashje, si p.sh. nëse dikush ia mban te gishti."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Pajisja e fëmijës tënd mund të shkyçet pa dashje, si p.sh. nëse dikush ia mban te gishti."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Pajisja e fëmijës tënd mund të shkyçet pa dashje, si p.sh. nëse dikush ia mban te gishti."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Pajisja e fëmijës tënd mund të shkyçet pa dashje, si p.sh. nëse dikush vendos gishtin te sensori.\n\nPër rezultatet më të mira, sigurohu që sensori i gjurmës së gishtit të jetë i pastër dhe pa mbeturina."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Përdor gjurmën e gishtit për të shkyçur tabletin ose për të verifikuar që je ti, si p.sh. kur identifikohesh në aplikacione"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Përdor gjurmën e gishtit për të shkyçur pajisjen ose për të verifikuar që je ti, si p.sh. kur identifikohesh në aplikacione"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Përdor gjurmën e gishtit për të shkyçur telefonin ose për të verifikuar që je ti, si p.sh. kur identifikohesh në aplikacione"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Shkyç pajisjen"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Ke zgjedhur që të përdorësh gjurmën e gishtit si një mënyrë për ta shkyçur telefonin. Nëse e anashkalon tani, do të të duhet ta konfigurosh këtë më vonë. Konfigurimi zgjat vetëm rreth një minutë."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Ke zgjedhur që të përdorësh gjurmën e gishtit si një mënyrë për ta shkyçur pajisjen. Nëse e anashkalon tani, do të të duhet ta konfigurosh këtë më vonë. Konfigurimi zgjat vetëm rreth një minutë."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Motivi mbron telefonin tënd nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Motivi mbron pajisjen tënde nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Motivi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Motivi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Motivi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Motivi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Motivi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Motivi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Kodi PIN mbron telefonin tënd nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Kodi PIN mbron pajisjen tënde nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Kodi PIN mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Kodi PIN mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Kodi PIN mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Kodi PIN mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Kodi PIN mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Kodi PIN mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Fjalëkalimi mbron telefonin tënd nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Fjalëkalimi mbron pajisjen tënde nëse të humbet apo ta vjedhin"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Fjalëkalimi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Fjalëkalimi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin gjithashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Fjalëkalimi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Fjalëkalimi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën për vërtetim në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Fjalëkalimi mbron telefonin tënd nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Fjalëkalimi mbron pajisjen tënde nëse të humbet apo ta vjedhin.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetimin në aplikacione."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Veçoritë e mbrojtjes së pajisjes nuk do të aktivizohen. Ti nuk do mund të parandalosh që të tjerët të mos e përdorin këtë tablet nëse ai humb, vidhet ose rivendoset."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Veçoritë e mbrojtjes së pajisjes nuk do të aktivizohen. Ti nuk do mund të parandalosh që të tjerët të mos e përdorin këtë pajisje nëse ajo humb, vidhet ose rivendoset."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Veçoritë e mbrojtjes së pajisjes nuk do të aktivizohen. Ti nuk do mund të parandalosh që të tjerët të mos e përdorin këtë telefon nëse ai humb, vidhet ose rivendoset."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Ndaj lidhjen e internetit të tabletit përmes Ethernet-it"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Ndaj lidhjen e internetit të pajisjes përmes Ethernet-it"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Ndaj lidhjen e internetit të pajisjes përmes Ethernet-it"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Përdor zonën e qasjes për internet dhe ndarjen e internetit për t\'u ofruar internet pajisjeve të tjera nëpërmjet lidhjes sate të të dhënave. Aplikacionet mund të krijojnë po ashtu një zonë qasjeje për internet për të ndarë përmbajtje me pajisjet në afërsi."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Përdor zonën e qasjes për internet dhe ndarjen e internetit për t\'u ofruar internet pajisjeve të tjera nëpërmjet lidhjes sate të rrjetit. Aplikacionet mund të krijojnë po ashtu një zonë qasjeje për internet për të ndarë përmbajtje me pajisjet në afërsi."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Përdor zonën e qasjes dhe ndarjen e internetit për t\'u ofruar internet pajisjeve të tjera nëpërmjet lidhjes sate Wi-Fi ose të të dhënave celulare. Aplikacionet mund të krijojnë po ashtu një zonë qasjeje të internetit për të ndarë përmbajtje me pajisjet në afërsi."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Përdor zonën e qasjes për internet dhe ndarjen e internetit për t\'u ofruar internet pajisjeve të tjera nëpërmjet lidhjes sate të rrjetit. Aplikacionet mund të krijojnë po ashtu një zonë qasjeje për internet për të ndarë përmbajtje me pajisjet në afërsi."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Rreth tabletit"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Informacion mbi telefonin"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Informacione rreth pajisjes"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Tableti do të çaktivizojë të dhënat celulare sapo të arrijë kufirin që cakton ti.\n\nMeqenëse përdorimi i të dhënave matet nga tableti yt dhe operatori celular mund ta llogarisë ndryshe përdorimin, ki parasysh të vendosësh një kufi të menduar mirë."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Telefoni yt do t\'i çaktivizojë të dhënat celulare kur të arrihet kufiri që cakton ti.\n\nMeqenëse përdorimi i të dhënave matet nga telefoni yt dhe operatori celular mund ta llogarisë ndryshe përdorimin, ki parasysh të vendosësh një kufi të menduar mirë."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Pajisja jote do t\'i çaktivizojë të dhënat celulare kur të arrihet kufiri që cakton ti.\n\nMeqenëse përdorimi i të dhënave matet nga pajisja jote dhe operatori celular mund ta llogarisë ndryshe përdorimin, ki parasysh të vendosësh një kufi të menduar mirë."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Ndaje pajisjen tënde duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në pajisje për ekrane bazë të personalizuara, llogari, aplikacione, cilësime etj."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Ndaje tabletin tënd duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në tablet për ekrane bazë të personalizuara, llogari, aplikacione, cilësime etj."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Ndaje telefonin tënd duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në telefon për ekrane bazë të personalizuara, llogari, aplikacione, cilësime etj."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Ndaje pajisjen tënde duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në pajisje për ekrane bazë të personalizuara, llogari, aplikacione, cilësime etj."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Ndaje pajisjen tënde duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në pajisjen tënde për ekrane bazë, llogari, aplikacione, cilësime të personalizuara etj."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Ndaje tabletin tënd duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në tabletin tënd për ekrane bazë, llogari, aplikacione, cilësime të personalizuara etj."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Ndaje telefonin tënd duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në telefonin tënd për ekrane bazë, llogari, aplikacione, cilësime të personalizuara etj."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Ndaje pajisjen tënde duke shtuar përdorues të rinj. Secili përdorues ka një hapësirë personale në pajisjen tënde për ekrane bazë, llogari, aplikacione, cilësime të personalizuara etj."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Vetëm zotëruesi i tabletit mund t\'i menaxhojë përdoruesit."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Vetëm zotëruesi i telefonit mund t\'i menaxhojë përdoruesit."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Vetëm zotëruesi i pajisjes mund t\'i menaxhojë përdoruesit."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Vetëm zotëruesi i pajisjes mund t\'i menaxhojë përdoruesit."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Do të humbësh hapësirën tënde dhe të dhënat në këtë tablet. Nuk mund ta zhbësh këtë veprim."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Do të humbësh hapësirën tënde dhe të dhënat në këtë telefon. Nuk mund ta zhbësh këtë veprim!"</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Do të humbësh hapësirën tënde dhe të dhënat në këtë pajisje. Nuk mund ta zhbësh këtë veprim."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Shkyçja me fytyrë"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Shkyç me fytyrë"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"\"Shkyçja me fytyrë\" për profilin e punës"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Konfiguro shkyçjen me fytyrë"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Nëse \"Shkyçja me fytyrë\" për qasshmëri është e çaktivizuar, disa hapa konfigurimi mund të mos funksionojnë mirë me TalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Nëse shkyçja me fytyrë për qasshmëri është e çaktivizuar, disa hapa konfigurimi mund të mos funksionojnë mirë me TalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"\"Shkyçja me fytyrë\" nuk mund të konfigurohet"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Shkyçja me fytyrë nuk mund të konfigurohet"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"\"Shkyçja me fytyrë\" nuk konfigurohet dot ende"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Shkyçja me fytyrë nuk konfigurohet dot ende"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Përmirëso performancën e \"Shkyçjes me fytyrë\""</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Përmirëso performancën e shkyçjes me fytyrë"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Konfiguro \"Shkyçjen me fytyrë\" përsëri"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"\"Kontrolli i identitetit\" parandalon qasjen e padëshiruar në aplikacionet e tua. Tani ofrohet me çdo aplikacion që përdor \"Shkyçjen me gjurmën e gishtit\" ose \"Shkyçjen me fytyrë\"."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"\"Kontrolli i identitetit\" parandalon qasjen e padëshiruar në aplikacionet e tua. Tani ofrohet me çdo aplikacion që përdor shkyçjen me fytyrë dhe \"Shkyçjen me gjurmën e gishtit\"."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Transferimi i skedarëve"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Të dhënat celulare të pakufizuara"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Të dhënat celulare dhe të dhënat Wi-Fi me matje të pakufizuara"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Pas shkyçjes, shko drejtpërdrejt tek ekrani i fundit i përdorur. Njoftimet nuk do të shfaqen në ekranin e kyçjes. Rrëshqit poshtë për t\'i parë."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Pas shkyçjes, shko direkt tek ekrani i fundit i përdorur. Njoftimet nuk do të shfaqen në ekranin e kyçjes."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Lejo që kjo pajisje të ekzekutojë shërbimin e modemit imitues për testimin e instrumentimit. Mos e lejo këtë gjatë përdorimit normal të telefonit"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Lejo që kjo pajisje të ekzekutojë shërbimin e modemit imitues për testimin e instrumentimit. Mos e aktivizo këtë gjatë përdorimit normal të pajisjes"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës, dhe të përdorësh aplikacionet e mbështetura. Telefoni yt do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës, dhe të përdorësh aplikacionet e mbështetura. Pajisja jote do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës, dhe të përdorësh të dhënat për aplikacionet. Telefoni yt do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës, dhe të përdorësh të dhënat për aplikacionet. Pajisja jote do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës. Telefoni yt do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës. Pajisja jote do të rilidhet me një rrjet celular kur disponohet."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Pasi telefoni të jetë lidhur, mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Pasi pajisja të jetë lidhur, mund t\'i dërgosh mesazh me tekst kujtdo, duke përfshirë shërbimet e urgjencës."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Aplikacionet e mbështetura në telefonin tënd"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Aplikacionet e mbështetura në pajisjen tënde"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Aplikacionet e mbështetura në telefonin tënd"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Aplikacionet e mbështetura në pajisjen tënde"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Cilësimi është çaktivizuar sepse pajisja është vendosur në heshtje"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Cilësimi është çaktivizuar sepse pajisja është vendosur në heshtje"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Për të kontrolluar orën, njoftimet dhe informacione të tjera, trokit dy herë tek ekrani."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Për të kontrolluar orën, njoftimet dhe informacione të tjera, trokit dy herë tek ekrani."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Për të kontrolluar orën, njoftimet dhe informacione të tjera, trokit tek ekrani."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Për të kontrolluar orën, njoftimet dhe informacione të tjera, trokit tek ekrani."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Gozhdimi i aplikacionit të lejon ta mbash aplikacionin aktual në pamje derisa ta zhgozhdosh. Kjo veçori mund të përdoret, për shembull, për të lejuar një shok të besuar që të luajë një lojë specifike."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Gozhdimi i aplikacionit të lejon ta mbash aplikacionin aktual në pamje derisa ta zhgozhdosh. Kjo veçori mund të përdoret, për shembull, për të lejuar një shok të besuar që të luajë një lojë specifike."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Aplikacionet e asistentit mund të të ndihmojnë bazuar në informacionet nga ekrani që je duke shikuar. Disa aplikacione mbështesin shërbimet e nisësit dhe të hyrjes zanore për të të ofruar ndihmë të integruar."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Aplikacionet e asistentit mund të të ndihmojnë bazuar në informacionet nga ekrani që je duke shikuar. Disa aplikacione mbështesin shërbimet e nisësit dhe të hyrjes zanore për të të ofruar ndihmë të integruar."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Lidh një pajisje të përputhshme"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Lidh një pajisje të përputhshme"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Ndihmon disa pajisje, si p.sh. aparatet e dëgjimit, të lidhen duke zvogëluar cilësinë e audios"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Ndihmon disa pajisje, si p.sh. aparatet e dëgjimit, të lidhen duke zvogëluar cilësinë e audios"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Kohëzgjatja e mbetur e baterisë është e përafërt dhe mund të ndryshojë sipas përdorimit"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Kohëzgjatja e mbetur e baterisë është e përafërt dhe mund të ndryshojë sipas përdorimit"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"\"Kursyesi i baterisë\" aktivizohet nëse bateria mund të mbarojë përpara karikimit të zakonshëm të radhës"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"\"Kursyesi i baterisë\" aktivizohet nëse bateria mund të mbarojë përpara karikimit të zakonshëm të radhës"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"\"Kursyesi i baterisë\" çaktivizohet kur bateria karikohet mbi <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"\"Kursyesi i baterisë\" çaktivizohet kur bateria karikohet mbi <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Mënyrat për ta shkyçur"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Mënyrat për ta shkyçur"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Lidhur me rrjetin e enkriptuar"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Lidhur me rrjetin e enkriptuar"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Ndiz dritën e kamerës ose ekranin kur merr njoftime ose kur tingëllojnë alarme"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Ndiz dritën e kamerës ose ekranin kur merr njoftime ose kur tingëllojnë alarme"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, rezolucion, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, rezolucion, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Nëse harron kyçjen e ekranit, administratori yt i teknologjisë së informacionit nuk mund ta rivendosë atë."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Nëse harron kyçjen e ekranit, administratori yt i teknologjisë së informacionit nuk mund ta rivendosë atë."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Duhet të vizatosh motivin për të shkyçur ekranin"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Duhet të vizatosh motivin për të shkyçur ekranin"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Kur pajisja është e shkyçur, shfaq njoftimet si një banderolë përgjatë kreut të ekranit"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Kur pajisja është e shkyçur, shfaq njoftimet si një banderolë përgjatë kreut të ekranit"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Tërhiq poshtë gjysmën e sipërme të ekranit, në mënyrë që të jetë më e lehtë për t\'u arritur me një dorë"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Tërhiq poshtë gjysmën e sipërme të ekranit, në mënyrë që të jetë më e lehtë për t\'u arritur me një dorë"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Menyja e energjisë:\nShtyp butonin e energjisë dhe atë të ngritjes së volumit njëkohësisht"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Menyja e energjisë:\nShtyp butonin e energjisë dhe atë të ngritjes së volumit njëkohësisht"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Mënyrat për ta shkyçur"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Mënyrat për ta shkyçur"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Radioja joaktive"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Radioja joaktive"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Bëje ekranin më të errët për ta bërë leximin më të rehatshëm"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Bëje ekranin më të errët për ta bërë leximin më të rehatshëm"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Kontakto me ofruesin e rrjetit për çmimin."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Kontakto me ofruesin e rrjetit për çmimin."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"dendësia e pamjes, zmadhimi i ekranit, shkalla, shkallëzimi"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"dendësia e pamjes, zmadhimi i ekranit, shkalla, shkallëzimi"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Nuk mund të ndahet interneti ose të përdoren zonat e qasjes për internet kur \"Kursyesi i të dhënave\" është aktiv"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Nuk mund të ndahet interneti ose të përdoren zonat e qasjes për internet kur \"Kursyesi i të dhënave\" është aktiv"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Veçoritë e mbrojtjes së pajisjes nuk do të funksionojnë pa kyçjen tënde të ekranit.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetim në aplikacione."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Veçoritë e mbrojtjes së pajisjes nuk do të funksionojnë pa kyçjen tënde të ekranit.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Kjo fshin modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Modeli yt i fytyrës do të fshihet gjithashtu përgjithmonë dhe në mënyrë të sigurt. Nuk do të mund ta përdorësh fytyrën ose gjurmën e gishtit për vërtetim në aplikacione."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Veçoritë e mbrojtjes së pajisjes nuk do të funksionojnë pa kyçjen tënde të ekranit.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Kjo fshin po ashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Veçoritë e mbrojtjes së pajisjes nuk do të funksionojnë pa kyçjen tënde të ekranit.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Kjo fshin po ashtu modelin e gjurmës së gishtit të ruajtur në pajisjen tënde. Nuk do të mund ta përdorësh gjurmën e gishtit për vërtetim në aplikacione."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Mund ta personalizosh këtë pajisje për t\'iu përshtatur nevojave të tua. Këto veçori të qasshmërisë mund të ndryshohen më vonë te \"Cilësimet\"."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Mund ta personalizosh këtë pajisje për t\'iu përshtatur nevojave të tua. Këto veçori të qasshmërisë mund të ndryshohen më vonë te \"Cilësimet\"."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Hyrja dhe dalja zanore"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Hyrja dhe dalja zanore"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Cilësimet e hyrjes dhe daljes zanore"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Cilësimet e hyrjes dhe daljes zanore"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Cilësimet e hyrjes zanore"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Cilësimet e hyrjes zanore"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Hyrja zanore"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Hyrja zanore"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Ky shërbim i hyrjes zanore do të mund të kryejë monitorim gjithmonë aktiv të zërit dhe të kontrollojë të gjitha aplikacionet që mbështesin zërin në vendin tënd. Ai ofrohet nga aplikacioni <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Të aktivizohet përdorimi e këtij shërbimi?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Ky shërbim i hyrjes zanore do të mund të kryejë monitorim gjithmonë aktiv të zërit dhe të kontrollojë të gjitha aplikacionet që mbështesin zërin në vendin tënd. Ai ofrohet nga aplikacioni <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Të aktivizohet përdorimi e këtij shërbimi?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Shërbimet e hyrjes zanore"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Shërbimet e hyrjes zanore"</string>
 </resources>

@@ -22,13 +22,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.preference.Preference
 import com.android.settings.R
-import com.android.settings.accessibility.Flags
 import com.android.settings.spa.SpaActivity.Companion.startSpaActivity
 import com.android.settings.spa.accessibility.ForceDarkAppExceptionsPageProvider
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.BooleanValuePreference
-import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.PreferenceIndexableTitleProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ReadWritePermit
@@ -37,12 +34,10 @@ import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 import com.android.settingslib.preference.BooleanValuePreferenceBinding
 import com.android.settingslib.widget.SelectorWithWidgetPreference
 
-// LINT.IfChange
 sealed class DarkModeSelectorPreference(private val dataStore: DarkThemeModeStorage) :
     BooleanValuePreference,
     BooleanValuePreferenceBinding,
     SelectorWithWidgetPreference.OnClickListener,
-    PreferenceAvailabilityProvider,
     PreferenceIndexableTitleProvider {
 
     override fun storage(context: Context): KeyValueStore = dataStore
@@ -63,12 +58,6 @@ sealed class DarkModeSelectorPreference(private val dataStore: DarkThemeModeStor
     override val sensitivityLevel
         get() = SensitivityLevel.NO_SENSITIVITY
 
-    override val availabilityDescription = "The device must support dark mode in the API."
-
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
-
-    override fun isAvailable(context: Context) = Flags.catalystDarkUiMode()
-
     override fun createWidget(context: Context) = SelectorWithWidgetPreference(context)
 
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
@@ -82,6 +71,7 @@ sealed class DarkModeSelectorPreference(private val dataStore: DarkThemeModeStor
 }
 
 /** The "Standard Dark Theme" preference. */
+// LINT.IfChange
 class StandardDarkModeSelectorPreference(dataStore: DarkThemeModeStorage, val isUiOnly: Boolean) :
     DarkModeSelectorPreference(dataStore) {
 
@@ -115,9 +105,14 @@ class StandardDarkModeSelectorPreference(dataStore: DarkThemeModeStorage, val is
     }
 }
 
+// LINT.ThenChange(DarkModeApiFirstScreen.kt)
+
 /** The "Expanded Dark Theme" preference. */
-class ExpandedDarkModeSelectorPreference(dataStore: DarkThemeModeStorage, val isUiOnly: Boolean) :
-    DarkModeSelectorPreference(dataStore), View.OnClickListener {
+// LINT.IfChange
+open class ExpandedDarkModeSelectorPreference(
+    dataStore: DarkThemeModeStorage,
+    val isUiOnly: Boolean,
+) : DarkModeSelectorPreference(dataStore), View.OnClickListener {
 
     override val key
         get() = KEY
@@ -152,25 +147,23 @@ class ExpandedDarkModeSelectorPreference(dataStore: DarkThemeModeStorage, val is
 
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
         super.bind(preference, metadata)
-        if (Flags.enableEdtAppExceptions()) {
-            val selectorWithWidgetPreference = preference as SelectorWithWidgetPreference
-            selectorWithWidgetPreference.setExtraWidgetOnClickListener(this)
-            selectorWithWidgetPreference.setExtraWidgetContentDescription(
-                preference.context.getString(
-                    R.string.accessibility_expanded_dark_theme_exceptions_gear_content_description
-                )
+        val selectorWithWidgetPreference = preference as SelectorWithWidgetPreference
+        selectorWithWidgetPreference.setExtraWidgetOnClickListener(this)
+        selectorWithWidgetPreference.setExtraWidgetContentDescription(
+            preference.context.getString(
+                R.string.accessibility_expanded_dark_theme_exceptions_gear_content_description
             )
-            selectorWithWidgetPreference.setExtraWidgetOnBindConsumer({ widget ->
-                ViewCompat.replaceAccessibilityAction(
-                    widget,
-                    AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                    preference.context.getString(
-                        R.string.accessibility_expanded_dark_theme_exceptions_gear_hint
-                    ),
-                    null,
-                )
-            })
-        }
+        )
+        selectorWithWidgetPreference.setExtraWidgetOnBindConsumer({ widget ->
+            ViewCompat.replaceAccessibilityAction(
+                widget,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                preference.context.getString(
+                    R.string.accessibility_expanded_dark_theme_exceptions_gear_hint
+                ),
+                null,
+            )
+        })
     }
 
     override val sensitivityLevel: Int
@@ -180,4 +173,4 @@ class ExpandedDarkModeSelectorPreference(dataStore: DarkThemeModeStorage, val is
         const val KEY = "expanded_dark_theme"
     }
 }
-// LINT.ThenChange(/src/com/android/settings/accessibility/ForceInvertPreferenceController.java)
+// LINT.ThenChange(DarkModeApiFirstScreen.kt)

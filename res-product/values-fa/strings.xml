@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"میکروفون این دستگاه"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"انتقال صدا به سمعک یا بلندگوی تلفن"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"انتقال صدا به سمعک یا بلندگوی دستگاه"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"«خاکستری» یعنی تلفن یا هدست از آن پشتیبانی نمی‌کند"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"«خاکستری» یعنی دستگاه یا هدست از آن پشتیبانی نمی‌کند"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"تلفن رمزگذاری شده است"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"دستگاه رمزگذاری شد"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"دستگاه رمزگذاری شد"</string>
@@ -189,14 +191,14 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="tablet" msgid="8772005555323461143">"شما و فرزندتان هرزمان بخواهید می‌توانید مدل و تصاویر اثر انگشت را حذف کنید، یا «قفل‌گشایی با اثر انگشت» را در «تنظیمات» خاموش کنید. تا زمانی‌که مدل‌ها و تصاویر اثر انگشت را حذف نکنید، در رایانه لوحی ذخیره می‌مانند."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="device" msgid="7254955922685507093">"شما و فرزندتان هرزمان بخواهید می‌توانید مدل و تصاویر اثر انگشت را حذف کنید، یا «قفل‌گشایی با اثر انگشت» را در «تنظیمات» خاموش کنید. تا زمانی‌که مدل‌ها و تصاویر اثر انگشت را حذف نکنید، در دستگاه ذخیره می‌مانند."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_4" product="desktop" msgid="7254955922685507093">"شما و فرزندتان هرزمان بخواهید می‌توانید مدل و تصاویر اثر انگشت را حذف کنید، یا «قفل‌گشایی با اثر انگشت» را در «تنظیمات» خاموش کنید. تا زمانی‌که مدل‌ها و تصاویر اثر انگشت را حذف نکنید، در دستگاه ذخیره می‌مانند."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"ممکن است قفل تلفنتان وقتی قصد آن را ندارید باز شود، مثلاً اگر فردی تلفنتان را به انگشتتان نزدیک کند."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="default" msgid="6838578698434849838">"ممکن است قفل تلفنتان وقتی قصد آن را ندارید باز شود، مثلاً اگر فردی تلفنتان را به انگشتتان نزدیک کند"</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="tablet" msgid="7796353046744228477">"تبلت شما ممکن است بدون قصد شما باز شود، مثلاً اگر کسی آن را جلوی انگشت شما بگیرد."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="device" msgid="5075445491909690772">"دستگاه شما ممکن است وقتی قصد ندارید باز شود، قفلش باز شود؛ مثلا اگر کسی آن را نزدیک انگشت شما نگهدارد."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_5" product="desktop" msgid="5075445491909690772">"دستگاه شما ممکن است وقتی قصد ندارید باز شود، قفلش باز شود؛ مثلا اگر کسی آن را نزدیک انگشت شما نگهدارد."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"قفل تلفن فرزندتان حتی اگر او نخواهد می‌تواند باز شود، مثلاً اگر فردی انگشت فرزندتان را روی حسگر تلفن نگه دارد."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"قفل رایانه لوحی فرزندتان حتی اگر او نخواهد می‌تواند باز شود، مثلاً اگر فردی انگشت فرزندتان را روی حسگر رایانه لوحی نگه دارد."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"قفل دستگاه فرزندتان حتی اگر او نخواهد می‌تواند باز شود، مثلاً اگر فردی انگشت فرزندتان را روی حسگر دستگاه نگه دارد."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"قفل دستگاه فرزندتان حتی اگر او نخواهد می‌تواند باز شود، مثلاً اگر فردی انگشت فرزندتان را روی حسگر دستگاه نگه دارد."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"قفل دستگاه فرزندتان حتی اگر او نخواهد می‌تواند باز شود، مثلاً اگر فردی انگشت فرزندتان را روی حسگر قرار دهد.\n\nبرای بهترین نتیجه، مطمئن شوید حسگر اثر انگشت تمیز و عاری از گردوغبار است."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"از اثر انگشتتان برای باز کردن قفل رایانه لوحی‌تان یا به‌تأیید رساندن هویتتان (مثلاً هنگام ورود به سیستم برنامه‌ها) استفاده کنید"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"از اثر انگشتتان برای باز کردن قفل دستگاهتان یا به‌تأیید رساندن هویتتان (مثلاً هنگام ورود به سیستم برنامه‌ها) استفاده کنید"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"از اثر انگشتتان برای باز کردن قفل تلفنتان یا به‌تأیید رساندن هویتتان (مثلاً هنگام ورود به سیستم برنامه‌ها) استفاده کنید"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"باز کردن قفل دستگاه"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"انتخاب کرده‌اید که از اثر انگشت به‌عنوان روشی برای باز کردن قفل تلفنتان استفاده کنید. اگر اکنون این مرحله را رد کنید، باید بعداً آن را تنظیم کنید. تنظیم چیزی حدود یک دقیقه طول می‌کشد."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"انتخاب کرده‌اید که از اثر انگشت به‌عنوان روشی برای باز کردن قفل دستگاهتان استفاده کنید. اگر اکنون این مرحله را رد کنید، باید بعداً آن را تنظیم کنید. تنظیم چیزی حدود یک دقیقه طول می‌کشد."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، الگو از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، الگو از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، الگو از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، پین از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، پین از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، پین از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، گذرواژه از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، گذرواژه از آن محافظت می‌کند"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتانتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان نیز حذف می‌شود. نمی‌توانید از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>مدل چهره‌تان نیز برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره‌تان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"درصورت گم شدن یا به‌سرقت رفتن تلفنتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"درصورت گم شدن یا به‌سرقت رفتن دستگاهتان، گذرواژه از آن محافظت می‌کند.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>با این کار، مدل اثر انگشت ذخیره‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان برای همیشه و به‌طور ایمن حذف خواهد شد. نمی‌توانید از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"قابلیت‌های محافظت از دستگاه روشن نمی‌شوند. اگر رایانه لوحی گم، دزدیده یا بازنشانی شود، نمی‌توانید مانع استفاده دیگران از آن شوید."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"قابلیت‌های محافظت از دستگاه روشن نمی‌شوند. اگر دستگاه گم، دزدیده یا بازنشانی شود، نمی‌توانید مانع استفاده دیگران از آن شوید."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"قابلیت‌های محافظت از دستگاه روشن نمی‌شوند. اگر تلفن گم، دزدیده یا بازنشانی شود، نمی‌توانید مانع استفاده دیگران از آن شوید."</string>
@@ -429,7 +371,7 @@
     <string name="auto_rotate_screen_summary" product="tablet" msgid="3163709742477804994">"وقتی رایانه لوحی را بین حالت افقی و عمودی جابه‌جا کنید، جهت صفحه‌نمایش به‌طور خودکار تغییر می‌کند"</string>
     <string name="auto_rotate_screen_summary" product="desktop" msgid="3805199344834364732">"وقتی دستگاهتان را بین حالت افقی و عمودی جابه‌جا کنید، جهت صفحه‌نمایش به‌طور خودکار تغییر می‌کند"</string>
     <string name="sim_lock_on" product="tablet" msgid="227481196121403470">"درخواست پین برای استفاده از رایانهٔ لوحی"</string>
-    <string name="sim_lock_on" product="default" msgid="6896034657274595838">"درخواست پین برای استفاده از تلفن"</string>
+    <string name="sim_lock_on" product="default" msgid="6896034657274595838">"برای استفاده از تلفن، پین درخواست می‌کند"</string>
     <string name="sim_lock_on" product="desktop" msgid="5734697047766184447">"برای استفاده از دستگاه به پین نیاز است"</string>
     <string name="sim_lock_off" product="tablet" msgid="4619320846576958981">"درخواست پین برای استفاده از رایانهٔ لوحی"</string>
     <string name="sim_lock_off" product="default" msgid="2064502270875375541">"برای استفاده از تلفن، پین درخواست می‌کند"</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"هم‌رسانی اتصال اینترنت رایانه لوحی ازطریق اترنت"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"هم‌رسانی اتصال اینترنت دستگاه ازطریق اترنت"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"هم‌رسانی اتصال اینترنت دستگاه ازطریق اترنت"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"برای ارائه اینترنت به سایر دستگاه‌ها ازطریق اتصال داده، از نقطه اتصال و اشتراک‌گذاری اینترنت استفاده کنید. همچنین برنامه‌ها می‌توانند نقطه اتصالی ایجاد کنند تا محتوا را با دستگاه‌های اطراف هم‌رسانی کند."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"از نقطه اتصال و اشتراک‌گذاری اینترنت برای ارائه اینترنت به سایر دستگاه‌ها ازطریق برنامه‌های اتصال شبکه خود استفاده کنید. همچنین می‌توانید نقطه اتصالی ایجاد کنید تا محتوا را با دستگاه‌های اطراف هم‌رسانی کنید."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"‏برای ارائه اینترنت به سایر دستگاه‌ها ازطریق اتصال داده تلفن همراه یا Wi-Fi، از نقطه اتصال و اشتراک‌گذاری اینترنت استفاده کنید. برنامه‌ها نیز می‌توانند نقطه اتصالی ایجاد کنند تا محتوا را با دستگاه‌های اطراف هم‌رسانی کنند."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"از نقطه اتصال و اشتراک‌گذاری اینترنت برای ارائه اینترنت به سایر دستگاه‌ها ازطریق برنامه‌های اتصال شبکه خود استفاده کنید. همچنین می‌توانید نقطه اتصالی ایجاد کنید تا محتوا را با دستگاه‌های اطراف هم‌رسانی کنید."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"دربارهٔ رایانهٔ لوحی"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"درباره تلفن"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"درباره دستگاه"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"وقتی رایانه لوحی‌‌تان به محدودیتی که تنظیم کرده‌اید برسد، تلفن داده شبکه همراه را خاموش می‌کند.\n\nاز آنجا که رایانه لوحی‌ شما مصرف داد‌ه را محاسبه می‌کند و ممکن است شرکت مخابراتی‌تان مصرف داده را به روش دیگری محاسبه کند، سعی کنید محدودیت محتاطانه‌تری تنظیم کنید."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"وقتی تلفنتان به محدودیتی که تنظیم کرده‌اید برسد، تلفن داده‌ شبکه همراه را خاموش می‌کند.\n\nاز آنجا که تلفن شما مصرف داد‌ه را محاسبه می‌کند و ممکن است شرکت مخابراتی‌تان مصرف داده را به روش دیگری محاسبه کند، سعی کنید محدودیت محتاطانه‌تری تنظیم کنید."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"وقتی میزان مصرف داده شبکه همراه به حدی که تنظیم کرده‌اید برسد، دستگاهتان داده شبکه همراه را خاموش خواهد کرد.\n\nاز آنجا که مصرف داده توسط دستگاهتان محاسبه می‌شود و ممکن است شرکت مخابراتی‌تان مصرف داده را به‌روش دیگری محاسبه کند، سعی کنید حد محتاطانه‌ای تنظیم کنید."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"با افزودن کاربران جدید، از دستگاهتان به‌صورت مشترک استفاده کنید. هر کاربر فضایی شخصی برای سفارشی کردن صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات و موارد دیگر در دستگاه شما دارد."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"با افزودن کاربران جدید، از رایانه لوحی‌تان به‌صورت مشترک استفاده کنید. هر کاربر فضایی شخصی برای سفارشی کردن صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات و موارد دیگر در رایانه لوحی شما دارد."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"با افزودن کاربران جدید، از تلفنتان به‌صورت مشترک استفاده کنید. هر کاربر فضایی شخصی برای سفارشی کردن صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات و موارد دیگر در تلفن شما دارد."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"با افزودن کاربران جدید، از دستگاهتان به‌صورت مشترک استفاده کنید. هر کاربر فضایی شخصی برای سفارشی کردن صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات و موارد دیگر در دستگاه شما دارد."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"با افزودن کاربران جدید، دستگاهتان را با دیگران هم‌رسانی کنید. هر کاربر فضای شخصی خود را برای سفارشی‌سازی صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات، و غیره در دستگاه شما دارد."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"با افزودن کاربران جدید، رایانه لوحی‌تان را با دیگران هم‌رسانی کنید. هر کاربر فضای شخصی خود را برای سفارشی‌سازی صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات، و غیره در رایانه لوحی شما دارد."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"با افزودن کاربران جدید، تلفنتان را با دیگران هم‌رسانی کنید. هر کاربر فضای شخصی خود را برای سفارشی‌سازی صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات، و غیره در تلفن شما دارد."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"با افزودن کاربران جدید، دستگاهتان را با دیگران هم‌رسانی کنید. هر کاربر فضای شخصی خود را برای سفارشی‌سازی صفحه‌های اصلی، حساب‌ها، برنامه‌ها، تنظیمات، و غیره در دستگاه شما دارد."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"فقط صاحب رایانه لوحی می‌تواند کاربران را مدیریت کند."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"فقط صاحب گوشی می‌تواند کاربران را مدیریت کند."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"فقط مالک دستگاه می‌تواند کاربران را مدیریت کند."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"فقط مالک دستگاه می‌تواند کاربران را مدیریت کند."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"داده‌ها و فضای خود را در این رایانه لوحی از دست می‌دهید. امکان واگرد این کار وجود ندارد."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"داده‌ها و فضای خود را در این تلفن از دست می‌دهید. امکان واگرد این کار وجود ندارد."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"فضا و داده‌هایتان را در این دستگاه از دست خواهید داد. این اقدام واگردشدنی نیست."</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"قفل‌گشایی با چهره"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"باز کردن قفل با چهره"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"«قفل‌گشایی با چهره» برای نمایه کاری"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"راه‌اندازی باز کردن قفل با چهره"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"‏اگر «قفل‌گشایی با چهره» در حالت دسترس‌پذیری خاموش باشد، ممکن است برخی مراحل راه‌اندازی به‌خوبی با TalkBack کار نکنند."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"‏اگر باز کردن قفل با چهره در حالت دسترس‌پذیری خاموش باشد، ممکن است برخی مراحل راه‌اندازی به‌خوبی با TalkBack کار نکنند."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"«قفل‌گشایی با چهره» راه‌اندازی نشد"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"باز کردن قفل با چهره راه‌اندازی نشد"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"هنوز راه‌اندازی «قفل‌گشایی با چهره» ممکن نیست"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"هنوز امکان باز کردن قفل با چهره وجود ندارد"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"بهبود عملکرد «قفل‌گشایی با چهره»"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"بهبود عملکرد باز کردن قفل با چهره"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"راه‌اندازی مجدد «قفل‌گشایی با چهره»"</string>
@@ -804,11 +752,105 @@
     <string name="lockpassword_choose_your_pattern_header_for_face" product="desktop" msgid="7936694877510431166">"تنظیم الگو برای باز کردن قفل با چهره"</string>
     <string name="lockpassword_choose_your_pin_header_for_face" product="default" msgid="901192866812262140">"تنظیم پین برای «قفل‌گشایی با چهره»"</string>
     <string name="lockpassword_choose_your_pin_header_for_face" product="desktop" msgid="2581974088529231135">"تنظیم پین برای باز کردن قفل با چهره"</string>
-    <string name="identity_check_issue_card_summary" product="default" msgid="4376934098421152876">"احراز هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از «قفل‌گشایی با چهره یا اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
-    <string name="identity_check_issue_card_summary" product="desktop" msgid="5618480959570778444">"احراز هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از باز کردن قفل با چهره و «قفل‌گشایی با اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
-    <string name="identity_check_promo_card_summary" product="default" msgid="7603823818908679600">"به‌روزرسانی‌ها:\n"<ul><li>"«احراز هویت» به هر برنامه‌ای که از «قفل‌گشایی با چهره و اثر انگشت» استفاده می‌کند، محافظت اضافه می‌کند"</li>\n<li>"با گذر زمان، «احراز هویت» ممکن است روش‌های بیشتری برای درستی‌سنجی هویت شما و ایمن نگه داشتن برنامه‌ها روی دستگاه اضافه کند. "<a href="https://support.google.com/android?p=identity_check">"درباره زمان و مکانی که محافظت می‌شوید بیشتر بدانید "</a></li></ul></string>
-    <string name="identity_check_promo_card_summary" product="desktop" msgid="1541590147680628039">"به‌روزرسانی‌ها:\n"<ul><li>"«احراز هویت» به هر برنامه‌ای که از باز کردن قفل با چهره یا «قفل‌گشایی با اثر انگشت» استفاده می‌کند محافظت اضافه می‌کند."</li>\n<li>" با گذر زمان، «احراز هویت» ممکن است روش‌های بیشتری برای درستی‌سنجی هویت شما و ایمن نگه داشتن برنامه‌ها در دستگاهتان اضافه کند. "<a href="https://support.google.com/android?p=identity_check">"درباره زمان و مکانی که محافظت می‌شوید بیشتر بدانید "</a></li></ul></string>
-    <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"احراز هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از «قفل‌گشایی با چهره یا اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
-    <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"احراز هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از باز کردن قفل با چهره و «قفل‌گشایی با اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
+    <string name="identity_check_issue_card_summary" product="default" msgid="4376934098421152876">"«بررسی هویت» مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود. اکنون برای تمام برنامه‌های که از «قفل‌گشایی با چهره یا اثر انگشت» استفاده می‌کنند دردسترس است."</string>
+    <string name="identity_check_issue_card_summary" product="desktop" msgid="5618480959570778444">"بررسی هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از باز کردن قفل با چهره و «قفل‌گشایی با اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
+    <string name="identity_check_promo_card_summary" product="default" msgid="7603823818908679600">"به‌روزرسانی‌ها: \n"<ul><li>" «بررسی هویت» به هر برنامه‌ای که از «اثر انگشت» یا «قفل‌گشایی با چهره» استفاده می‌کند، محافظت اضافه می‌کند. "</li>\n<li>" با گذر زمان، «بررسی هویت» ممکن است روش‌های بیشتری برای درستی‌سنجی هویت شما و ایمن نگه داشتن برنامه‌ها روی دستگاه اضافه کند. "<a href="https://support.google.com/android?p=identity_check">"درباره زمان و مکانی که محافظت می‌شوید بیشتر بدانید "</a></li></ul></string>
+    <string name="identity_check_promo_card_summary" product="desktop" msgid="1541590147680628039">"به‌روزرسانی‌ها:\n"<ul><li>"«بررسی هویت» به هر برنامه‌ای که از باز کردن قفل با چهره یا «قفل‌گشایی با اثر انگشت» استفاده می‌کند محافظت اضافه می‌کند."</li>\n<li>" با گذر زمان، «بررسی هویت» ممکن است روش‌های بیشتری برای درستی‌سنجی هویت شما و ایمن نگه داشتن برنامه‌ها در دستگاهتان اضافه کند. "<a href="https://support.google.com/android?p=identity_check">"درباره زمان و مکانی که محافظت می‌شوید بیشتر بدانید "</a></li></ul></string>
+    <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"«بررسی هویت» مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود. اکنون برای تمام برنامه‌های که از «قفل‌گشایی با چهره یا اثر انگشت» استفاده می‌کنند دردسترس است."</string>
+    <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"بررسی هویت مانع از دسترسی ناخواسته به برنامه‌های شما می‌شود اکنون برای تمام برنامه‌های که از باز کردن قفل با چهره و «قفل‌گشایی با اثر انگشت» استفاده می‌کنند، دردسترس است."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"انتقال فایل"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"داده تلفن همراه نامحدود"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"‏دسترسی نامحدود به داده تلفن همراه و داده Wi-Fi با حجم محدود"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"پس‌از قفل‌گشایی، آخرین صفحه استفاده‌شده باز می‌شود. اعلان‌ها در صفحه قفل نشان داده نمی‌شود. برای دیدن آن‌ها، از بالای صفحه تند به‌پایین بکشید."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"پس‌از باز کردن قفل دستگاه، مستقیماً به آخرین صفحه استفاده‌شده هدایت می‌شوید. اعلان‌ها در صفحه قفل نشان داده نخواهند شد."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"‏به این دستگاه اجازه داده می‌شود سرویس Mock Modem را برای آزمایش ابزارگری اجرا کند. این تنظیم را هنگام استفاده عادی از تلفن فعال نکنید"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"‏به این دستگاه اجازه داده می‌شود سرویس Mock Modem را برای آزمایش ابزارگری اجرا کند. این تنظیم را هنگام استفاده عادی از دستگاه فعال نکنید"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید و از برنامه‌های پشتیبانی‌شده استفاده کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، تلفن دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید و از برنامه‌های پشتیبانی‌شده استفاده کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، دستگاه دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید و از داده برای برنامه‌ها استفاده کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، تلفن دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید و از داده برای برنامه‌ها استفاده کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، دستگاه دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"می‌توانید برای هرکسی، ازجمله خدمات اضطراری، پیامک ارسال کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، تلفن دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"می‌توانید برای هرکسی، ازجمله خدمات اضطراری، پیامک ارسال کنید. هر زمان که شبکه تلفن همراه دردسترس قرار بگیرد، دستگاه دوباره به آن متصل خواهد شد."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"پس از متصل شدن تلفن، می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"پس از متصل شدن دستگاه، می‌توانید برای هر کسی، ازجمله خدمات اضطراری، پیامک ارسال کنید."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"برنامه‌های پشتیبانی‌شده در تلفن شما"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"برنامه‌های پشتیبانی‌شده در دستگاه شما"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"برنامه‌های پشتیبانی‌شده در تلفن شما"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"برنامه‌های پشتیبانی‌شده در دستگاه شما"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"تنظیم غیرفعال است چون دستگاه روی بی‌صدا تنظیم شده است"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"تنظیم غیرفعال است چون دستگاه روی بی‌صدا تنظیم شده است"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"برای بررسی زمان، اعلان‌ها، و سایر اطلاعات، روی صفحه‌نمایش دو تک‌ضرب بزنید."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"برای بررسی زمان، اعلان‌ها، و سایر اطلاعات، روی صفحه‌نمایش دو تک‌ضرب بزنید."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"برای بررسی زمان، اعلان‌ها، و سایر اطلاعات، روی صفحه‌نمایش تک‌ضرب بزنید."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"برای بررسی زمان، اعلان‌ها، و سایر اطلاعات، روی صفحه‌نمایش تک‌ضرب بزنید."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"«سنجاق کردن برنامه» به شما امکان می‌دهد برنامه کنونی را تا زمان برداشتن سنجاق درمعرض دید نگه دارید. برای مثال، بااستفاده از این ویژگی می‌توانید به دوست مورداعتمادی اجازه دهید بازی خاصی را انجام دهد."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"«سنجاق کردن برنامه» به شما امکان می‌دهد برنامه کنونی را تا زمان برداشتن سنجاق درمعرض دید نگه دارید. برای مثال، بااستفاده از این ویژگی می‌توانید به دوست مورداعتمادی اجازه دهید بازی خاصی را انجام دهد."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"برنامه‌های همیار می‌توانند براساس اطلاعات موجود در صفحه‌ای که مشاهده می‌کنید به شما کمک کنند. برخی برنامه‌ها هم از سرویس راه‌انداز و هم ورودی گفتاری پشتیبانی می‌کنند تا همیاری یکپارچه‌ای دراختیار شما قرار دهند."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"برنامه‌های همیار می‌توانند براساس اطلاعات موجود در صفحه‌ای که مشاهده می‌کنید به شما کمک کنند. برخی برنامه‌ها هم از سرویس راه‌انداز و هم ورودی گفتاری پشتیبانی می‌کنند تا همیاری یکپارچه‌ای دراختیار شما قرار دهند."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"متصل کردن دستگاه سازگار"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"متصل کردن دستگاه سازگار"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"با کاهش دادن کیفیت صوتی، به برخی دستگاه‌ها (مثل سمعک) کمک می‌کند متصل شوند"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"با کاهش دادن کیفیت صوتی، به برخی دستگاه‌ها (مثل سمعک) کمک می‌کند متصل شوند"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"زمان باقی‌مانده از عمر باتری تقریبی است و ممکن است بسته به میزان مصرف تغییر کند"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"زمان باقی‌مانده از عمر باتری تقریبی است و ممکن است بسته به میزان مصرف تغییر کند"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"اگر این احتمال وجود داشته باشد که شارژ باتری پیش از زمان معمول شارژ بعدی تمام شود، «بهینه‌سازی باتری» روشن می‌شود"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"اگر این احتمال وجود داشته باشد که شارژ باتری پیش از زمان معمول شارژ بعدی تمام شود، «بهینه‌سازی باتری» روشن می‌شود"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"‏وقتی که شارژ باتری به بیشتر از ‎<xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> برسد، «بهینه‌سازی باتری» خاموش می‌شود"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"‏وقتی که شارژ باتری به بیشتر از ‎<xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g> برسد، «بهینه‌سازی باتری» خاموش می‌شود"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"روش‌های باز کردن قفل"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"روش‌های باز کردن قفل"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"به شبکه رمزگذاری‌شده متصل شدید"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"به شبکه رمزگذاری‌شده متصل شدید"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"با دریافت کردن اعلان یا به‌صدا درآمدن زنگ ساعت، چراغ دوربین یا صفحه‌نمایش چشمک می‌زند"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"با دریافت کردن اعلان یا به‌صدا درآمدن زنگ ساعت، چراغ دوربین یا صفحه‌نمایش چشمک می‌زند"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"‏‫FHD،‏ QHD، وضوح، ۱۰۸۰ پیکسل، ۱۴۴۰ پیکسل"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"‏‫FHD،‏ QHD، وضوح، ۱۰۸۰ پیکسل، ۱۴۴۰ پیکسل"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"اگر «قفل صفحه» را فراموش کنید، سرپرست فناوری اطلاعات نمی‌تواند آن را بازنشانی کند."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"اگر «قفل صفحه» را فراموش کنید، سرپرست فناوری اطلاعات نمی‌تواند آن را بازنشانی کند."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"برای باز کردن قفل صفحه، باید الگو بکشید"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"برای باز کردن قفل صفحه، باید الگو بکشید"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"وقتی که قفل دستگاه باز می‌شود، اعلان‌ها به‌صورت برنما در بالای صفحه‌نمایش نشان داده می‌شوند"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"وقتی که قفل دستگاه باز می‌شود، اعلان‌ها به‌صورت برنما در بالای صفحه‌نمایش نشان داده می‌شوند"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"نیمه بالایی صفحه‌نمایش را به‌طرف پایین بکشید تا دست‌یابی به آن با یک دست راحت‌تر شود"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"نیمه بالایی صفحه‌نمایش را به‌طرف پایین بکشید تا دست‌یابی به آن با یک دست راحت‌تر شود"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"منوِ دکمه روشن/خاموش:\nدکمه روشن/خاموش و دکمه افزایش صدا را هم‌زمان فشار دهید"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"منوِ دکمه روشن/خاموش:\nدکمه روشن/خاموش و دکمه افزایش صدا را هم‌زمان فشار دهید"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"روش‌های باز کردن قفل"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"روش‌های باز کردن قفل"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"رادیو خاموش است"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"رادیو خاموش است"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"نور صفحه‌نمایش را کم‌تر کنید تا خواندن راحت‌تر شود"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"نور صفحه‌نمایش را کم‌تر کنید تا خواندن راحت‌تر شود"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"برای اطلاع از قیمت، با ارائه‌کننده شبکه‌تان تماس بگیرید."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"برای اطلاع از قیمت، با ارائه‌کننده شبکه‌تان تماس بگیرید."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"تراکم نمایش، بزرگ‌نمایی صفحه، مقیاس، مقیاس‌بندی"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"تراکم نمایش، بزرگ‌نمایی صفحه، مقیاس، مقیاس‌بندی"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"هنگامی که «صرفه‌جویی داده» روشن است، امکان اشتراک‌گذاری اینترنت یا استفاده از نقاط اتصال قابل‌حمل وجود ندارد"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"هنگامی که «صرفه‌جویی داده» روشن است، امکان اشتراک‌گذاری اینترنت یا استفاده از نقاط اتصال قابل‌حمل وجود ندارد"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"ویژگی‌های محافظت از دستگاه بدون «قفل صفحه» کار نخواهند کرد.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>با این کار، مدل اثر انگشت ذخیره‌سازی‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان به‌صورت دائم و ایمن حذف خواهد شد. قادر نخواهید بود از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"ویژگی‌های محافظت از دستگاه بدون «قفل صفحه» کار نخواهند کرد.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>با این کار، مدل اثر انگشت ذخیره‌سازی‌شده در دستگاهتان حذف می‌شود. مدل چهره‌تان به‌صورت دائم و ایمن حذف خواهد شد. قادر نخواهید بود از چهره یا اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"ویژگی‌های محافظت از دستگاه بدون «قفل صفحه» کار نخواهند کرد.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>با این کار، مدل اثر انگشت ذخیره‌سازی‌شده در دستگاهتان هم حذف می‌شود. قادر نخواهید بود از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"ویژگی‌های محافظت از دستگاه بدون «قفل صفحه» کار نخواهند کرد.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>با این کار، مدل اثر انگشت ذخیره‌سازی‌شده در دستگاهتان هم حذف می‌شود. قادر نخواهید بود از اثر انگشتتان برای اصالت‌سنجی در برنامه‌ها استفاده کنید."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"می‌توانید این دستگاه را متناسب با نیازهایتان سفارشی‌سازی کنید. این ویژگی‌های دسترس‌پذیری را می‌توانید بعداً در «تنظیمات» تغییر دهید."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"می‌توانید این دستگاه را متناسب با نیازهایتان سفارشی‌سازی کنید. این ویژگی‌های دسترس‌پذیری را می‌توانید بعداً در «تنظیمات» تغییر دهید."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"ورودی و خروجی گفتاری"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"ورودی و خروجی گفتاری"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"تنظیمات ورودی و خروجی گفتاری"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"تنظیمات ورودی و خروجی گفتاری"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"تنظیمات ورودی گفتاری"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"تنظیمات ورودی گفتاری"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"ورودی گفتاری"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"ورودی گفتاری"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"این سرویس ورودی گفتاری قادر خواهد بود به‌طور دائم صدا را پایش کند و از طرف شما برنامه‌هایی را کنترل کند که صدا در آن‌ها فعال است. این سرویس توسط برنامه «<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>» ارائه می‌شود. استفاده از این سرویس فعال شود؟"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"این سرویس ورودی گفتاری قادر خواهد بود به‌طور دائم صدا را پایش کند و از طرف شما برنامه‌هایی را کنترل کند که صدا در آن‌ها فعال است. این سرویس توسط برنامه «<xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>» ارائه می‌شود. استفاده از این سرویس فعال شود؟"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"سرویس‌های ورودی گفتاری"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"سرویس‌های ورودی گفتاری"</string>
 </resources>

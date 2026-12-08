@@ -16,11 +16,11 @@
 
 package com.android.settings.notification;
 
+import static android.app.Flags.nmContextualDisplayLaunch;
 import static android.service.notification.Adjustment.KEY_TYPE;
 
 import android.app.Activity;
 import android.app.Application;
-import android.app.Flags;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 
@@ -91,7 +91,22 @@ public class BundlePreferenceFragment extends DashboardFragment {
                 @Override
                 protected boolean isPageSearchEnabled(Context context) {
                     NotificationBackend backend = new NotificationBackend();
-                    return backend.isNotificationBundlingSupported();
+                    return backend.isNotificationBundlingSupported()
+                            && !nmContextualDisplayLaunch();
+                }
+
+                @Override
+                public List<String> getNonIndexableKeys(Context context) {
+                    // Both BundlePreferenceFragment (legacy fallback) and
+                    // IntelligenceBundlePreferenceFragment (modern sub-page) share
+                    // R.xml.bundle_notifications_settings. When this page is disabled,
+                    // the modern IntelligenceBundlePreferenceFragment is actively hosting
+                    // the XML. Returning an empty list prevents suppressing the modern
+                    // screen's preference keys in search.
+                    if (!isPageSearchEnabled(context)) {
+                        return new ArrayList<>();
+                    }
+                    return super.getNonIndexableKeys(context);
                 }
             };
 }

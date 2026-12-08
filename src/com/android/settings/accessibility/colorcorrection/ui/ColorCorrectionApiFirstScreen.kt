@@ -22,6 +22,7 @@ import android.view.accessibility.AccessibilityManager
 import com.android.settings.R
 import com.android.settings.accessibility.ToggleDaltonizerPreferenceFragment
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -51,9 +52,10 @@ class ColorCorrectionApiFirstScreen :
                     DaltonizerMode::class,
                     R.string.daltonizer_mode_selector_customenum_description,
                 ),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
-            preconditions(R.string.daltonizer_mode_selector_preconditions) {
+            precondition(R.string.daltonizer_mode_selector_preconditions) {
                 val isEnabled =
                     Settings.Secure.getInt(
                         context.contentResolver,
@@ -113,7 +115,7 @@ class ColorCorrectionApiFirstScreen :
         const val KEY = "api_daltonizer_preference"
         private const val ON = 1
         private const val OFF = 0
-        internal const val RADIO_PREFERENCE_KEY = "daltonizer_mode_selector"
+        internal const val RADIO_PREFERENCE_KEY = "prf_color_correction_mode"
         internal const val DEUTERANOMALY_MODE = 0
         internal const val PROTANOMALY_MODE = 1
         internal const val TRITANOMALY_MODE = 2

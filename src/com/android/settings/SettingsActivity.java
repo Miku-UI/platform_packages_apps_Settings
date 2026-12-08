@@ -16,12 +16,16 @@
 
 package com.android.settings;
 
+import static android.app.supervision.flags.Flags.enableSupervisionSettingsSessionUpdates;
+
 import static com.android.settings.activityembedding.EmbeddedDeepLinkUtils.tryStartMultiPaneDeepLink;
 import static com.android.settings.applications.appinfo.AppButtonsPreferenceController.KEY_REMOVE_TASK_WHEN_FINISHING;
 
 import android.app.ActionBar;
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.settings.SettingsEnums;
+import android.app.supervision.ISupervisionManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -36,6 +40,9 @@ import android.content.res.Resources.Theme;
 import android.graphics.drawable.Icon;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.os.RemoteException;
+import android.os.ServiceManager;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.text.TextUtils;
@@ -65,8 +72,11 @@ import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.password.PasswordUtils;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settings.wfd.WifiDisplaySettings;
 import com.android.settings.widget.SettingsMainSwitchBar;
+import com.android.settingslib.RestrictedPreferenceHelper;
+import com.android.settingslib.RestrictedPreferenceHelperProvider;
 import com.android.settingslib.core.instrumentation.Instrumentable;
 import com.android.settingslib.core.instrumentation.SharedPreferencesLogger;
 import com.android.settingslib.drawer.DashboardCategory;
@@ -181,6 +191,8 @@ public class SettingsActivity extends SettingsBaseActivity
 
     private CharSequence mInitialTitle;
     private int mInitialTitleResId;
+
+    private boolean mWasRestrictionBypassed = false;
 
     private boolean mBatteryPresent = true;
     private final BroadcastReceiver mBatteryInfoReceiver = new BroadcastReceiver() {
@@ -499,21 +511,17 @@ public class SettingsActivity extends SettingsBaseActivity
     protected void onApplyThemeResource(Theme theme, int resid, boolean first) {
         theme.applyStyle(R.style.SetupWizardPartnerResource, true);
         super.onApplyThemeResource(theme, resid, first);
-    }
-
-    /** Returns the current theme and checks if needing to apply expressive theme. */
-    @Override
-    public Theme getTheme() {
-        Theme theme = super.getTheme();
         if (!WizardManagerHelper.isAnySetupWizard(getIntent())
                 && SettingsThemeHelper.isExpressiveTheme(this)) {
             theme.applyStyle(R.style.Theme_SubSettings_Expressive, true);
         }
-        return theme;
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (enableSupervisionSettingsSessionUpdates()) {
+            handleBypassSupervisionResult(requestCode, resultCode, data);
+        }
         super.onActivityResult(requestCode, resultCode, data);
         final List<Fragment> fragments = getSupportFragmentManager().getFragments();
         if (fragments != null) {
@@ -523,6 +531,47 @@ public class SettingsActivity extends SettingsBaseActivity
                 }
             }
         }
+    }
+
+    private void handleBypassSupervisionResult(int requestCode, int resultCode,
+            @Nullable Intent data) {
+        if (requestCode == RestrictedPreferenceHelper.REQUEST_BYPASS_SUPERVISION_RESTRICTION
+                && resultCode == Activity.RESULT_OK
+                && data != null) {
+            mWasRestrictionBypassed = true;
+            String prefKey = data.getStringExtra(
+                    android.provider.Settings.EXTRA_SUPERVISION_PREFERENCE_KEY);
+            String restriction = data.getStringExtra(
+                    android.provider.Settings.EXTRA_SUPERVISION_RESTRICTION);
+            if (!TextUtils.isEmpty(prefKey) && !TextUtils.isEmpty(restriction)) {
+                Preference preference = findPreference(prefKey);
+                if (preference instanceof RestrictedPreferenceHelperProvider) {
+                    RestrictedPreferenceHelper helper =
+                            ((RestrictedPreferenceHelperProvider) preference)
+                                    .getRestrictedPreferenceHelper();
+                    if (helper != null) {
+                        helper.setUserRestriction(restriction);
+                    }
+                    preference.performClick();
+                }
+            }
+        }
+    }
+
+    @Nullable
+    private Preference findPreference(String key) {
+        final List<Fragment> fragments = getSupportFragmentManager().getFragments();
+        if (fragments != null) {
+            for (Fragment fragment : fragments) {
+                if (fragment instanceof PreferenceFragmentCompat) {
+                    Preference pref = ((PreferenceFragmentCompat) fragment).findPreference(key);
+                    if (pref != null) {
+                        return pref;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @VisibleForTesting
@@ -634,6 +683,19 @@ public class SettingsActivity extends SettingsBaseActivity
 
     @Override
     protected void onResume() {
+        if (ActivityEmbeddingUtils.isEmbeddingActivityEnabled(this)
+                && ActivityEmbeddingUtils.isSearchInPrimaryPaneEnabled(this)) {
+            String highlightKey = getIntent().getStringExtra(
+                    android.provider.Settings.EXTRA_SETTINGS_EMBEDDED_DEEP_LINK_HIGHLIGHT_MENU_KEY);
+            if (highlightKey != null) {
+                SettingsHomepageActivity homeActivity =
+                        ((SettingsApplication) getApplicationContext()).getHomeActivity();
+                if (homeActivity != null && homeActivity.getMainFragment() != null) {
+                    homeActivity.getMainFragment().setHighlightMenuKey(highlightKey, true);
+                }
+            }
+        }
+
         super.onResume();
         setActionBarStatus();
 
@@ -649,8 +711,27 @@ public class SettingsActivity extends SettingsBaseActivity
     }
 
     @Override
+    protected void onDestroy() {
+        if (enableSupervisionSettingsSessionUpdates()) {
+            if (mWasRestrictionBypassed && isFinishing()) {
+                IBinder binder = ServiceManager.getService(Context.SUPERVISION_SERVICE);
+                if (binder != null) {
+                    ISupervisionManager supervisionManager = ISupervisionManager.Stub.asInterface(
+                            binder);
+                    try {
+                        supervisionManager.stopAllSupervisionSessions(UserHandle.myUserId());
+                    } catch (RemoteException e) {
+                        Log.e(LOG_TAG, "Unable to end supervision sessions", e);
+                    }
+                }
+            }
+        }
+        super.onDestroy();
+    }
+
+    @Override
     public void setTaskDescription(ActivityManager.TaskDescription taskDescription) {
-        taskDescription.setIcon(Icon.createWithResource(this, R.drawable.ic_launcher_settings));
+        taskDescription.setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher_settings));
         super.setTaskDescription(taskDescription);
     }
 
@@ -759,6 +840,8 @@ public class SettingsActivity extends SettingsBaseActivity
         PackageManager pm = getPackageManager();
         final UserManager um = UserManager.get(this);
         final boolean isAdmin = um.isAdminUser();
+        final boolean showTopLevelBluetooth =
+                DesktopSettingsUtils.isDesktopSettingsReorgEnabled();
         boolean somethingChanged = false;
         final String packageName = getPackageName();
         final StringBuilder changedList = new StringBuilder();
@@ -768,8 +851,13 @@ public class SettingsActivity extends SettingsBaseActivity
 
         somethingChanged = setTileEnabled(changedList, new ComponentName(packageName,
                         Settings.BluetoothSettingsActivity.class.getName()),
-                pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH), isAdmin)
-                || somethingChanged;
+                pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH) && !showTopLevelBluetooth,
+                isAdmin) || somethingChanged;
+
+        somethingChanged = setTileEnabled(changedList, new ComponentName(packageName,
+                        Settings.BluetoothSettingsDesktopActivity.class.getName()),
+                pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH) && showTopLevelBluetooth,
+                isAdmin) || somethingChanged;
 
         // Enable DataUsageSummaryActivity if the data plan feature flag is turned on otherwise
         // enable DataPlanUsageSummaryActivity.
@@ -853,12 +941,42 @@ public class SettingsActivity extends SettingsBaseActivity
             ActivityInfo ai = getPackageManager().getActivityInfo(getComponentName(),
                     PackageManager.GET_META_DATA);
             if (ai == null || ai.metaData == null) return;
-            mFragmentClass = ai.metaData.getString(META_DATA_KEY_FRAGMENT_CLASS);
-            mHighlightMenuKey = ai.metaData.getString(META_DATA_KEY_HIGHLIGHT_MENU_KEY);
+            setFragmentClass(configureFragmentClass(ai));
+            setHighlightMenuKey(configureHighlightMenuKey(ai));
         } catch (NameNotFoundException nnfe) {
             // No recovery
             Log.d(LOG_TAG, "Cannot get Metadata for: " + getComponentName().toString());
         }
+    }
+
+    /**
+     * Configures the fragment class. Subclasses can override this to provide
+     * a custom fragment class.
+     *
+     * @param ai The ActivityInfo containing metadata.
+     * @return The fragment class name to be used.
+     */
+    protected String configureFragmentClass(ActivityInfo ai) {
+        return ai.metaData.getString(META_DATA_KEY_FRAGMENT_CLASS);
+    }
+
+    /**
+     * Configures the highlight menu key. Subclasses can override this to provide
+     * a custom key.
+     *
+     * @param ai The ActivityInfo containing metadata.
+     * @return The highlight menu key to be used.
+     */
+    protected String configureHighlightMenuKey(ActivityInfo ai) {
+        return ai.metaData.getString(META_DATA_KEY_HIGHLIGHT_MENU_KEY);
+    }
+
+    protected final void setFragmentClass(String fragmentClassName) {
+        mFragmentClass = fragmentClassName;
+    }
+
+    protected final void setHighlightMenuKey(String highlightMenuKey) {
+        mHighlightMenuKey = highlightMenuKey;
     }
 
     // give subclasses access to the Next button

@@ -30,16 +30,23 @@ import android.provider.Settings.Secure.USER_SETUP_COMPLETE
 import android.provider.Settings.Secure.getInt
 import android.provider.Settings.SettingNotFoundException
 import android.util.Log
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.android.settings.R
+import com.android.settings.SetupWizardUtils
 import com.android.settings.supervision.EnableSupervisionDialogFragment.Companion.DIALOG_DISMISSED
 import com.android.settings.supervision.EnableSupervisionDialogFragment.Companion.DIALOG_NEGATIVE_BUTTON_CLICKED
 import com.android.settings.supervision.EnableSupervisionDialogFragment.Companion.DIALOG_POSITIVE_BUTTON_CLICKED
 import com.android.settings.supervision.shared.systemSupervisionPackageName
+import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin
 import com.android.settingslib.supervision.SupervisionLog.TAG
+import com.google.android.setupcompat.template.FooterBarMixin
+import com.google.android.setupcompat.template.FooterButton
+import com.google.android.setupdesign.GlifLayout
+import com.google.android.setupdesign.util.ThemeHelper
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.launch
 
@@ -60,7 +67,7 @@ class EnableSupervisionActivity : FragmentActivity() {
     }
 
     private val setupPinLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        registerForActivityResult(StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 enableSupervisionAndFinish()
             } else {
@@ -71,14 +78,20 @@ class EnableSupervisionActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(HideNonSystemOverlayMixin(this))
 
-        if (Flags.enableSupervisionSettingsUiUpdates()) {
-            supervisionManager = getSystemService(SupervisionManager::class.java)
-            if (supervisionManager == null) {
-                setResult(RESULT_CANCELED)
-                finish()
-                return
-            }
+        if ((intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0) {
+            Log.w(TAG, "Cannot start activity in a new task")
+            setResult(RESULT_CANCELED)
+            finish()
+            return
+        }
+
+        supervisionManager = getSystemService(SupervisionManager::class.java)
+        if (supervisionManager == null) {
+            setResult(RESULT_CANCELED)
+            finish()
+            return
         }
 
         val packageName = callingPackage
@@ -109,21 +122,20 @@ class EnableSupervisionActivity : FragmentActivity() {
     @VisibleForTesting
     fun canSkipUserConfirmation(packageName: String): Boolean {
         val isCallerSystemSupervision = packageName == systemSupervisionPackageName
-        val hasUserSetupCompleted = hasUserSetupCompleted()
         val isCallerProfileOwner = isProfileOwner(packageName)
+        if (Flags.enableSupervisionRoleConsentInUserSetup()) {
+            return isCallerSystemSupervision && isCallerProfileOwner
+        }
+        val hasUserSetupCompleted = hasUserSetupCompleted()
         return !hasUserSetupCompleted ||
             (isCallerSystemSupervision && isCallerProfileOwner) ||
             canBypassConfirmationDialog(packageName)
     }
 
-    fun canBypassConfirmationDialog(packageName: String): Boolean {
-        if (!Flags.enableConfirmationDialogBypass()) {
-            return false
-        }
-        return isAllowedPackage(packageName) &&
+    fun canBypassConfirmationDialog(packageName: String): Boolean =
+        isAllowedPackage(packageName) &&
             AppGlobals.getPackageManager().isDeviceUpgrading() &&
             Build.VERSION.SDK_INT_FULL == Build.VERSION_CODES_FULL.BAKLAVA_1
-    }
 
     @VisibleForTesting
     fun isAllowedPackage(packageName: String): Boolean {
@@ -154,46 +166,28 @@ class EnableSupervisionActivity : FragmentActivity() {
     }
 
     private suspend fun enableSupervision(packageName: String): SupervisionEnablementResult {
-        if (Flags.enableSupervisionSettingsUiUpdates()) {
-            // Conditionally launch SetupSupervisionActivity if the calling package does not have
-            // alternative approval methods and there is no PIN set up yet.
-            if (
-                !hasAlternativeApproval(packageName) &&
-                    !supervisionManager.hasSupervisionCredentials()
-            ) {
-                val setupPinIntent = Intent(this, SetupSupervisionActivity::class.java)
-                setupPinLauncher.launch(setupPinIntent)
-                return SupervisionEnablementResult.PIN_SETUP_LAUNCHED
-            }
-
-            if (!grantSupervisionRole(packageName)) {
-                Log.w(
-                    TAG,
-                    "Failed to grant supervision role for $packageName. Cannot enable supervision.",
-                )
-                return SupervisionEnablementResult.FAILURE
-            }
-
-            supervisionManager.setSupervisionEnabled(true)
-            return SupervisionEnablementResult.SUCCESS
-        } else {
-            // Keep the old logic for flags.enableSupervisionSettingsUiUpdates() == false
-            if (!grantSupervisionRole(packageName)) {
-                Log.w(
-                    TAG,
-                    "Failed to grant supervision role for $packageName. Cannot enable supervision.",
-                )
-                return SupervisionEnablementResult.FAILURE
-            }
-            val supervisionManager = getSystemService(SupervisionManager::class.java)
-            if (supervisionManager == null) {
-                Log.w(TAG, "SupervisionManager is null or not accessible on this device.")
-                return SupervisionEnablementResult.FAILURE
-            }
-
-            supervisionManager.setSupervisionEnabled(true)
-            return SupervisionEnablementResult.SUCCESS
+        // Conditionally launch SetupSupervisionActivity if the calling package does not have
+        // alternative approval methods and there is no PIN set up yet.
+        if (
+            !hasAlternativeApproval(packageName) &&
+                !supervisionManager.hasSupervisionCredentials()
+        ) {
+            val setupPinIntent = Intent(this, SetupSupervisionActivity::class.java)
+            setupPinLauncher.launch(setupPinIntent)
+            return SupervisionEnablementResult.PIN_SETUP_LAUNCHED
         }
+
+        if (!grantSupervisionRole(packageName)) {
+            Log.w(
+                TAG,
+                "Failed to grant supervision role for $packageName. Cannot enable supervision.",
+            )
+            return SupervisionEnablementResult.FAILURE
+        }
+
+        supervisionManager.setSupervisionEnabled(true)
+        return SupervisionEnablementResult.SUCCESS
+
     }
 
     private fun hasAlternativeApproval(packageName: String): Boolean {
@@ -228,25 +222,62 @@ class EnableSupervisionActivity : FragmentActivity() {
     }
 
     fun requestSupervision(savedInstanceState: Bundle?) {
+        if (Flags.enableSupervisionFullScreenConsent() && !hasUserSetupCompleted()) {
+            val packageName = callingPackage!!
+            setTheme(SetupWizardUtils.getTheme(this, intent))
+            if (ThemeHelper.shouldApplyGlifExpressiveStyle(applicationContext)) {
+                ThemeHelper.trySetSuwTheme(this)
+            } else {
+                ThemeHelper.trySetDynamicColor(this)
+            }
+            setContentView(R.layout.enable_supervision_screen)
+            val layout = findViewById<GlifLayout>(R.id.setup_wizard_layout)
+
+            try {
+                val supervisionAppInfo = packageManager.getApplicationInfo(packageName, 0)
+                layout.icon = packageManager.getApplicationIcon(supervisionAppInfo)
+                val supervisionAppName = packageManager.getApplicationLabel(supervisionAppInfo)
+                layout.headerText =
+                    getString(R.string.supervision_confirmation_title, supervisionAppName)
+
+                layout.setDescriptionText(
+                    getString(R.string.supervision_role_holder_warning, supervisionAppName)
+                )
+            } catch (e: PackageManager.NameNotFoundException) {
+                Log.w(TAG, "Could not find package info for $packageName", e)
+                setResult(RESULT_CANCELED)
+                finish()
+                return
+            }
+
+            val mixin = layout.getMixin(FooterBarMixin::class.java)
+            mixin.primaryButton =
+                FooterButton.Builder(this)
+                    .setText(R.string.allow)
+                    .setListener { enableSupervisionAndFinish() }
+                    .setButtonType(FooterButton.ButtonType.NEXT)
+                    .setTheme(com.google.android.setupdesign.R.style.SudGlifButton_Primary)
+                    .build()
+            mixin.secondaryButton =
+                FooterButton.Builder(this)
+                    .setText(R.string.cancel)
+                    .setListener {
+                        setResult(RESULT_CANCELED)
+                        finish()
+                    }
+                    .setButtonType(FooterButton.ButtonType.CANCEL)
+                    .setTheme(com.google.android.setupdesign.R.style.SudGlifButton_Secondary)
+                    .build()
+
+            return
+        }
+
         // Only show the dialog if it hasn't been shown before.
         // The FragmentManager will reattach the existing dialog fragment if it exists.
         if (savedInstanceState == null) {
             setFragmentResultListeners()
 
-            val message =
-                if (Flags.enableSupervisionSettingsUiUpdates()) {
-                    null
-                } else {
-                    getIntent().getCharSequenceExtra(EXTRA_SUPERVISION_DIALOG_EXPLANATION)
-                }
-            val appName =
-                if (Flags.enableSupervisionSettingsUiUpdates()) {
-                    null
-                } else {
-                    getIntent().getCharSequenceExtra(EXTRA_SUPERVISION_APP_NAME)
-                }
-
-            val dialog = EnableSupervisionDialogFragment.newInstance(message, appName)
+            val dialog = EnableSupervisionDialogFragment.newInstance()
             dialog.show(supportFragmentManager, "enable_supervision_dialog")
         }
     }
@@ -306,15 +337,6 @@ class EnableSupervisionActivity : FragmentActivity() {
     }
 
     companion object {
-        /**
-         * Message provided by the supervision app to be displayed as the dialog's first paragraph
-         */
-        const val EXTRA_SUPERVISION_DIALOG_EXPLANATION = "supervision_dialog_explanation"
-        /**
-         * The name of the app proposing to supervise the device. This is used in the dialog's
-         * supervision warning paragraph.
-         */
-        const val EXTRA_SUPERVISION_APP_NAME = "supervision_app_name"
         /**
          * This config is temporary and intentionally not exposed as a system API and must be
          * accessed by name.

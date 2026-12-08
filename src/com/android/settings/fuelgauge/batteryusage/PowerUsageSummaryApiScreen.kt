@@ -25,15 +25,16 @@ import com.android.settings.flags.Flags
 import com.android.settings.fuelgauge.BatteryInfo
 import com.android.settings.fuelgauge.BatteryUtils
 import com.android.settings.overlay.FeatureFactory
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.ApiOperationContext
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.CustomEnum
 import com.android.settingslib.metadata.preferencesapi.types.EnumApiWithRes
 import com.android.settingslib.metadata.preferencesapi.types.PercentageInt
@@ -58,7 +59,7 @@ class PowerUsageSummaryApiScreen :
 
         tags(APP_FUNCTION_BATTERY)
 
-        preconditions(R.string.battery_settings_screen_preconditions) {
+        precondition(R.string.battery_settings_screen_preconditions) {
             if (context.resources.getBoolean(R.bool.config_show_top_level_battery)) {
                 Allowed
             } else {
@@ -70,6 +71,7 @@ class PowerUsageSummaryApiScreen :
             key = BATTERY_LEVEL_KEY,
             purpose = R.string.battery_level_purpose,
             type = PercentageInt,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
@@ -84,6 +86,7 @@ class PowerUsageSummaryApiScreen :
             key = BATTERY_STATUS_KEY,
             purpose = R.string.battery_status_purpose,
             type = CustomEnum(BatteryStatusType::class, R.string.battery_status_purpose),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
@@ -103,15 +106,16 @@ class PowerUsageSummaryApiScreen :
             key = PLUGGED_STATUS_KEY,
             purpose = R.string.plugged_status_purpose,
             type = CustomEnum(PluggedStatusType::class, R.string.plugged_status_purpose),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
-                preconditions(R.string.plugged_status_preconditions) {
+                precondition(R.string.plugged_status_preconditions) {
                     ensureBatteryInfoInitialized()
                     if (batteryInfo.pluggedStatus == 0) {
                         Custom(
                             R.string.plugged_status_unsupported_value,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else {
                         Allowed
@@ -130,35 +134,27 @@ class PowerUsageSummaryApiScreen :
             key = TIME_UNTIL_DONE_CHARGING_KEY,
             purpose = R.string.time_until_full_purpose,
             type = TimeDuration,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
-                preconditions(R.string.charging_status_preconditions) {
+                precondition(R.string.charging_status_preconditions) {
                     ensureBatteryInfoInitialized()
                     if (batteryInfo.discharging) {
                         Custom(
                             R.string.charging_related_value_unsupported,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else if (batteryInfo.isChargingOnHoldByDefender(context)) {
-                        Custom(
-                            R.string.power_charge_limited_reason,
-                            stability = PreconditionStability.UNSTABLE,
-                        )
+                        Custom(R.string.power_charge_limited_reason, stability = Stability.UNSTABLE)
                     } else if (batteryInfo.isDoneChargingUnderChargingOptimizationMode(context)) {
-                        Custom(
-                            R.string.done_charging_purpose,
-                            stability = PreconditionStability.UNSTABLE,
-                        )
+                        Custom(R.string.done_charging_purpose, stability = Stability.UNSTABLE)
                     } else if (batteryInfo.batteryStatus == BatteryManager.BATTERY_STATUS_FULL) {
-                        Custom(
-                            "The device is fully charged.",
-                            stability = PreconditionStability.UNSTABLE,
-                        )
+                        Custom("The device is fully charged.", stability = Stability.UNSTABLE)
                     } else if (batteryInfo.remainingTimeUs <= 0L) {
                         Custom(
                             R.string.remaining_time_estimate_value_unsupported,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else {
                         Allowed
@@ -175,20 +171,21 @@ class PowerUsageSummaryApiScreen :
             key = EXPECTED_REMAINING_TIME_KEY,
             purpose = R.string.expected_remaining_time_purpose,
             type = TimeDuration,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
-                preconditions(R.string.discharging_status_preconditions) {
+                precondition(R.string.discharging_status_preconditions) {
                     ensureBatteryInfoInitialized()
                     if (!batteryInfo.discharging) {
                         Custom(
                             R.string.discharging_related_value_unsupported,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else if (batteryInfo.remainingTimeUs <= 0L) {
                         Custom(
                             R.string.remaining_time_estimate_value_unsupported,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     } else {
                         Allowed
@@ -220,11 +217,11 @@ class PowerUsageSummaryApiScreen :
         const val KEY = "api_power_usage_summary_screen"
         private const val CHARGE_LIMIT_PERCENTAGE = 80
 
-        @VisibleForTesting const val BATTERY_LEVEL_KEY = "battery_level"
-        @VisibleForTesting const val BATTERY_STATUS_KEY = "battery_status"
-        @VisibleForTesting const val PLUGGED_STATUS_KEY = "plugged_status"
-        @VisibleForTesting const val TIME_UNTIL_DONE_CHARGING_KEY = "time_until_done_charging"
-        @VisibleForTesting const val EXPECTED_REMAINING_TIME_KEY = "expected_remaining_time"
+        @VisibleForTesting const val BATTERY_LEVEL_KEY = "prf_battery_level"
+        @VisibleForTesting const val BATTERY_STATUS_KEY = "prf_battery_status"
+        @VisibleForTesting const val PLUGGED_STATUS_KEY = "prf_plugged_status"
+        @VisibleForTesting const val TIME_UNTIL_DONE_CHARGING_KEY = "prf_time_until_done_charging"
+        @VisibleForTesting const val EXPECTED_REMAINING_TIME_KEY = "prf_battery_expected_remaining_time"
 
         fun BatteryInfo.isDoneChargingUnderChargingOptimizationMode(context: Context): Boolean =
             !this.discharging &&

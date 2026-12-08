@@ -49,7 +49,6 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.core.TogglePreferenceController;
-import com.android.settings.flags.Flags;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.support.actionbar.HelpResourceProvider;
@@ -70,6 +69,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Fragment that is used to control screen timeout. */
+// LINT.IfChange
 @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
 public class ScreenTimeoutSettings extends RadioButtonPickerFragment
         implements HelpResourceProvider {
@@ -440,7 +440,7 @@ public class ScreenTimeoutSettings extends RadioButtonPickerFragment
     }
 
     private boolean isCatalystScreenTimeoutQ3Enabled() {
-        return isCatalystEnabled() && Flags.catalystScreenTimeout25q3();
+        return isCatalystEnabled();
     }
 
     private static long getTimeoutFromKey(String key) {
@@ -524,3 +524,4 @@ public class ScreenTimeoutSettings extends RadioButtonPickerFragment
                 }
             };
 }
+// LINT.ThenChange(ScreenTimeoutApiScreen.kt)

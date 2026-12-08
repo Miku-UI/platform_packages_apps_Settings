@@ -16,6 +16,9 @@
 
 package com.android.settings.network.telephony
 
+import com.android.settings.datausage.lib.NetworkPolicyRepository
+import com.android.settings.deviceinfo.simstatus.SimStatusDialogRepository
+import com.android.settings.network.apn.ApnsRepository
 import com.android.settings.network.telephony.satellite.SatelliteSettingsRepository
 
 /** A interface to provide each function repository. */
@@ -24,4 +27,7 @@ interface TelephonyFeatureProvider {
     val subscriptionRepository: SubscriptionSettingsRepository
     val carrierConfigRepository: CarrierConfigRepository
     val satelliteSettingsRepository: SatelliteSettingsRepository
+    val networkPolicyRepository: NetworkPolicyRepository
+    val apnsRepository: ApnsRepository
+    val simStatusDialogRepository: SimStatusDialogRepository
 }

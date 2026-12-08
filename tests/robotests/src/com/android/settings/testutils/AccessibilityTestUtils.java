@@ -24,8 +24,6 @@ import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_GESTURAL;
 import static com.google.android.setupcompat.util.WizardManagerHelper.EXTRA_IS_SETUP_FLOW;
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
@@ -43,7 +41,6 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.accessibility.AccessibilityManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -58,7 +55,6 @@ import com.android.settings.SettingsActivity;
 import com.android.settings.accessibility.AccessibilityShortcutsTutorial;
 import com.android.settings.accessibility.ShortcutPreference;
 import com.android.settings.accessibility.shortcuts.EditShortcutsPreferenceFragment;
-import com.android.settings.testutils.shadow.SettingsShadowResources;
 
 import com.google.android.setupdesign.util.ThemeHelper;
 
@@ -77,11 +73,8 @@ public class AccessibilityTestUtils {
 
     /**
      * Sets whether window magnification is supported.
-     * Note: Calling needs to use [SettingsShadowResources] for this to work
      */
     public static void setWindowMagnificationSupported(Context context, boolean supported) {
-        SettingsShadowResources.overrideResource(
-                com.android.internal.R.bool.config_magnification_area, supported);
         shadowOf(context.getPackageManager())
                 .setSystemFeature(PackageManager.FEATURE_WINDOW_MAGNIFICATION, supported);
     }
@@ -100,15 +93,6 @@ public class AccessibilityTestUtils {
                 Settings.Secure.ACCESSIBILITY_BUTTON_MODE, buttonMode, context.getUserId());
         Settings.Secure.putIntForUser(context.getContentResolver(),
                 Settings.Secure.NAVIGATION_MODE, navMode, context.getUserId());
-    }
-
-    /**
-     * Returns a mock {@link AccessibilityManager}
-     */
-    public static AccessibilityManager setupMockAccessibilityManager(Context mockContext) {
-        AccessibilityManager am = mock(AccessibilityManager.class);
-        when(mockContext.getSystemService(AccessibilityManager.class)).thenReturn(am);
-        return am;
     }
 
     public static AccessibilityServiceInfo createAccessibilityServiceInfo(

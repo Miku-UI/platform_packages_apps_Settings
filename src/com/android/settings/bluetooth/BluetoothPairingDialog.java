@@ -24,14 +24,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.FragmentActivity;
 
 import com.android.settings.R;
-import com.android.settings.flags.Flags;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
 /**
@@ -45,8 +43,8 @@ public class BluetoothPairingDialog extends FragmentActivity {
     private boolean mReceiverRegistered = false;
 
     /**
-     * Dismiss the dialog if the bond state changes to bonded or none,
-     * or if pairing was canceled for {@link BluetoothPairingController#mDevice}.
+     * Dismiss the dialog if the bond state changes to bonded or none, or if pairing was canceled
+     * for {@link BluetoothPairingController#mDevice}.
      */
     private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
         @Override
@@ -55,16 +53,6 @@ public class BluetoothPairingDialog extends FragmentActivity {
             if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(action)) {
                 int bondState = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE,
                         BluetoothDevice.ERROR);
-                if (Flags.addProgressBarToThePositiveButtonInPasskeyOrPingDialog()
-                        && bondState == BluetoothDevice.BOND_BONDED
-                        && mBluetoothPairingController.getDialogType()
-                        == BluetoothPairingController.DISPLAY_PASSKEY_DIALOG) {
-                    Toast.makeText(
-                            context, context.getString(
-                                    R.string.bluetooth_pairing_pin_success_message,
-                                    mBluetoothPairingController.getDeviceName()),
-                            Toast.LENGTH_SHORT).show();
-                }
                 if (bondState == BluetoothDevice.BOND_BONDED ||
                         bondState == BluetoothDevice.BOND_NONE) {
                     dismiss();
@@ -74,8 +62,7 @@ public class BluetoothPairingDialog extends FragmentActivity {
                 if (device == null || mBluetoothPairingController.deviceEquals(device)) {
                     dismiss();
                 }
-            } else if (Flags.enableBondingLossUiFix()
-                    && BluetoothDevice.ACTION_KEY_MISSING.equals(action)) {
+            } else if (BluetoothDevice.ACTION_KEY_MISSING.equals(action)) {
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                 if (device == null || mBluetoothPairingController.deviceEquals(device)) {
                     dismiss();
@@ -144,9 +131,7 @@ public class BluetoothPairingDialog extends FragmentActivity {
          */
         registerReceiver(mReceiver, new IntentFilter(BluetoothDevice.ACTION_PAIRING_CANCEL));
         registerReceiver(mReceiver, new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED));
-        if (Flags.enableBondingLossUiFix()) {
-            registerReceiver(mReceiver, new IntentFilter(BluetoothDevice.ACTION_KEY_MISSING));
-        }
+        registerReceiver(mReceiver, new IntentFilter(BluetoothDevice.ACTION_KEY_MISSING));
         mReceiverRegistered = true;
 
         closeSystemDialogs();

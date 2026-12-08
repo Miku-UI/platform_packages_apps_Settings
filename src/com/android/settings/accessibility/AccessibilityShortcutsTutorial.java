@@ -17,14 +17,16 @@
 package com.android.settings.accessibility;
 
 import static android.provider.Settings.Secure.ACCESSIBILITY_BUTTON_MODE_FLOATING_MENU;
-import static android.provider.Settings.Secure.ACCESSIBILITY_BUTTON_MODE_GESTURE;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.DEFAULT;
 import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.GESTURE;
 import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.HARDWARE;
+import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.KEY_GESTURE;
 import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.QUICK_SETTINGS;
 import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.SOFTWARE;
+import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.TOP_ROW_KEY;
 import static com.android.internal.accessibility.common.ShortcutConstants.UserShortcutType.TRIPLETAP;
 
 import android.annotation.SuppressLint;
@@ -85,6 +87,7 @@ import java.util.Map;
  */
 public final class AccessibilityShortcutsTutorial {
     private static final String TAG = "AccessibilityGestureNavigationTutorial";
+    private static final int UNSUPPORTED_SHORTCUT_TYPES = KEY_GESTURE | TOP_ROW_KEY;
 
     private AccessibilityShortcutsTutorial() {}
 
@@ -294,7 +297,7 @@ public final class AccessibilityShortcutsTutorial {
             @NonNull Context context, @UserShortcutType int shortcutType, int buttonMode) {
         return switch (shortcutType) {
             case HARDWARE -> context.getText(R.string.accessibility_tutorial_dialog_title_volume);
-            case SOFTWARE -> getSoftwareTitle(context, buttonMode);
+            case SOFTWARE -> context.getText(R.string.accessibility_tutorial_dialog_title_button);
             case GESTURE -> context.getText(R.string.accessibility_tutorial_dialog_title_gesture);
             case TRIPLETAP -> context.getText(R.string.accessibility_tutorial_dialog_title_triple);
             case QUICK_SETTINGS -> context.getText(
@@ -388,12 +391,6 @@ public final class AccessibilityShortcutsTutorial {
 
     private static View createSoftwareImage(Context context, int buttonMode) {
         return switch(buttonMode) {
-            case ACCESSIBILITY_BUTTON_MODE_GESTURE ->
-                    createIllustrationView(context,
-                            AccessibilityUtil.isTouchExploreEnabled(context)
-                                    ? R.drawable
-                                    .accessibility_shortcut_type_gesture_touch_explore_on
-                                    : R.drawable.accessibility_shortcut_type_gesture);
             case ACCESSIBILITY_BUTTON_MODE_FLOATING_MENU ->
                 createIllustrationViewWithImageRawResource(
                         context, R.raw.accessibility_shortcut_type_fab);
@@ -402,20 +399,10 @@ public final class AccessibilityShortcutsTutorial {
         };
     }
 
-    private static CharSequence getSoftwareTitle(Context context, int buttonMode) {
-        return context.getText(buttonMode == ACCESSIBILITY_BUTTON_MODE_GESTURE
-                ? R.string.accessibility_tutorial_dialog_title_gesture
-                : R.string.accessibility_tutorial_dialog_title_button);
-    }
-
     private static CharSequence getSoftwareInstruction(Context context, int buttonMode) {
         return switch(buttonMode) {
             case ACCESSIBILITY_BUTTON_MODE_FLOATING_MENU -> context.getText(
                     R.string.accessibility_tutorial_dialog_message_floating_button);
-            case ACCESSIBILITY_BUTTON_MODE_GESTURE -> StringUtil.getIcuPluralsString(
-                    context,
-                    AccessibilityUtil.isTouchExploreEnabled(context) ? 3 : 2,
-                    R.string.accessibility_tutorial_dialog_gesture_shortcut_instruction);
             default -> getSoftwareInstructionWithIcon(context,
                     context.getText(R.string.accessibility_tutorial_dialog_message_button));
         };
@@ -613,8 +600,20 @@ public final class AccessibilityShortcutsTutorial {
         public static void showDialog(@NonNull FragmentManager fragmentManager,
                 @UserShortcutType int shortcutTypes, @NonNull CharSequence featureName,
                 boolean isInSetupWizard) {
+            int supportedShortcutTypes = shortcutTypes;
+            if (Flags.excludeUnsupportedShortcutsFromTutorial()) {
+                // Filter shortcutTypes without tutorials.
+                // If no tutorials present, don't show dialog.
+                supportedShortcutTypes = AccessibilityUtil.removeTypeFromShortcutTypes(
+                        shortcutTypes,
+                        UNSUPPORTED_SHORTCUT_TYPES
+                );
+                if (supportedShortcutTypes == DEFAULT) {
+                    return;
+                }
+            }
             Bundle bundle = new Bundle();
-            bundle.putInt(ARG_SHORTCUT_TYPES, shortcutTypes);
+            bundle.putInt(ARG_SHORTCUT_TYPES, supportedShortcutTypes);
             bundle.putCharSequence(ARG_FEATURE_NAME, featureName);
             bundle.putBoolean(ARG_IN_SETUP_WIZARD, isInSetupWizard);
             DialogFragment dialogFragment = new DialogFragment();

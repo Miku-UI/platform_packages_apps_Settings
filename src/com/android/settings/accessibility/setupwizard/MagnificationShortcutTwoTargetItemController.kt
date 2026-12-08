@@ -18,26 +18,32 @@ package com.android.settings.accessibility.setupwizard
 
 import android.app.settings.SettingsEnums
 import android.content.Context
+import androidx.fragment.app.FragmentManager
 import com.android.internal.accessibility.AccessibilityShortcutController.MAGNIFICATION_COMPONENT_NAME
 import com.android.settings.R
+import com.android.settings.accessibility.setupwizard.items.TwoTargetItem
 import com.android.settings.accessibility.shared.ui.AccessibilityShortcutPreference
 import com.android.settingslib.datastore.KeyValueStore
-import com.google.android.setupdesign.items.Item
 
 /** Controller for the Magnification shortcut two target item in the Accessibility Setup Wizard. */
 class MagnificationShortcutTwoTargetItemController(
     context: Context,
-    item: Item,
+    item: TwoTargetItem,
     metadata: AccessibilityShortcutPreference,
     dataStore: KeyValueStore,
-) : BaseShortcutTwoTargetItemController(context, item, metadata, dataStore) {
+    fragmentManager: FragmentManager,
+) : BaseShortcutTwoTargetItemController(context, item, metadata, dataStore, fragmentManager) {
 
     override val key = KEY
 
     companion object {
         private const val KEY = "magnification_shortcut_preference"
 
-        fun create(context: Context, item: Item): MagnificationShortcutTwoTargetItemController {
+        fun create(
+            context: Context,
+            item: TwoTargetItem,
+            fragmentManager: FragmentManager,
+        ): MagnificationShortcutTwoTargetItemController {
             val metadata =
                 AccessibilityShortcutPreference(
                     context = context,
@@ -46,13 +52,14 @@ class MagnificationShortcutTwoTargetItemController(
                     title = R.string.accessibility_screen_magnification_shortcut_title,
                     componentName = MAGNIFICATION_COMPONENT_NAME,
                     featureName = R.string.accessibility_screen_magnification_title,
-                    metricsCategory = SettingsEnums.ACCESSIBILITY_TOGGLE_SCREEN_MAGNIFICATION,
+                    metricsCategory = SettingsEnums.SUW_ACCESSIBILITY_TOGGLE_SCREEN_MAGNIFICATION,
                 )
             return MagnificationShortcutTwoTargetItemController(
                 context,
                 item,
                 metadata,
                 metadata.storage(context),
+                fragmentManager,
             )
         }
     }

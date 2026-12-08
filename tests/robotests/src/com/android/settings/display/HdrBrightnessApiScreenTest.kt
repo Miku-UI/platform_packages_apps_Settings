@@ -26,7 +26,6 @@ import android.view.Display
 import android.view.Display.HdrCapabilities
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.android.server.display.feature.flags.Flags.FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT
 import com.android.settings.display.HdrBrightnessApiScreen.Companion.HDR_BRIGHTNESS_BOOST_LEVEL_KEY
 import com.android.settings.display.HdrBrightnessApiScreen.Companion.HDR_BRIGHTNESS_ENABLED_KEY
 import com.android.settings.display.HdrBrightnessApiScreen.Companion.OFF
@@ -40,6 +39,7 @@ import com.google.common.truth.Truth.assertThat
 import kotlin.test.assertFailsWith
 import org.junit.Before
 import org.junit.Rule
+import org.robolectric.shadows.ShadowSystemProperties
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -71,16 +71,20 @@ class HdrBrightnessApiScreenTest {
             /* supportedHdrTypes= */ HdrCapabilities.HDR_TYPE_HDR10,
         )
         shadowDisplay.setHdrSdrRatio(5.0f)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER,
+            "false",
+        )
     }
 
     @Test
-    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @EnableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_isNotNull() {
         assertThat(tester.getScreen()).isNotNull()
     }
 
     @Test
-    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2, FLAG_DISPLAY_SETTINGS_API_SCREEN_SUPPORT)
+    @DisableFlags(FLAG_CATALYST_MIGRATION_26Q2)
     fun getScreen_flagDisabled_isNull() {
         assertThat(tester.getScreen()).isNull()
     }
@@ -94,7 +98,7 @@ class HdrBrightnessApiScreenTest {
     fun getLaunchIntent_hardwareUnsupported_fails() {
         disableHdrSupport()
         val failure = assertFailsWith<HardwareUnsupportedException> { tester.getLaunchIntent() }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
     }
 
     @Test
@@ -116,7 +120,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<HardwareUnsupportedException> {
                 tester.get<Boolean>(HDR_BRIGHTNESS_ENABLED_KEY)
             }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
     }
 
     @Test
@@ -138,7 +142,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<HardwareUnsupportedException> {
                 tester.set(HDR_BRIGHTNESS_ENABLED_KEY, false)
             }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
         assertThat(getHdrBrightnessEnabledSettingsValue()).isEqualTo(ON)
     }
 
@@ -174,7 +178,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<HardwareUnsupportedException> {
                 tester.get<Int>(HDR_BRIGHTNESS_BOOST_LEVEL_KEY)
             }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
     }
 
     @Test
@@ -184,7 +188,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<InvalidPreferenceException> {
                 tester.get<Int>(HDR_BRIGHTNESS_BOOST_LEVEL_KEY)
             }
-        assertThat(failure.reason).contains("is disabled")
+        assertThat(failure).hasMessageThat().contains("is disabled")
     }
 
     @Test
@@ -211,7 +215,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<HardwareUnsupportedException> {
                 tester.set(HDR_BRIGHTNESS_BOOST_LEVEL_KEY, 10)
             }
-        assertThat(failure.reason).contains("not supported")
+        assertThat(failure).hasMessageThat().contains("not supported")
         assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(1.0f)
     }
 
@@ -224,7 +228,7 @@ class HdrBrightnessApiScreenTest {
             assertFailsWith<InvalidPreferenceException> {
                 tester.set(HDR_BRIGHTNESS_BOOST_LEVEL_KEY, 10)
             }
-        assertThat(failure.reason).contains("is disabled")
+        assertThat(failure).hasMessageThat().contains("is disabled")
         assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(1.0f)
     }
 
@@ -238,6 +242,74 @@ class HdrBrightnessApiScreenTest {
                 tester.set(HDR_BRIGHTNESS_BOOST_LEVEL_KEY, 10)
             }
         assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(1.0f)
+    }
+
+    @Test
+    fun getHdrBrightnessBoostLevel_sysPropHideSliderTrue_fails() {
+        setHdrBrightnessEnabledInSettingsProvider(ON)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER, "true"
+        )
+        val failure =
+            assertFailsWith<HardwareUnsupportedException> {
+                tester.get<Int>(HDR_BRIGHTNESS_BOOST_LEVEL_KEY)
+            }
+        assertThat(failure).hasMessageThat().contains("not supported")
+    }
+
+    @Test
+    fun setHdrBrightnessBoostLevel_sysPropHideSliderTrue_fails() {
+        shadowApplication.grantPermissions(WRITE_SECURE_SETTINGS)
+        setHdrBrightnessEnabledInSettingsProvider(ON)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER, "true"
+        )
+        setHdrBrightnessBoostLevelInSettingsProvider(1.0f)
+        val failure =
+            assertFailsWith<HardwareUnsupportedException> {
+                tester.set(HDR_BRIGHTNESS_BOOST_LEVEL_KEY, 10)
+            }
+        assertThat(failure).hasMessageThat().contains("not supported")
+        assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(1.0f)
+    }
+
+    @Test
+    fun setHdrBrightnessEnabled_true_sysPropHideSliderTrue_forcesBoostLevelToMax() {
+        shadowApplication.grantPermissions(WRITE_SECURE_SETTINGS)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER, "true"
+        )
+        setHdrBrightnessBoostLevelInSettingsProvider(0.5f)
+
+        tester.set(HDR_BRIGHTNESS_ENABLED_KEY, true)
+
+        assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(1.0f)
+    }
+
+    @Test
+    fun setHdrBrightnessEnabled_false_sysPropHideSliderTrue_doesNotForceBoostLevel() {
+        shadowApplication.grantPermissions(WRITE_SECURE_SETTINGS)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER, "true"
+        )
+        setHdrBrightnessBoostLevelInSettingsProvider(0.5f)
+
+        tester.set(HDR_BRIGHTNESS_ENABLED_KEY, false)
+
+        assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(0.5f)
+    }
+
+    @Test
+    fun setHdrBrightnessEnabled_true_sysPropHideSliderFalse_doesNotForceBoostLevel() {
+        shadowApplication.grantPermissions(WRITE_SECURE_SETTINGS)
+        ShadowSystemProperties.override(
+            HdrBrightnessUtils.PROPERTY_HIDE_HDR_BRIGHTNESS_SLIDER, "false"
+        )
+        setHdrBrightnessBoostLevelInSettingsProvider(0.5f)
+
+        tester.set(HDR_BRIGHTNESS_ENABLED_KEY, true)
+
+        assertThat(getHdrBrightnessBoostLevelSettingsValue()).isEqualTo(0.5f)
     }
 
     private fun disableHdrSupport() {

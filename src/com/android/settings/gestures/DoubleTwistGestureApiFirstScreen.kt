@@ -21,14 +21,15 @@ import android.os.UserManager
 import android.provider.Settings
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 
 // LINT.IfChange
@@ -43,7 +44,7 @@ class DoubleTwistGestureApiFirstScreen :
     init {
         flag { Flags.catalystMigration26q2() }
         // This preconditions detect whether this screen will be available or not.
-        preconditions(R.string.double_twist_gesture_screen_preconditions) {
+        precondition(R.string.double_twist_gesture_screen_preconditions) {
             if (DoubleTwistPreferenceController.isGestureAvailable(context)) {
                 Allowed
             } else {
@@ -55,6 +56,7 @@ class DoubleTwistGestureApiFirstScreen :
             key = MAIN_SWITCH_KEY,
             purpose = R.string.gesture_double_twist_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -69,7 +71,7 @@ class DoubleTwistGestureApiFirstScreen :
             }
             set {
                 permissions(WRITE_SECURE_SETTINGS)
-                preconditions(R.string.double_twist_gesture_screen_set_preconditions) {
+                precondition(R.string.double_twist_gesture_screen_set_preconditions) {
                     val userManager: UserManager? =
                         context.getSystemService(UserManager::class.java)
                     if (userManager != null) {
@@ -77,7 +79,7 @@ class DoubleTwistGestureApiFirstScreen :
                     } else {
                         Custom(
                             R.string.double_twist_gesture_screen_usermanager_not_available,
-                            stability = PreconditionStability.UNSTABLE,
+                            stability = Stability.UNSTABLE,
                         )
                     }
                 }
@@ -97,7 +99,7 @@ class DoubleTwistGestureApiFirstScreen :
 
     companion object {
         const val KEY = "double_twist_gesture_screen"
-        const val MAIN_SWITCH_KEY = "gesture_double_twist"
+        const val MAIN_SWITCH_KEY = "prf_gesture_double_twist_enabled"
         const val ON = 1
         const val OFF = 0
     }

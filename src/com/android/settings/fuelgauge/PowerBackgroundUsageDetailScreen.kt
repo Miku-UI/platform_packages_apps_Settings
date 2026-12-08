@@ -28,12 +28,16 @@ import com.android.settings.fuelgauge.PowerBackgroundUsageDetail.EXTRA_LAUNCH_SO
 import com.android.settings.fuelgauge.PowerBackgroundUsageDetail.EXTRA_PACKAGE_NAME
 import com.android.settings.fuelgauge.PowerBackgroundUsageDetail.EXTRA_UID
 import com.android.settings.fuelgauge.PowerBackgroundUsageDetail.LaunchSourceType
+import com.android.settings.fuelgauge.batteryusage.FuelGaugeInternalApi
+import com.android.settings.fuelgauge.batteryusage.asBattery
 import com.android.settings.overlay.FeatureFactory
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
 
 // LINT.IfChange
+@OptIn(FuelGaugeInternalApi::class)
 @ProvidePreferenceScreen(PowerBackgroundUsageDetailScreen.KEY, parameterized = true)
 open class PowerBackgroundUsageDetailScreen :
     PowerUsageDetailBaseApiScreen(key = KEY, fragment = PowerBackgroundUsageDetail::class) {
@@ -49,7 +53,7 @@ open class PowerBackgroundUsageDetailScreen :
                 required = true,
                 type = InstalledPackageName,
             )
-            prepareScreenExtras { parameters, extras ->
+            prepareScreenExtras { extras ->
                 val packageName = parameters[EXTRA_PACKAGE_NAME] ?: return@prepareScreenExtras
                 val userId = Process.myUserHandle().identifier
                 val uid =
@@ -63,7 +67,7 @@ open class PowerBackgroundUsageDetailScreen :
             }
         }
 
-        preconditions(R.string.power_background_usage_detail_screen_preconditions) {
+        precondition(R.string.power_background_usage_detail_screen_preconditions) {
             requireBatteryOptimizationModeMutable()
         }
 
@@ -71,20 +75,23 @@ open class PowerBackgroundUsageDetailScreen :
             key = SWITCH_KEY,
             purpose = R.string.power_background_usage_toggle_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
             get {
                 execute {
                     ensureBatteryOptimizeUtilsInitialized()
-                    val mode = batteryOptimizeUtils.appOptimizationMode
+                    apiContext.asBattery().refreshPowerAllowlistBackend()
+                    val mode = batteryOptimizeUtils.getAppOptimizationMode(false, true)
                     return@execute mode != MODE_RESTRICTED
                 }
             }
             set {
                 execute { allowed ->
                     ensureBatteryOptimizeUtilsInitialized()
-                    val currentMode = batteryOptimizeUtils.appOptimizationMode
+                    apiContext.asBattery().refreshPowerAllowlistBackend()
+                    val currentMode = batteryOptimizeUtils.getAppOptimizationMode(false, true)
                     val targetMode =
                         when (allowed) {
                             false -> MODE_RESTRICTED
@@ -102,7 +109,7 @@ open class PowerBackgroundUsageDetailScreen :
 
     companion object {
         const val KEY = "power_background_usage_detail"
-        const val SWITCH_KEY = "background_usage_allowability_switch"
+        const val SWITCH_KEY = "prf_app_background_restriction_enabled"
     }
 }
 // LINT.ThenChange(PowerBackgroundUsageDetail.java)

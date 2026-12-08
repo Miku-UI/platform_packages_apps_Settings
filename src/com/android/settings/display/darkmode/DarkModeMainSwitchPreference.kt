@@ -18,21 +18,17 @@ package com.android.settings.display.darkmode
 
 import android.content.Context
 import com.android.settings.R
-import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.extensions.isPowerSaveMode
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.BooleanValuePreference
-import com.android.settingslib.metadata.MUSTPASS_SET
 import com.android.settingslib.metadata.MUSTPASS_SET
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.MainSwitchPreferenceBinding
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
-
-// LINT.IfChange
 class DarkModeMainSwitchPreference(private val dataStore: DarkModeStorage, val isUiOnly: Boolean) :
     PreferenceMetadata, MainSwitchPreferenceBinding, BooleanValuePreference {
 
@@ -55,13 +51,11 @@ class DarkModeMainSwitchPreference(private val dataStore: DarkModeStorage, val i
         return arrayOf(MUSTPASS_SET)
     }
 
-    override fun getEnabledDescription(): String = if (!Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) "Battery saver must be turned off." else "Always enabled."
+    override fun getEnabledDescription(): String = CONDITION_DESCRIPTION
 
-    override fun getEnabledStability() = PreconditionStability.UNSTABLE
+    override fun getEnabledStability() = Stability.UNSTABLE
 
-    override fun isEnabled(context: Context): Boolean =
-        if (!Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) !context.isPowerSaveMode()
-        else true
+    override fun isEnabled(context: Context): Boolean = !context.isPowerSaveMode()
 
     override fun storage(context: Context): KeyValueStore = dataStore
 
@@ -81,6 +75,6 @@ class DarkModeMainSwitchPreference(private val dataStore: DarkModeStorage, val i
 
     companion object {
         const val KEY = "dark_ui_activated"
+        const val CONDITION_DESCRIPTION = "Battery Saver must be off."
     }
 }
-// LINT.ThenChange(DarkModeActivationPreferenceController.java)

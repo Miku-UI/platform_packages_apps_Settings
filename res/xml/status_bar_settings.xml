@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:title="@string/status_bar_settings_title">
+
+    <PreferenceCategory
+        android:key="notification_icons_category"
+        android:title="@string/notification_icons_category"
+        settings:controller="com.android.settings.notification.NotificationIconsPreferenceController">
+
+        <com.android.settingslib.RestrictedSelectorWithWidgetPreference
+            android:key="notification_icons_show_all"
+            android:title="@string/status_bar_notification_icons_show_all"
+            android:summary="@string/status_bar_notification_icons_show_all_summary" />
+
+        <com.android.settingslib.RestrictedSelectorWithWidgetPreference
+            android:key="notification_icons_hide_silent"
+            android:title="@string/status_bar_notification_icons_hide_silent"
+            android:summary="@string/status_bar_notification_icons_hide_silent_summary" />
+
+        <com.android.settingslib.RestrictedSelectorWithWidgetPreference
+            android:key="notification_icons_show_none"
+            android:title="@string/status_bar_notification_icons_show_none"
+            android:summary="@string/status_bar_notification_icons_show_none_summary" />
+
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/system_icons_category"
+        android:featureFlag="android.app.status_bar_settings"
+        >
+
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="mute_icon"
+            android:title="@string/mute_icon_title_status_bar"
+            android:summary="@string/mute_icon_summary_status_bar"
+            settings:controller="com.android.settings.notification.MuteIconPreferenceController" />
+
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="vibrate_icon"
+            android:title="@string/vibrate_icon_title_status_bar"
+            android:summary="@string/vibrate_icon_summary_status_bar"
+            settings:controller="com.android.settings.notification.VibrateStatusBarPreferenceController" />
+
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="battery_percentage"
+            android:title="@string/battery_percentage"
+            android:summary="@string/battery_percentage_summary_status_bar"
+            settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="status_bar_digital_assistant_category"
+        android:title="@string/digital_assistant_category"
+        android:featureFlag="android.app.status_bar_agent_icon"
+        settings:controller="com.android.settings.notification.StatusBarDigitalAssistantCategoryPreferenceController"
+    >
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_agent_icon"
+            android:title="@string/status_bar_agent_icon_title"
+            android:summary="@string/status_bar_agent_icon_summary"
+            settings:controller="com.android.settings.notification.StatusBarAgentIconPreferenceController" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

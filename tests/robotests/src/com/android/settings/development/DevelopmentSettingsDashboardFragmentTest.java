@@ -19,28 +19,42 @@ package com.android.settings.development;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
+import android.app.supervision.ISupervisionManager;
+import android.app.supervision.SupervisionManager;
+import android.app.supervision.flags.Flags;
 import android.content.Context;
 import android.hardware.biometrics.BiometricManager;
+import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.provider.SearchIndexableResource;
 import android.provider.Settings;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.testing.FragmentScenario;
+import androidx.lifecycle.Lifecycle;
+import androidx.preference.Preference;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
 import com.android.settings.Utils;
 import com.android.settings.biometrics.IdentityCheckBiometricErrorDialog;
+import com.android.settings.development.bluetooth.A2dpHwOffloadPreferenceController;
 import com.android.settings.password.ConfirmDeviceCredentialActivity;
 import com.android.settings.testutils.shadow.ShadowAlertDialogCompat;
 import com.android.settings.testutils.shadow.ShadowUserManager;
@@ -62,6 +76,8 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowBiometricManager;
+import org.robolectric.shadows.ShadowServiceManager;
+import org.robolectric.shadows.ShadowSupervisionManager;
 import org.robolectric.shadows.androidx.fragment.FragmentController;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -70,7 +86,6 @@ import java.util.List;
 @RunWith(RobolectricTestRunner.class)
 @Config(shadows = {
         ShadowAlertDialogCompat.class,
-        ShadowUserManager.class,
         ShadowUserManager.class,
         ShadowBiometricManager.class,
 })
@@ -83,6 +98,7 @@ public class DevelopmentSettingsDashboardFragmentTest {
     private ShadowBiometricManager mShadowBiometricManager;
     private DevelopmentSettingsDashboardFragment mDashboard;
     private SettingsMainSwitchBar mSwitchBar;
+    private ISupervisionManager mISupervisionManager;
 
     @Before
     public void setUp() {
@@ -100,6 +116,14 @@ public class DevelopmentSettingsDashboardFragmentTest {
         // but it is not supported by ShadowBiometricManager
         mShadowBiometricManager.setAuthenticatorType(
                 BiometricManager.Authenticators.BIOMETRIC_STRONG);
+
+        mISupervisionManager = mock(ISupervisionManager.class);
+        ShadowServiceManager.addBinderService(
+                Context.SUPERVISION_SERVICE, ISupervisionManager.class, mISupervisionManager);
+        Settings.Global.putInt(
+                mContext.getContentResolver(),
+                Settings.Global.DEVICE_PROVISIONED,
+                1);
     }
 
     @After
@@ -264,11 +288,11 @@ public class DevelopmentSettingsDashboardFragmentTest {
     @Ignore
     @Config(shadows = ShadowDisableDevSettingsDialogFragment.class)
     public void onSwitchChanged_turnOff_andOffloadIsNotDefaultValue_shouldShowWarningDialog() {
-        final BluetoothA2dpHwOffloadPreferenceController controller =
-                mock(BluetoothA2dpHwOffloadPreferenceController.class);
+        final A2dpHwOffloadPreferenceController controller =
+                mock(A2dpHwOffloadPreferenceController.class);
         when(mDashboard.getContext()).thenReturn(mContext);
         when(mDashboard.getDevelopmentOptionsController(
-                BluetoothA2dpHwOffloadPreferenceController.class)).thenReturn(controller);
+                A2dpHwOffloadPreferenceController.class)).thenReturn(controller);
         when(controller.isDefaultValue()).thenReturn(false);
         Settings.Global.putInt(mContext.getContentResolver(),
                 Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1);
@@ -358,6 +382,130 @@ public class DevelopmentSettingsDashboardFragmentTest {
     @Test
     public void shouldSkipForInitialSUW_returnTrue() {
         assertThat(mDashboard.shouldSkipForInitialSUW()).isTrue();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_DEV_OPTIONS_RESTRICTION_OVERRIDE)
+    public void onCreate_icicleNull_devSettingsDisabled_shouldFinish() {
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, false);
+
+        FragmentScenario<DevelopmentSettingsDashboardFragment> scenario = createFragment();
+
+        scenario.onFragment(
+                fragment -> {
+                    assertThat(fragment.requireActivity().isFinishing()).isTrue();
+                });
+        scenario.close();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_DEV_OPTIONS_RESTRICTION_OVERRIDE)
+    @Config(shadows = ShadowMemoryUsagePreferenceController.class)
+    public void onCreate_icicleNotNull_devSettingsDisabled_shouldNotFinish() {
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, true);
+
+        FragmentScenario<DevelopmentSettingsDashboardFragment> scenario = createFragment();
+
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, false);
+        scenario.recreate();
+
+        scenario.onFragment(
+                fragment -> {
+                    assertThat(fragment.requireActivity().isFinishing()).isFalse();
+                });
+        scenario.close();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_DEV_OPTIONS_RESTRICTION_OVERRIDE)
+    public void
+            onDestroy_supervisionEnabledAndDevSettingsDisabled_flagEnabled_shouldSetUserRestriction()
+                    throws Exception {
+        ShadowSupervisionManager shadowSupervisionManager = Shadow.extract(
+                mContext.getSystemService(SupervisionManager.class));
+        shadowSupervisionManager.overrideSupervisionEnabled(true);
+        when(mISupervisionManager.isSupervisionEnabledForUser(anyInt())).thenReturn(true);
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, true);
+
+        FragmentScenario<DevelopmentSettingsDashboardFragment> scenario = createFragment();
+        scenario.onFragment(
+                fragment -> {
+                    DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, false);
+                    fragment.getActivity().finish();
+                });
+        scenario.moveToState(Lifecycle.State.DESTROYED);
+
+        verify(mISupervisionManager)
+                .setUserRestrictionForUser(
+                        eq(mContext.getUserId()),
+                        eq(UserManager.DISALLOW_DEBUGGING_FEATURES),
+                        eq(true));
+        scenario.close();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_ENABLE_DEV_OPTIONS_RESTRICTION_OVERRIDE)
+    public void
+            onDestroy_supervisionEnabledAndDevSettingsDisabled_flagDisabled_shouldNotSetUserRestriction()
+                    throws Exception {
+        ShadowSupervisionManager shadowSupervisionManager = Shadow.extract(
+                mContext.getSystemService(SupervisionManager.class));
+        shadowSupervisionManager.overrideSupervisionEnabled(true);
+        when(mISupervisionManager.isSupervisionEnabledForUser(anyInt())).thenReturn(true);
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, true);
+
+        FragmentScenario<DevelopmentSettingsDashboardFragment> scenario = createFragment();
+        scenario.onFragment(
+                fragment -> {
+                    DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, false);
+                    fragment.getActivity().finish();
+                });
+        scenario.moveToState(Lifecycle.State.DESTROYED);
+
+        verify(mISupervisionManager, never())
+                .setUserRestrictionForUser(anyInt(), anyString(), anyBoolean());
+        scenario.close();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENABLE_DEV_OPTIONS_RESTRICTION_OVERRIDE)
+    @Config(shadows = ShadowMemoryUsagePreferenceController.class)
+    public void
+            onDestroy_supervisionEnabledAndDevSettingsDisabled_isChangingConfigurationsTrue_shouldNotSetUserRestriction()
+                    throws Exception {
+        ShadowSupervisionManager shadowSupervisionManager = Shadow.extract(
+                mContext.getSystemService(SupervisionManager.class));
+        shadowSupervisionManager.overrideSupervisionEnabled(true);
+        DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, true);
+        when(mISupervisionManager.isSupervisionEnabledForUser(anyInt())).thenReturn(true);
+
+        FragmentScenario<DevelopmentSettingsDashboardFragment> scenario = createFragment();
+        scenario.onFragment(
+                fragment -> {
+                    DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(mContext, false);
+                });
+
+        scenario.recreate(); // Simulates custom configuration change (recreation)
+
+        verify(mISupervisionManager, never())
+                .setUserRestrictionForUser(anyInt(), anyString(), anyBoolean());
+        scenario.close();
+    }
+
+    private FragmentScenario<DevelopmentSettingsDashboardFragment> createFragment() {
+        return FragmentScenario.launch(
+                DevelopmentSettingsDashboardFragment.class,
+                /* fragmentArgs= */ null,
+                /* themeResId= */ 0,
+                Lifecycle.State.CREATED);
+    }
+
+    @Implements(MemoryUsagePreferenceController.class)
+    public static class ShadowMemoryUsagePreferenceController {
+        @Implementation
+        public void updateState(Preference preference) {
+            // Do nothing.
+        }
     }
 
     @Implements(EnableDevelopmentSettingWarningDialog.class)

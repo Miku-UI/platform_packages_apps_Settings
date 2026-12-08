@@ -23,6 +23,7 @@ import com.android.settings.R
 import com.android.settings.flags.Flags.catalystMigration26q2
 import com.android.settings.gestures.LongPressPowerSensitivityPreferenceController.closestValueIndex
 import com.android.settingslib.datastore.SettingsGlobalStore
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -30,12 +31,11 @@ import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.HardwareUnsupported
 import com.android.settingslib.metadata.preferencesapi.preconditions.InvalidPreference
+import com.android.settingslib.metadata.preferencesapi.safe
 import com.android.settingslib.metadata.preferencesapi.types.CustomEnum
-import com.android.settingslib.metadata.preferencesapi.types.EType
 import com.android.settingslib.metadata.preferencesapi.types.EnumApiWithRes
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedType
 import com.android.settingslib.metadata.preferencesapi.types.GeneratedValue
-import com.android.settingslib.metadata.preferencesapi.safe
 
 @ProvidePreferenceScreen(PowerMenuSettingsScreenApi.KEY)
 class PowerMenuSettingsScreenApi() :
@@ -48,7 +48,7 @@ class PowerMenuSettingsScreenApi() :
     init {
         flag { catalystMigration26q2() }
 
-        preconditions(R.string.long_press_power_category_precondition) {
+        precondition(R.string.long_press_power_category_precondition) {
             if (PowerMenuSettingsUtils.isLongPressPowerSettingAvailable(context)) {
                 Allowed
             } else {
@@ -56,12 +56,14 @@ class PowerMenuSettingsScreenApi() :
             }
         }
         preference(
-            key = "gesture_power_menu_long_press_category",
+            key = "prf_power_button_long_press",
             purpose = R.string.long_press_power_category_purpose,
-            type = CustomEnum(
-                LongPressPowerActions::class,
-                R.string.long_press_power_actions_description
-            ),
+            type =
+                CustomEnum(
+                    LongPressPowerActions::class,
+                    R.string.long_press_power_actions_description,
+                ),
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
@@ -90,7 +92,7 @@ class PowerMenuSettingsScreenApi() :
         }
 
         preference(
-            key = "gesture_power_menu_long_press_for_assist_sensitivity",
+            key = "prf_power_button_long_press_sensitivity",
             purpose = R.string.long_press_power_assistant_sensitivity_purpose,
             type =
                 GeneratedType(
@@ -102,24 +104,28 @@ class PowerMenuSettingsScreenApi() :
                         it.createSensitivityGeneratedValue(context)
                     }
                 },
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
 
-            preconditions(R.string.long_press_power_sensitivity_precondition) {
-                when {
-                    !PowerMenuSettingsUtils.isLongPressPowerForAssistantEnabled(context) -> {
-                        InvalidPreference(
-                            otherPreferenceScreenKey = KEY,
-                            otherPreferenceKey = "gesture_power_menu_long_press_category",
-                            otherPreferenceParams = null,
-                            reason =
-                                R.string
-                                    .long_press_power_sensitivity_precondition_set_for_power_button,
-                        )
-                    }
-                    context.resources.getIntArray(DURATIONS_ARRAY_ID).size < 2 ->
-                        HardwareUnsupported(R.string.long_press_power_sensitivity_no_options)
-                    else -> Allowed
+            precondition(R.string.long_press_power_for_assistant_enabled_precondition) {
+                if (PowerMenuSettingsUtils.isLongPressPowerForAssistantEnabled(context)) {
+                    Allowed
+                } else {
+                    InvalidPreference(
+                        otherPreferenceScreenKey = KEY,
+                        otherPreferenceKey = "gesture_power_menu_long_press_category",
+                        otherPreferenceParams = null,
+                        reason =
+                            R.string.long_press_power_sensitivity_precondition_set_for_power_button,
+                    )
+                }
+            }
+            precondition(R.string.multiple_long_press_durations_supported_precondition) {
+                if (context.resources.getIntArray(DURATIONS_ARRAY_ID).size >= 2) {
+                    Allowed
+                } else {
+                    HardwareUnsupported(R.string.long_press_power_sensitivity_no_options)
                 }
             }
             get {

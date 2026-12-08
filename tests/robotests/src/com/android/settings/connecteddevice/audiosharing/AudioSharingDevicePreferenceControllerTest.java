@@ -81,7 +81,6 @@ import com.android.settings.testutils.shadow.ShadowFragment;
 import com.android.settingslib.bluetooth.A2dpProfile;
 import com.android.settingslib.bluetooth.BluetoothCallback;
 import com.android.settingslib.bluetooth.BluetoothEventManager;
-import com.android.settingslib.bluetooth.BluetoothUtils;
 import com.android.settingslib.bluetooth.CachedBluetoothDevice;
 import com.android.settingslib.bluetooth.CachedBluetoothDeviceManager;
 import com.android.settingslib.bluetooth.HeadsetProfile;
@@ -199,7 +198,7 @@ public class AudioSharingDevicePreferenceControllerTest {
         mPreferenceGroup = spy(new PreferenceCategory(mContext));
         doReturn(mPreferenceManager).when(mPreferenceGroup).getPreferenceManager();
         when(mScreen.findPreference(KEY)).thenReturn(mPreferenceGroup);
-        mController = new AudioSharingDevicePreferenceController(mContext);
+        mController = new AudioSharingDevicePreferenceController(mContext, KEY);
         mController.init(mFragment);
         mController.setBluetoothDeviceUpdater(mBluetoothDeviceUpdater);
         mController.setDialogHandler(mDialogHandler);
@@ -221,12 +220,6 @@ public class AudioSharingDevicePreferenceControllerTest {
         verify(mAssistant, never())
                 .registerServiceCallBack(
                         any(Executor.class), any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver, never())
-                .registerContentObserver(
-                        Settings.Secure.getUriFor(
-                                BluetoothUtils.getPrimaryGroupIdUriForBroadcast()),
-                        false,
-                        mController.mSettingsObserver);
         verify(mLeAudio, never()).registerCallback(any(), any(BluetoothLeAudio.Callback.class));
         verify(mBluetoothDeviceUpdater, never()).registerCallback();
         verify(mBluetoothDeviceUpdater, never()).refreshPreference();
@@ -234,41 +227,13 @@ public class AudioSharingDevicePreferenceControllerTest {
 
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_LE_AUDIO_SHARING)
-    @DisableFlags(Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2)
-    public void onStart_flagOn_registerCallbacksIncludingContentObserver() {
+    public void onStart_flagOn_registerCallbacks() {
         mController.onStart(mLifecycleOwner);
         verify(mEventManager).registerCallback(any(BluetoothCallback.class));
         verify(mDialogHandler).registerCallbacks(any(Executor.class));
         verify(mAssistant)
                 .registerServiceCallBack(
                         any(Executor.class), any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver)
-                .registerContentObserver(
-                        Settings.Secure.getUriFor(
-                                BluetoothUtils.getPrimaryGroupIdUriForBroadcast()),
-                        false,
-                        mController.mSettingsObserver);
-        verify(mLeAudio, never()).registerCallback(any(), any(BluetoothLeAudio.Callback.class));
-        verify(mBluetoothDeviceUpdater).registerCallback();
-        verify(mBluetoothDeviceUpdater).refreshPreference();
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_ENABLE_LE_AUDIO_SHARING,
-            Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2})
-    public void onStart_flagOn_registerCallbacksIncludingLeAudioProfile() {
-        mController.onStart(mLifecycleOwner);
-        verify(mEventManager).registerCallback(any(BluetoothCallback.class));
-        verify(mDialogHandler).registerCallbacks(any(Executor.class));
-        verify(mAssistant)
-                .registerServiceCallBack(
-                        any(Executor.class), any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver, never())
-                .registerContentObserver(
-                        Settings.Secure.getUriFor(
-                                BluetoothUtils.getPrimaryGroupIdUriForBroadcast()),
-                        false,
-                        mController.mSettingsObserver);
         verify(mLeAudio).registerCallback(any(), any(BluetoothLeAudio.Callback.class));
         verify(mBluetoothDeviceUpdater).registerCallback();
         verify(mBluetoothDeviceUpdater).refreshPreference();
@@ -282,35 +247,18 @@ public class AudioSharingDevicePreferenceControllerTest {
         verify(mDialogHandler, never()).unregisterCallbacks();
         verify(mAssistant, never())
                 .unregisterServiceCallBack(any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver, never()).unregisterContentObserver(mController.mSettingsObserver);
         verify(mLeAudio, never()).unregisterCallback(any(BluetoothLeAudio.Callback.class));
         verify(mBluetoothDeviceUpdater, never()).unregisterCallback();
     }
 
     @Test
     @EnableFlags(Flags.FLAG_ENABLE_LE_AUDIO_SHARING)
-    @DisableFlags(Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2)
-    public void onStop_flagOn_unregisterCallbacksIncludingContentObserver() {
+    public void onStop_flagOn_unregisterCallbacks() {
         mController.onStop(mLifecycleOwner);
         verify(mEventManager).unregisterCallback(any(BluetoothCallback.class));
         verify(mDialogHandler).unregisterCallbacks();
         verify(mAssistant)
                 .unregisterServiceCallBack(any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver).unregisterContentObserver(mController.mSettingsObserver);
-        verify(mLeAudio, never()).unregisterCallback(any(BluetoothLeAudio.Callback.class));
-        verify(mBluetoothDeviceUpdater).unregisterCallback();
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_ENABLE_LE_AUDIO_SHARING,
-            Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2})
-    public void onStop_flagOn_unregisterCallbacksIncludingLeAudioProfile() {
-        mController.onStop(mLifecycleOwner);
-        verify(mEventManager).unregisterCallback(any(BluetoothCallback.class));
-        verify(mDialogHandler).unregisterCallbacks();
-        verify(mAssistant)
-                .unregisterServiceCallBack(any(BluetoothLeBroadcastAssistant.Callback.class));
-        verify(mContentResolver, never()).unregisterContentObserver(mController.mSettingsObserver);
         verify(mLeAudio).unregisterCallback(any(BluetoothLeAudio.Callback.class));
         verify(mBluetoothDeviceUpdater).unregisterCallback();
     }
@@ -519,16 +467,8 @@ public class AudioSharingDevicePreferenceControllerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2)
     public void onFallbackDeviceChanged_callback_updateSummary() {
         mController.mLeAudioCallback.onBroadcastToUnicastFallbackGroupChanged(1);
-        verify(mBluetoothDeviceUpdater).refreshPreference();
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_ADOPT_PRIMARY_GROUP_MANAGEMENT_API_V2)
-    public void onFallbackDeviceChanged_contentObserver_updateSummary() {
-        mController.mSettingsObserver.onChange(true);
         verify(mBluetoothDeviceUpdater).refreshPreference();
     }
 
@@ -746,5 +686,36 @@ public class AudioSharingDevicePreferenceControllerTest {
                         mCachedDevice,
                         /* showDeviceWithoutNames= */ false,
                         BluetoothDevicePreference.SortType.TYPE_DEFAULT);
+    }
+
+    @Test
+    @DisableFlags(com.android.settings.flags.Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    public void getPreferenceKey_flagDisabled_returnsFixedKey() {
+        AudioSharingDevicePreferenceController controller =
+                new AudioSharingDevicePreferenceController(mContext, "custom_key");
+
+        assertThat(controller.getPreferenceKey()).isEqualTo("custom_key");
+    }
+
+    @Test
+    @EnableFlags(com.android.settings.flags.Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    public void getPreferenceKey_flagEnabled_returnsCustomKey() {
+        AudioSharingDevicePreferenceController controller =
+                new AudioSharingDevicePreferenceController(mContext, "custom_key");
+
+        assertThat(controller.getPreferenceKey()).isEqualTo("custom_key");
+    }
+
+    @Test
+    @EnableFlags(com.android.settings.flags.Flags.FLAG_DESKTOP_SETTINGS_REORG)
+    public void displayPreference_flagEnabled_findsCustomKey() {
+        AudioSharingDevicePreferenceController controller =
+                new AudioSharingDevicePreferenceController(mContext, "custom_key");
+        PreferenceScreen screen = mock(PreferenceScreen.class);
+        when(screen.findPreference("custom_key")).thenReturn(mPreferenceGroup);
+
+        controller.displayPreference(screen);
+
+        verify(screen, org.mockito.Mockito.atLeastOnce()).findPreference("custom_key");
     }
 }

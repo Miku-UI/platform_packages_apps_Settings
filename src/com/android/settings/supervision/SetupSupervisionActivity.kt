@@ -27,10 +27,13 @@ import android.app.settings.SettingsEnums.ACTION_SUPERVISION_SKIP_PIN_RECOVERY
 import android.app.supervision.SupervisionManager
 import android.app.supervision.flags.Flags
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.UserHandle
 import android.os.UserManager
 import android.os.UserManager.USER_TYPE_PROFILE_SUPERVISING
+import android.text.Layout
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
@@ -52,11 +55,15 @@ import com.android.settings.supervision.shared.isSupervisingCredentialSet
 import com.android.settings.supervision.shared.supervisingUserHandle
 import com.android.settingslib.HelpUtils
 import com.android.settingslib.collapsingtoolbar.R.drawable.settingslib_expressive_icon_back as EXPRESSIVE_BACK_ICON
+import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin
 import com.android.settingslib.supervision.SupervisionLog
 import com.android.settingslib.widget.SettingsThemeHelper
+import com.android.settingslib.widget.theme.R.color as ThemeColor
+import com.google.android.material.button.MaterialButton
 import com.google.android.setupcompat.template.FooterBarMixin
 import com.google.android.setupcompat.template.FooterButton
 import com.google.android.setupdesign.GlifLayout
+import com.google.android.setupdesign.template.HeaderMixin
 import com.google.android.setupdesign.util.ThemeHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -99,28 +106,13 @@ class SetupSupervisionActivity : FragmentActivity() {
 
     private var mIsEnablingSupervision = false
 
-    public override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(HideNonSystemOverlayMixin(this))
 
         if (savedInstanceState != null) {
             mIsEnablingSupervision =
                 savedInstanceState.getBoolean(KEY_IS_ENABLING_SUPERVISION, false)
-        }
-
-        if (!Flags.enableSupervisionSettingsUiUpdates()) {
-            if (isSupervisingCredentialSet()) {
-                setResult(RESULT_CANCELED)
-                finish()
-                return
-            }
-
-            if (savedInstanceState == null) {
-                // Set up loading screen before enabling supervision
-                setTheme(R.style.Theme_Settings)
-                setContentView(R.layout.supervision_dashboard_loading_screen)
-                enableSupervision()
-            }
-            return
         }
 
         val supervisionManager = getSystemService(SupervisionManager::class.java)
@@ -163,8 +155,26 @@ class SetupSupervisionActivity : FragmentActivity() {
         iconDrawable.setTintList(layout?.getPrimaryColor())
         layout?.setIcon(iconDrawable)
         layout
-            ?.getDescriptionTextView()
-            ?.setContentDescription(getString(R.string.supervision_intro_content_description))
+            ?.getMixin(HeaderMixin::class.java)
+            ?.textView
+            ?.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+
+        if (Flags.fixSupervisionSetupBackButtonStyle()) {
+            layout
+                ?.findViewById<MaterialButton>(
+                    com.google.android.setupdesign.R.id.sud_floating_back_button
+                )
+                ?.apply {
+                    backgroundTintList =
+                        ColorStateList.valueOf(
+                            getColor(ThemeColor.settingslib_materialColorSurfaceContainerHighest)
+                        )
+                    iconTint =
+                        ColorStateList.valueOf(
+                            getColor(ThemeColor.settingslib_materialColorOnSurfaceVariant)
+                        )
+                }
+        }
 
         val footer = layout?.getMixin(FooterBarMixin::class.java)
         footer?.setPrimaryButton(
@@ -209,17 +219,14 @@ class SetupSupervisionActivity : FragmentActivity() {
     public override fun onResume() {
         super.onResume()
 
-        getActionBar()?.let {
-            it.elevation = 0f
-            it.setDisplayHomeAsUpEnabled(true)
-            if (SettingsThemeHelper.isExpressiveTheme(this)) {
-                it.setHomeAsUpIndicator(EXPRESSIVE_BACK_ICON)
+        if (!Flags.fixSupervisionSetupBackButtonStyle()) {
+            getActionBar()?.let {
+                it.elevation = 0f
+                it.setDisplayHomeAsUpEnabled(true)
+                if (SettingsThemeHelper.isExpressiveTheme(this)) {
+                    it.setHomeAsUpIndicator(EXPRESSIVE_BACK_ICON)
+                }
             }
-        }
-
-        if (!Flags.enableSupervisionSettingsUiUpdates() && isSupervisingCredentialSet()) {
-            setResult(RESULT_OK)
-            finish()
         }
     }
 
@@ -256,8 +263,9 @@ class SetupSupervisionActivity : FragmentActivity() {
         finish()
     }
 
+    @VisibleForTesting
     @RequiresPermission(anyOf = [CREATE_USERS, MANAGE_USERS])
-    private fun setupSupervisingUser(): UserHandle? {
+    fun setupSupervisingUser(): UserHandle? {
         val userManager = getSystemService(UserManager::class.java)
         var userHandle = userManager.supervisingUserHandle()
         // If a supervising profile does not already exist on the device, create one
@@ -268,7 +276,7 @@ class SetupSupervisionActivity : FragmentActivity() {
                     USER_TYPE_PROFILE_SUPERVISING,
                     /* flags= */ 0,
                     UserHandle.USER_NULL,
-                    /* disallowedPackages= */ null,
+                    getDisallowedPackages(),
                 )
             if (userInfo == null) {
                 Log.w(SupervisionLog.TAG, "Could not create supervising profile.")
@@ -279,6 +287,56 @@ class SetupSupervisionActivity : FragmentActivity() {
         }
 
         return userHandle
+    }
+
+    /**
+     * Returns the system packages to not install on the supervising profile, which should be most
+     * of them. Note that preinstalled (system) input method editors (IMEs) are automatically
+     * allowlisted.
+     */
+    private fun getDisallowedPackages(): Array<String>? {
+        if (!android.app.supervision.flags.Flags.enableSupervisingProfilePackageAllowlisting()) {
+            return null
+        }
+        val systemPackages =
+            packageManager
+                .getInstalledPackages(
+                    PackageManager.PackageInfoFlags.of(
+                        (PackageManager.MATCH_SYSTEM_ONLY or
+                                PackageManager.MATCH_ANY_USER or
+                                PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                            .toLong()
+                    )
+                )
+                .mapNotNull { it.packageName }
+                .toSet()
+        val allowlistedPackages =
+            resources.getStringArray(R.array.supervising_profile_allowlisted_packages).toSet() +
+                getImplicitlyAllowlistedPackages()
+        return (systemPackages - allowlistedPackages).toTypedArray()
+    }
+
+    /**
+     * Returns packages that should be automatically allowlisted on the supervising profile, such as
+     * pre-installed Input Method Editors (IMEs).
+     */
+    private fun getImplicitlyAllowlistedPackages(): Set<String> {
+        // Query active and uninstalled components. Do NOT add MATCH_DISABLED_COMPONENTS here,
+        // as some incredibly large, unnecessary monolithic packages register auxiliary disabled
+        // IME proxies.
+        val serviceFlags =
+            PackageManager.ResolveInfoFlags.of(
+                (PackageManager.MATCH_SYSTEM_ONLY or
+                        PackageManager.MATCH_ANY_USER or
+                        PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                    .toLong()
+            )
+        val imePackages =
+            packageManager
+                .queryIntentServices(Intent("android.view.InputMethod"), serviceFlags)
+                .mapNotNull { it.serviceInfo?.packageName }
+                .toSet()
+        return imePackages
     }
 
     private fun handleConfirmSupervisionCredentialsResult(result: ActivityResult) {
@@ -327,19 +385,17 @@ class SetupSupervisionActivity : FragmentActivity() {
         // Enable device supervision
         val supervisionManager = getSystemService(SupervisionManager::class.java)
         supervisionManager?.setSupervisionEnabled(true)
-        if (Flags.enableSupervisionSettingsUiUpdates()) {
-            FeatureFactory.featureFactory.metricsFeatureProvider.action(
-                this,
-                ACTION_SUPERVISION_ENABLE_SUPERVISION,
-            )
-            FeatureFactory.featureFactory.metricsFeatureProvider.action(
-                this,
-                ACTION_SUPERVISION_PIN_SET_UP,
-            )
-        }
+        FeatureFactory.featureFactory.metricsFeatureProvider.action(
+            this,
+            ACTION_SUPERVISION_ENABLE_SUPERVISION,
+        )
+        FeatureFactory.featureFactory.metricsFeatureProvider.action(
+            this,
+            ACTION_SUPERVISION_PIN_SET_UP,
+        )
 
         // Start PIN recovery setup if a recovery method does not already exist.
-        if (!Flags.enableSupervisionSettingsUiUpdates() || !canLaunchPinRecovery()) {
+        if (!canLaunchPinRecovery()) {
             startSetupRecoveryFlow()
         } else {
             setResult(RESULT_OK)

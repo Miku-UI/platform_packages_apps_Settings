@@ -18,13 +18,17 @@ package com.android.settings.notification;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.provider.Telephony;
+import android.util.Log;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
 
 import com.android.internal.telephony.CellBroadcastUtils;
+import com.android.settings.R;
 import com.android.settings.accounts.AccountRestrictionHelper;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settingslib.RestrictedPreference;
@@ -36,6 +40,9 @@ import com.android.settingslib.core.AbstractPreferenceController;
  */
 public class EmergencyBroadcastPreferenceController extends AbstractPreferenceController
         implements PreferenceControllerMixin {
+
+    private static final String TAG = "EmergencyBroadcastPreferenceController";
+    static final String KEY_ENABLE_ALERTS_MASTER_TOGGLE = "enable_alerts_master_toggle";
 
     private final String mPrefKey;
 
@@ -64,6 +71,31 @@ public class EmergencyBroadcastPreferenceController extends AbstractPreferenceCo
         }
         ((RestrictedPreference) preference).checkRestrictionAndSetDisabled(
                 UserManager.DISALLOW_CONFIG_CELL_BROADCASTS);
+        preference.setSummary(getSummary());
+    }
+
+    @Override
+    public CharSequence getSummary() {
+        Bundle result = null;
+        try {
+            result = mContext.getContentResolver().call(
+                    "cellbroadcasts-app",
+                    Telephony.CellBroadcasts.CALL_METHOD_GET_PREFERENCE,
+                    KEY_ENABLE_ALERTS_MASTER_TOGGLE,
+                    null);
+        } catch (IllegalArgumentException e) {
+            Log.w(TAG, "Error calling cellbroadcasts-app", e);
+        }
+
+        if (result == null || !result.containsKey(KEY_ENABLE_ALERTS_MASTER_TOGGLE)) {
+            return "";
+        }
+
+        boolean enabled = result.getBoolean(KEY_ENABLE_ALERTS_MASTER_TOGGLE);
+
+        return mContext.getText(enabled
+                ? R.string.gesture_setting_on
+                : R.string.gesture_setting_off);
     }
 
     @Override

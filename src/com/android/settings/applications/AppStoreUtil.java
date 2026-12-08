@@ -97,6 +97,7 @@ public class AppStoreUtil {
         final Intent result = resolveIntent(context, intent);
         if (result != null) {
             result.putExtra(Intent.EXTRA_PACKAGE_NAME, packageName);
+            result.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             return result;
         }
         return null;
@@ -121,5 +122,18 @@ public class AppStoreUtil {
         final String initiatingPackageName = source.getInitiatingPackageName();
         return initiatingPackageName != null
                 && !TextUtils.equals(source.getInstallingPackageName(), initiatingPackageName);
+    }
+
+    /**
+     * Returns {@code true} if the given package is a qualified Registered App Store and the
+     * feature flag is enabled.
+     */
+    public static boolean isQualifiedRegisteredAppStore(
+            @Nullable Context context, @Nullable String packageName) {
+        return android.permission.flags.Flags.registeredAppStore()
+                && context != null
+                && packageName != null
+                && context.getPackageManager() != null
+                && context.getPackageManager().isQualifiedRegisteredAppStore(packageName);
     }
 }

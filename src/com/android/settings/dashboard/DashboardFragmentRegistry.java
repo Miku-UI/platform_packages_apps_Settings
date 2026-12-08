@@ -25,6 +25,7 @@ import com.android.settings.accounts.AccountDetailDashboardFragment;
 import com.android.settings.applications.AppDashboardFragment;
 import com.android.settings.applications.specialaccess.SpecialAccessSettings;
 import com.android.settings.backup.AccountsAndBackupDashboardFragment;
+import com.android.settings.bluetooth.TopLevelBluetoothDashboardFragment;
 import com.android.settings.communal.CommunalDashboardFragment;
 import com.android.settings.connecteddevice.AdvancedConnectedDeviceDashboardFragment;
 import com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment;
@@ -40,8 +41,10 @@ import com.android.settings.fuelgauge.batteryusage.PowerUsageSummary;
 import com.android.settings.gestures.GestureSettings;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settings.network.NetworkDashboardFragment;
+import com.android.settings.network.telephony.MobileNetworkSettings;
 import com.android.settings.notification.ConfigureNotificationSettings;
 import com.android.settings.notification.SoundSettings;
+import com.android.settings.personalcontext.PersonalContextSettings;
 import com.android.settings.privacy.PrivacyDashboardFragment;
 import com.android.settings.safetycenter.MoreSecurityPrivacyFragment;
 import com.android.settings.safetycenter.ui.AccountSecuritySubpageFragment;
@@ -56,6 +59,7 @@ import com.android.settings.security.SecuritySettings;
 import com.android.settings.sound.MediaControlsSettings;
 import com.android.settings.supervision.SupervisionDashboardFragment;
 import com.android.settings.system.SystemDashboardFragment;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settingslib.drawer.CategoryKey;
 
 import com.miku.exsettings.MikuExSettings;
@@ -85,6 +89,12 @@ public class DashboardFragmentRegistry {
                 CategoryKey.CATEGORY_HOMEPAGE);
         PARENT_TO_CATEGORY_KEY_MAP.put(
                 NetworkDashboardFragment.class.getName(), CategoryKey.CATEGORY_NETWORK);
+        PARENT_TO_CATEGORY_KEY_MAP.put(MobileNetworkSettings.class.getName(),
+                CategoryKey.CATEGORY_MOBILE_NETWORK);
+        if (DesktopSettingsUtils.isDesktopSettingsReorgEnabled()) {
+            PARENT_TO_CATEGORY_KEY_MAP.put(TopLevelBluetoothDashboardFragment.class.getName(),
+                    CategoryKey.CATEGORY_BLUETOOTH);
+        }
         PARENT_TO_CATEGORY_KEY_MAP.put(ConnectedDeviceDashboardFragment.class.getName(),
                 CategoryKey.CATEGORY_CONNECT);
         PARENT_TO_CATEGORY_KEY_MAP.put(AdvancedConnectedDeviceDashboardFragment.class.getName(),
@@ -160,6 +170,8 @@ public class DashboardFragmentRegistry {
                 CategoryKey.CATEGORY_SC_DEVICE_FINDERS);
         PARENT_TO_CATEGORY_KEY_MAP.put(SystemAndUpdatesSubpageFragment.class.getName(),
                 CategoryKey.CATEGORY_SC_SYSTEM_AND_UPDATES);
+        PARENT_TO_CATEGORY_KEY_MAP.put(PersonalContextSettings.class.getName(),
+                CategoryKey.CATEGORY_PERSONAL_CONTEXT);
 
         CATEGORY_KEY_TO_PARENT_MAP = new ArrayMap<>(PARENT_TO_CATEGORY_KEY_MAP.size());
 
@@ -170,5 +182,12 @@ public class DashboardFragmentRegistry {
         // For injection index, redirect CATEGORY_ACCOUNT_DETAIL to AccountDashboardFragment.
         CATEGORY_KEY_TO_PARENT_MAP.put(CategoryKey.CATEGORY_ACCOUNT_DETAIL,
                 AccountDashboardFragment.class.getName());
+
+        if (DesktopSettingsUtils.isDesktopSettingsReorgEnabled()) {
+            PARENT_TO_CATEGORY_KEY_MAP.put(ConnectedDeviceDashboardFragment.class.getName(),
+                    CategoryKey.CATEGORY_DEVICE);
+            CATEGORY_KEY_TO_PARENT_MAP.put(CategoryKey.CATEGORY_DEVICE,
+                    ConnectedDeviceDashboardFragment.class.getName());
+        }
     }
 }

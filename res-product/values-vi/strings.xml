@@ -53,6 +53,8 @@
     <string name="bluetooth_hearing_device_input_routing_builtin_option" product="desktop" msgid="899174913125357494">"Micrô của thiết bị này"</string>
     <string name="bluetooth_audio_routing_summary" product="default" msgid="7087659154407454242">"Định tuyến âm thanh đến thiết bị trợ thính hoặc loa điện thoại của bạn"</string>
     <string name="bluetooth_audio_routing_summary" product="desktop" msgid="4537882886747949240">"Định tuyến âm thanh đến thiết bị trợ thính hoặc loa trên thiết bị của bạn"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="default" msgid="8789905516658822169">"Nếu chuyển sang màu xám, thì có nghĩa là điện thoại hoặc tai nghe không được hỗ trợ"</string>
+    <string name="bluetooth_select_a2dp_codec_type_help_info" product="desktop" msgid="7728820294372687235">"Nếu chuyển sang màu xám, thì có nghĩa là thiết bị hoặc tai nghe không được hỗ trợ"</string>
     <string name="encryption_and_credential_settings_summary" product="default" msgid="3741475436042800617">"Đã mã hóa điện thoại"</string>
     <string name="encryption_and_credential_settings_summary" product="tablet" msgid="2220021007677215054">"Thiết bị được mã hóa"</string>
     <string name="encryption_and_credential_settings_summary" product="desktop" msgid="2220021007677215054">"Thiết bị được mã hóa"</string>
@@ -181,7 +183,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="tablet" msgid="1426913673720862863">"Khi con bạn dùng Pixel Imprint, các hình ảnh sẽ được dùng để cập nhật mẫu vân tay của con. Các hình ảnh dùng để tạo mẫu vân tay không bao giờ được lưu trữ. Tuy nhiên, mẫu vân tay sẽ được lưu trữ an toàn trên máy tính bảng và chỉ lưu trên máy tính bảng của con bạn mà thôi. Toàn bộ quá trình xử lý sẽ diễn ra một cách an toàn trên máy tính bảng."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="device" msgid="2631789126811300879">"Khi con bạn dùng Pixel Imprint, các hình ảnh sẽ được dùng để cập nhật mẫu vân tay của con. Các hình ảnh dùng để tạo mẫu vân tay không bao giờ được lưu trữ. Tuy nhiên, mẫu vân tay sẽ được lưu trữ an toàn trên thiết bị và chỉ lưu trên thiết bị của con bạn mà thôi. Toàn bộ quá trình xử lý sẽ diễn ra một cách an toàn trên thiết bị."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_3" product="desktop" msgid="2631789126811300879">"Khi con bạn dùng Pixel Imprint, các hình ảnh sẽ được dùng để cập nhật mẫu vân tay của con. Các hình ảnh dùng để tạo mẫu vân tay không bao giờ được lưu trữ. Tuy nhiên, mẫu vân tay sẽ được lưu trữ an toàn trên thiết bị và chỉ lưu trên thiết bị của con bạn mà thôi. Toàn bộ quá trình xử lý sẽ diễn ra một cách an toàn trên thiết bị."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="default" msgid="1354488801088258040">"Bạn có thể xóa các hình ảnh và mẫu vân tay của mình hoặc tắt tính năng Mở khóa bằng vân tay bất cứ lúc nào trong phần Cài đặt. Các hình ảnh và mẫu vân tay sẽ được lưu trữ trên điện thoại cho đến khi bạn xóa chúng."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="default" msgid="1354488801088258040">"Bạn có thể xoá hình ảnh và mẫu vân tay của mình hoặc tắt tính năng Mở khoá bằng vân tay bất cứ lúc nào trong phần Cài đặt. Các hình ảnh và mẫu vân tay sẽ được lưu trữ trên điện thoại cho đến khi bạn xoá chúng."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="tablet" msgid="8207309581266022275">"Bạn có thể xoá các hình ảnh và mẫu vân tay của mình hoặc tắt tính năng Mở khoá bằng vân tay bất cứ lúc nào trong phần Cài đặt. Các hình ảnh và mẫu vân tay được lưu trữ trên máy tính bảng cho đến khi bạn xoá đi."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="device" msgid="2498580070051496133">"Bạn có thể xoá các hình ảnh và mẫu vân tay của mình hoặc tắt tính năng Mở khoá bằng vân tay bất cứ lúc nào trong phần Cài đặt. Các hình ảnh và mẫu vân tay được lưu trữ trên điện thoại cho đến khi bạn xoá đi."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_4" product="desktop" msgid="2498580070051496133">"Bạn có thể xoá các hình ảnh và mẫu vân tay của mình hoặc tắt tính năng Mở khoá bằng vân tay bất cứ lúc nào trong phần Cài đặt. Các hình ảnh và mẫu vân tay được lưu trữ trên điện thoại cho đến khi bạn xoá đi."</string>
@@ -196,7 +198,7 @@
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="default" msgid="6556725426776167791">"Điện thoại của con bạn có thể mở khóa ngay cả khi con không định làm vậy, chẳng hạn như khi có người cầm điện thoại đưa lên ngón tay của con."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="tablet" msgid="5156581794964551571">"Máy tính bảng của con bạn có thể mở khoá ngay cả khi con không định làm vậy, chẳng hạn như khi có người cầm máy tính bảng đưa lên ngón tay của con."</string>
     <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="device" msgid="8309101436391515400">"Thiết bị của con bạn có thể mở khoá ngay cả khi con không định làm vậy, chẳng hạn như khi có người cầm điện thoại đưa lên ngón tay của con."</string>
-    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="8309101436391515400">"Thiết bị của con bạn có thể mở khoá ngay cả khi con không định làm vậy, chẳng hạn như khi có người cầm điện thoại đưa lên ngón tay của con."</string>
+    <string name="security_settings_fingerprint_v2_enroll_introduction_footer_message_consent_5" product="desktop" msgid="3290957139576559580">"Thiết bị của trẻ có thể được mở khoá ngay cả khi trẻ không định làm vậy, chẳng hạn như khi có người đặt ngón tay của họ lên cảm biến.\n\nĐể có kết quả tốt nhất, hãy đảm bảo cảm biến vân tay sạch sẽ và không có bụi bẩn."</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="tablet" msgid="5074447304036758639">"Bạn có thể dùng vân tay để mở khóa máy tính bảng hoặc xác minh danh tính, chẳng hạn như khi đăng nhập vào ứng dụng"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="device" msgid="7398339851724524558">"Bạn có thể dùng vân tay để mở khóa thiết bị hoặc xác minh danh tính, chẳng hạn như khi đăng nhập vào ứng dụng"</string>
     <string name="security_settings_fingerprint_v2_home_screen_text" product="default" msgid="5376408603508393038">"Bạn có thể dùng vân tay để mở khóa điện thoại hoặc xác minh danh tính, chẳng hạn như khi đăng nhập vào ứng dụng"</string>
@@ -231,66 +233,6 @@
     <string name="biometric_settings_use_biometric_unlock_phone" product="desktop" msgid="6393832544950099600">"Mở khoá thiết bị của bạn"</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="default" msgid="4979485905634049022">"Bạn đã chọn dùng vân tay để mở khoá điện thoại của mình. Nếu bỏ qua bây giờ, bạn sẽ cần thiết lập vào lúc khác. Quá trình thiết lập sẽ chỉ mất ít phút."</string>
     <string name="setup_fingerprint_enroll_enrolling_skip_message" product="desktop" msgid="2601670958752026992">"Bạn đã chọn dùng vân tay để mở khoá thiết bị. Nếu bỏ qua bây giờ, bạn sẽ cần thiết lập vào lúc khác. Quá trình thiết lập sẽ chỉ mất ít phút."</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="default" msgid="5070116742207378028">"Hình mở khoá giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_pattern" product="desktop" msgid="3828076488822985960">"Hình mở khoá giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="default" msgid="7919767908076245408">"Hình mở khoá giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá hình mở khoá cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_fingerprint" product="desktop" msgid="9116397340044675886">"Hình mở khoá giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá hình mở khoá cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="default" msgid="37951657146319620">"Hình mở khoá giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face" product="desktop" msgid="5949258661260705528">"Hình mở khoá giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="default" msgid="2099587344025095004">"Hình mở khoá giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá hình mở khoá sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pattern_face_fingerprint" product="desktop" msgid="1894841959198314076">"Hình mở khoá giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá hình mở khoá sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="default" msgid="4884453290870316484">"Mã PIN giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_pin" product="desktop" msgid="2069572855122085869">"Mã PIN giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="default" msgid="2874913409506418991">"Mã PIN giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mã PIN cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin_fingerprint" product="desktop" msgid="6361691886708081331">"Mã PIN giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mã PIN cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="default" msgid="263465132877970450">"Mã PIN giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face" product="desktop" msgid="1495988088469298632">"Mã PIN giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="default" msgid="476636556062520667">"Mã PIN giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mã PIN sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_pin_face_fingerprint" product="desktop" msgid="6813575631983953707">"Mã PIN giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mã PIN sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password" product="default" msgid="1127164258200398958">"Mật khẩu giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_password" product="desktop" msgid="8367036366524786060">"Mật khẩu giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp"</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="default" msgid="4593407083619543775">"Mật khẩu giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mật khẩu cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password_fingerprint" product="desktop" msgid="1659299201470069003">"Mật khẩu giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mật khẩu cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="default" msgid="2765003117110694527">"Mật khẩu giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password_face" product="desktop" msgid="912428236263888131">"Mật khẩu giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="default" msgid="5660327560346083891">"Mật khẩu giúp bảo vệ điện thoại của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mật khẩu sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
-    <string name="unlock_disable_frp_warning_content_password_face_fingerprint" product="desktop" msgid="5615430301170627057">"Mật khẩu giúp bảo vệ thiết bị của bạn trong trường hợp bị mất hoặc bị đánh cắp.<xliff:g id="EMPTY_LINE">
-
-</xliff:g>Thao tác xoá mật khẩu sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="tablet" msgid="7526137517192538870">"Các tính năng bảo vệ thiết bị sẽ không được bật. Bạn sẽ không thể ngăn người khác sử dụng máy tính bảng này nếu máy tính bảng bị mất, bị đánh cắp hoặc bị đặt lại."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="device" msgid="1350434793163709209">"Các tính năng bảo vệ thiết bị sẽ không được bật. Bạn sẽ không thể ngăn người khác sử dụng thiết bị này nếu thiết bị bị mất, bị đánh cắp hoặc bị đặt lại."</string>
     <string name="lock_screen_intro_skip_dialog_text_frp" product="default" msgid="8367731653387033354">"Các tính năng bảo vệ thiết bị sẽ không được bật. Bạn sẽ không thể ngăn người khác sử dụng điện thoại này nếu điện thoại bị mất, bị đánh cắp hoặc bị đặt lại."</string>
@@ -484,6 +426,10 @@
     <string name="ethernet_tethering_subtext" product="tablet" msgid="2227710549796706455">"Chia sẻ kết nối Internet của máy tính bảng qua Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="device" msgid="454840171632885947">"Chia sẻ kết nối Internet của thiết bị qua Ethernet"</string>
     <string name="ethernet_tethering_subtext" product="desktop" msgid="454840171632885947">"Chia sẻ kết nối Internet của thiết bị qua Ethernet"</string>
+    <string name="tethering_footer_info" product="default" msgid="236251915039869478">"Sử dụng tính năng điểm phát sóng và chia sẻ Internet để cho phép các thiết bị khác kết nối Internet thông qua kết nối dữ liệu của bạn. Các ứng dụng cũng có thể tạo điểm phát sóng để chia sẻ nội dung với thiết bị ở gần."</string>
+    <string name="tethering_footer_info" product="desktop" msgid="659811790993138866">"Sử dụng tính năng điểm phát sóng và chia sẻ Internet để cho phép các thiết bị khác kết nối với Internet thông qua kết nối mạng của bạn. Các ứng dụng cũng có thể tạo điểm phát sóng để chia sẻ nội dung với thiết bị ở gần."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="default" msgid="5651990272048853836">"Dùng tính năng điểm phát sóng và chia sẻ Internet để cho phép các thiết bị khác kết nối với Internet thông qua dữ liệu di động hoặc Wi-Fi của bạn. Các ứng dụng cũng có thể tạo điểm phát sóng để chia sẻ nội dung với thiết bị ở gần."</string>
+    <string name="tethering_footer_info_sta_ap_concurrency" product="desktop" msgid="2996293432652235846">"Sử dụng tính năng điểm phát sóng và chia sẻ Internet để cho phép các thiết bị khác kết nối với Internet thông qua kết nối mạng của bạn. Các ứng dụng cũng có thể tạo điểm phát sóng để chia sẻ nội dung với thiết bị ở gần."</string>
     <string name="about_settings" product="tablet" msgid="1471390492111370330">"Giới thiệu về máy tính bảng"</string>
     <string name="about_settings" product="default" msgid="2621311564780208250">"Giới thiệu về điện thoại"</string>
     <string name="about_settings" product="device" msgid="7595574154492383452">"Giới thiệu về thiết bị"</string>
@@ -543,13 +489,14 @@
     <string name="data_usage_limit_dialog_mobile" product="tablet" msgid="5609616352941038118">"Máy tính bảng của bạn sẽ tắt dữ liệu di động khi đạt đến giới hạn bạn đặt.\n\nDo việc sử dụng dữ liệu được máy tính bảng của bạn tính và nhà cung cấp dịch vụ có thể tính mức sử dụng khác nhau nên hãy xem xét việc đặt giới hạn vừa phải."</string>
     <string name="data_usage_limit_dialog_mobile" product="default" msgid="4552449053646826676">"Điện thoại sẽ tắt dữ liệu di động khi đạt đến hạn mức mà bạn đã đặt.\n\nMức sử dụng dữ liệu do điện thoại tính toán, nhà mạng có thể có cách tính khác. Vì vậy, hãy cân nhắc đặt hạn mức dữ liệu ở mức hợp lý."</string>
     <string name="data_usage_limit_dialog_mobile" product="desktop" msgid="407387299340649944">"Thiết bị của bạn sẽ tắt dữ liệu di động sau khi đã đạt đến giới hạn mà bạn đặt.\n\nVì mức sử dụng dữ liệu được đo bằng thiết bị của bạn và nhà mạng có thể tính toán mức sử dụng theo cách khác nên hãy xem xét đặt một hạn mức vừa phải."</string>
-    <string name="user_settings_footer_text" product="device" msgid="8543171604218174424">"Chia sẻ thiết bị của bạn bằng cách thêm người dùng mới. Mỗi người dùng có một không gian riêng dành cho Màn hình chính tùy chỉnh, tài khoản, ứng dụng, tùy chọn cài đặt, v.v. trên thiết bị."</string>
-    <string name="user_settings_footer_text" product="tablet" msgid="4749331578207116797">"Chia sẻ máy tính bảng của bạn bằng cách thêm người dùng mới. Mỗi người dùng có một không gian riêng dành cho Màn hình chính tùy chỉnh, tài khoản, ứng dụng, chế độ cài đặt, v.v. trên máy tính bảng."</string>
-    <string name="user_settings_footer_text" product="default" msgid="5440172971747221370">"Chia sẻ điện thoại bằng cách thêm người dùng mới. Mỗi người dùng có một không gian riêng trên điện thoại dành cho các mục như Màn hình chính tùy chỉnh, tài khoản, ứng dụng, các tùy chọn cài đặt, v.v."</string>
-    <string name="user_settings_footer_text" product="desktop" msgid="8543171604218174424">"Chia sẻ thiết bị của bạn bằng cách thêm người dùng mới. Mỗi người dùng có một không gian riêng dành cho Màn hình chính tùy chỉnh, tài khoản, ứng dụng, tùy chọn cài đặt, v.v. trên thiết bị."</string>
+    <string name="user_settings_footer_text" product="device" msgid="2791203606657204507">"Chia sẻ thiết bị của bạn bằng cách thêm người dùng mới. Mỗi người dùng sẽ có một không gian cá nhân trên thiết bị dành cho các mục như màn hình chính tuỳ chỉnh, tài khoản, ứng dụng, chế độ cài đặt, v.v."</string>
+    <string name="user_settings_footer_text" product="tablet" msgid="5802369292701845210">"Chia sẻ máy tính bảng của bạn bằng cách thêm người dùng mới. Mỗi người dùng sẽ có một không gian cá nhân trên máy tính bảng dành cho các mục như màn hình chính tuỳ chỉnh, tài khoản, ứng dụng, chế độ cài đặt, v.v."</string>
+    <string name="user_settings_footer_text" product="default" msgid="200224153696383918">"Chia sẻ điện thoại của bạn bằng cách thêm người dùng mới. Mỗi người dùng sẽ có một không gian cá nhân trên điện thoại dành cho các mục như màn hình chính tuỳ chỉnh, tài khoản, ứng dụng, chế độ cài đặt, v.v."</string>
+    <string name="user_settings_footer_text" product="desktop" msgid="2791203606657204507">"Chia sẻ thiết bị của bạn bằng cách thêm người dùng mới. Mỗi người dùng sẽ có một không gian cá nhân trên thiết bị dành cho các mục như màn hình chính tuỳ chỉnh, tài khoản, ứng dụng, chế độ cài đặt, v.v."</string>
     <string name="user_cannot_manage_message" product="tablet" msgid="5566619500245432179">"Chỉ chủ sở hữu máy tính bảng mới có thể quản lý người dùng."</string>
     <string name="user_cannot_manage_message" product="default" msgid="8596259161937605316">"Chỉ chủ sở hữu điện thoại mới có thể quản lý người dùng."</string>
     <string name="user_cannot_manage_message" product="device" msgid="6132301775596845288">"Chỉ chủ sở hữu thiết bị mới có thể quản lý người dùng."</string>
+    <string name="user_cannot_manage_message" product="desktop" msgid="6132301775596845288">"Chỉ chủ sở hữu thiết bị mới có thể quản lý người dùng."</string>
     <string name="user_confirm_remove_self_message" product="tablet" msgid="6880861846664267876">"Bạn sẽ mất không gian và dữ liệu của mình trên máy tính bảng này. Bạn không thể hoàn tác tác vụ này."</string>
     <string name="user_confirm_remove_self_message" product="default" msgid="3209762447055039706">"Bạn sẽ mất không gian và dữ liệu của mình trên điện thoại này. Bạn không thể hoàn tác tác vụ này."</string>
     <string name="user_confirm_remove_self_message" product="desktop" msgid="3652163924130510374">"Bạn sẽ mất dung lượng và dữ liệu của mình trên thiết bị này. Bạn không thể hoàn tác hành động này."</string>
@@ -602,7 +549,7 @@
     <string name="lockscreen_trivial_controls_summary" product="default" msgid="42562533085885152">"Không cần mở khoá điện thoại của bạn"</string>
     <string name="lockscreen_trivial_controls_summary" product="tablet" msgid="9052068482124729345">"Không cần mở khoá máy tính bảng của bạn"</string>
     <string name="lockscreen_trivial_controls_summary" product="desktop" msgid="8183513643394359332">"Không cần mở khoá thiết bị"</string>
-    <string name="device_supervision_features_title" product="default" msgid="8612616791672564436">"Chế độ điều khiển trên điện thoại này"</string>
+    <string name="device_supervision_features_title" product="default" msgid="8612616791672564436">"Chế độ kiểm soát trên điện thoại này"</string>
     <string name="device_supervision_features_title" product="tablet" msgid="8301949957844501200">"Chế độ điều khiển trên máy tính bảng này"</string>
     <string name="device_supervision_features_title" product="desktop" msgid="5041758196166273467">"Chế độ điều khiển cho thiết bị này"</string>
     <string name="supervision_apps_managing_this_device_title" product="default" msgid="8369485156586947413">"Quản lý điện thoại này"</string>
@@ -714,7 +661,7 @@
     <string name="dream_setup_description" product="default" msgid="8438386366154615008">"Chọn nội dung bạn sẽ thấy trên màn hình khi máy tính bảng được gắn vào đế sạc. Thiết bị có thể tiêu hao nhiều năng lượng hơn khi bạn dùng trình bảo vệ màn hình."</string>
     <string name="dream_setup_description" product="desktop" msgid="5397812906934631491">"Chọn nội dung bạn sẽ thấy trên màn hình khi thiết bị được gắn vào đế sạc. Thiết bị có thể tiêu hao nhiều năng lượng hơn khi bạn dùng trình bảo vệ màn hình."</string>
     <string name="display_settings" product="default" msgid="3387606354749476666">"Màn hình"</string>
-    <string name="sound_settings" product="default" msgid="1962377912191328861">"Âm thanh và chế độ rung"</string>
+    <string name="sound_settings" product="default" msgid="1962377912191328861">"Âm thanh và rung"</string>
     <string name="sound_settings" product="desktop" msgid="9077346630096747379">"Âm thanh"</string>
     <string name="security_settings_face_enroll_consent_introduction_title" product="default" msgid="4756935885820420260">"Cho phép mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_enroll_consent_introduction_title" product="desktop" msgid="7194334858085778245">"Cho phép mở khoá bằng khuôn mặt"</string>
@@ -724,6 +671,7 @@
     <string name="security_settings_face_footer_learn_more_description" product="desktop" msgid="2747425608262449212"></string>
     <string name="security_settings_fingerprint_description" product="default" msgid="1962781280961450006"></string>
     <string name="security_settings_fingerprint_description" product="desktop" msgid="1962781280961450006"></string>
+    <string name="security_settings_fingerprint_description_no_face" msgid="6547859615994262465"></string>
     <string name="security_settings_face_preference_title" product="default" msgid="1088234386271687481">"Mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_preference_title" product="desktop" msgid="120316049914434185">"Mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_profile_preference_title" product="default" msgid="1915373190432876537">"Mở khoá bằng khuôn mặt cho công việc"</string>
@@ -734,8 +682,8 @@
     <string name="security_settings_face_enroll_education_title_accessibility" product="desktop" msgid="5399523062928830699">"Thiết lập tính năng mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="default" msgid="2707415907634952273">"Nếu tính năng Mở khoá bằng khuôn mặt qua dịch vụ hỗ trợ tiếp cận đang tắt, thì một số bước thiết lập có thể hoạt động không đúng cách với TalkBack."</string>
     <string name="security_settings_face_enroll_education_accessibility_dialog_message" product="desktop" msgid="2684063732021756512">"Nếu tính năng mở khoá bằng khuôn mặt qua dịch vụ hỗ trợ tiếp cận đang tắt, thì một số bước thiết lập có thể hoạt động không đúng cách với TalkBack."</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="5745003455521734580">"Không thể thiết lập tính năng Mở khoá bằng khuôn mặt"</string>
-    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="3376165761884832052">"Không thể thiết lập tính năng mở khoá bằng khuôn mặt"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="default" msgid="7921760498772085571">"Không thể thiết lập tính năng Mở khoá bằng khuôn mặt"</string>
+    <string name="security_settings_face_enroll_intro_timeout_dialog_title" product="desktop" msgid="4562947103359641841">"Không thể thiết lập tính năng mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="default" msgid="608503397130033829">"Cải thiện hiệu suất của tính năng Mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_enroll_should_re_enroll_title" product="desktop" msgid="6884989592846418817">"Cải thiện hiệu suất mở khoá bằng khuôn mặt"</string>
     <string name="security_settings_face_enroll_should_re_enroll_subtitle" product="default" msgid="4780958925117205199">"Thiết lập lại tính năng Mở khoá bằng khuôn mặt"</string>
@@ -811,4 +759,98 @@
     <string name="identity_check_notification_summary" product="default" msgid="2031507461011469851">"Tính năng Kiểm tra danh tính giúp ngăn chặn hành vi truy cập không mong muốn vào các ứng dụng của bạn. Hiện có trên mọi ứng dụng dùng tính năng Mở khoá bằng vân tay hoặc Mở khoá bằng khuôn mặt."</string>
     <string name="identity_check_notification_summary" product="desktop" msgid="3273054322161095419">"Tính năng Kiểm tra danh tính giúp ngăn chặn hành vi truy cập không mong muốn vào các ứng dụng của bạn. Hiện có trên mọi ứng dụng dùng tính năng mở khoá bằng khuôn mặt và Mở khoá bằng vân tay."</string>
     <string name="usb_use_file_transfers" product="desktop" msgid="237241307335820660">"Chuyển tệp"</string>
+    <string name="unrestricted_data_saver" product="default" msgid="7134117340601036608">"Dữ liệu di động không bị hạn chế"</string>
+    <string name="unrestricted_data_saver" product="desktop" msgid="5956878048531272717">"Dữ liệu di động không bị hạn chế và dữ liệu Wi-Fi có đo lượng dữ liệu"</string>
+    <string name="lockscreen_bypass_summary" product="default" msgid="5467133243288651427">"Mở khoá xong sẽ chuyển thẳng đến màn hình bạn dùng gần đây nhất. Thông báo sẽ không hiện trên màn hình khoá. Vuốt từ trên xuống để xem thông báo."</string>
+    <string name="lockscreen_bypass_summary" product="desktop" msgid="6179924222901803079">"Mở khoá xong sẽ chuyển thẳng đến màn hình bạn dùng gần đây nhất. Thông báo sẽ không hiện trên màn hình khoá."</string>
+    <string name="allow_mock_modem_summary" product="default" msgid="8013471191675735292">"Cho phép thiết bị này chạy dịch vụ Mô phỏng modem để kiểm thử đo lường. Đừng nên bật dịch vụ này trong quá trình sử dụng điện thoại bình thường"</string>
+    <string name="allow_mock_modem_summary" product="desktop" msgid="7392081342604439774">"Cho phép thiết bị này chạy dịch vụ Mô phỏng modem để kiểm thử đo lường. Đừng nên bật dịch vụ này trong quá trình sử dụng thiết bị bình thường"</string>
+    <string name="summary_supported_service_with_constrained_data" product="default" msgid="2582187819137892995">"Bạn có thể nhắn tin cho bất cứ ai (kể cả các dịch vụ khẩn cấp) và dùng các ứng dụng được hỗ trợ. Điện thoại của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_with_constrained_data" product="desktop" msgid="5582218689393501131">"Bạn có thể nhắn tin cho bất cứ ai (kể cả các dịch vụ khẩn cấp) và dùng các ứng dụng được hỗ trợ. Thiết bị của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="default" msgid="2661442552868440516">"Bạn có thể nhắn tin cho bất cứ ai (kể cả các dịch vụ khẩn cấp) và dùng dữ liệu cho các ứng dụng. Điện thoại của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_with_unconstrained_data" product="desktop" msgid="1059310047316209330">"Bạn có thể nhắn tin cho bất cứ ai (kể cả các dịch vụ khẩn cấp) và dùng dữ liệu cho các ứng dụng. Thiết bị của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_without_data_supported" product="default" msgid="6394079372616373612">"Bạn có thể nhắn tin cho bất cứ ai, kể cả các dịch vụ khẩn cấp. Điện thoại của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_without_data_supported" product="desktop" msgid="5681612586963972960">"Bạn có thể nhắn tin cho bất cứ ai, kể cả các dịch vụ khẩn cấp. Thiết bị của bạn sẽ kết nối lại với mạng di động khi có mạng."</string>
+    <string name="summary_supported_service_for_manual_type" product="default" msgid="1662035105359311046">"Sau khi điện thoại đã kết nối, bạn có thể nhắn tin cho bất cứ ai, kể cả các dịch vụ khẩn cấp."</string>
+    <string name="summary_supported_service_for_manual_type" product="desktop" msgid="8115979796471003763">"Sau khi thiết bị đã kết nối, bạn có thể nhắn tin cho bất cứ ai, kể cả các dịch vụ khẩn cấp."</string>
+    <string name="category_title_satellite_supported_apps" product="default" msgid="4870209399354141945">"Các ứng dụng được hỗ trợ trên điện thoại của bạn"</string>
+    <string name="category_title_satellite_supported_apps" product="desktop" msgid="4915421313692864043">"Các ứng dụng được hỗ trợ trên thiết bị của bạn"</string>
+    <string name="title_satellite_supported_app_list_page" product="default" msgid="1616603737108940684">"Các ứng dụng được hỗ trợ trên điện thoại của bạn"</string>
+    <string name="title_satellite_supported_app_list_page" product="desktop" msgid="1661815651447662782">"Các ứng dụng được hỗ trợ trên thiết bị của bạn"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="default" msgid="5064735512845814513">"Chế độ cài đặt này bị tắt do thiết bị được đặt ở chế độ im lặng"</string>
+    <string name="accessibility_vibration_setting_disabled_for_silent_mode_summary" product="desktop" msgid="5064735512845814513">"Chế độ cài đặt này bị tắt do thiết bị được đặt ở chế độ im lặng"</string>
+    <string name="ambient_display_summary" product="default" msgid="6524641184129957585">"Để xem giờ, thông báo và thông tin khác, hãy nhấn đúp vào màn hình."</string>
+    <string name="ambient_display_summary" product="desktop" msgid="6524641184129957585">"Để xem giờ, thông báo và thông tin khác, hãy nhấn đúp vào màn hình."</string>
+    <string name="ambient_display_tap_screen_summary" product="default" msgid="7134522705365562989">"Để xem giờ, thông báo và thông tin khác, hãy nhấn vào màn hình."</string>
+    <string name="ambient_display_tap_screen_summary" product="desktop" msgid="7134522705365562989">"Để xem giờ, thông báo và thông tin khác, hãy nhấn vào màn hình."</string>
+    <string name="app_pinning_intro" product="default" msgid="749561998670952286">"Tính năng ghim ứng dụng khiến một ứng dụng liên tục hiện trên màn hình cho tới khi bạn bỏ ghim. Bạn có thể dùng tính năng này để cho phép bạn bè mà bạn tin cậy chơi một trò chơi cụ thể chẳng hạn."</string>
+    <string name="app_pinning_intro" product="desktop" msgid="749561998670952286">"Tính năng ghim ứng dụng khiến một ứng dụng liên tục hiện trên màn hình cho tới khi bạn bỏ ghim. Bạn có thể dùng tính năng này để cho phép bạn bè mà bạn tin cậy chơi một trò chơi cụ thể chẳng hạn."</string>
+    <string name="assist_footer" product="default" msgid="2093344587091660083">"Các ứng dụng trợ lý có thể giúp bạn dựa vào thông tin trên màn hình bạn đang xem. Một số ứng dụng hỗ trợ cả dịch vụ nhập bằng giọng nói và trình chạy để mang lại trải nghiệm hỗ trợ tích hợp."</string>
+    <string name="assist_footer" product="desktop" msgid="2093344587091660083">"Các ứng dụng trợ lý có thể giúp bạn dựa vào thông tin trên màn hình bạn đang xem. Một số ứng dụng hỗ trợ cả dịch vụ nhập bằng giọng nói và trình chạy để mang lại trải nghiệm hỗ trợ tích hợp."</string>
+    <string name="audio_sharing_confirm_dialog_title" product="default" msgid="509115326949889865">"Kết nối một thiết bị tương thích"</string>
+    <string name="audio_sharing_confirm_dialog_title" product="desktop" msgid="509115326949889865">"Kết nối một thiết bị tương thích"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="default" msgid="3727259710447025842">"Giúp một số thiết bị (như thiết bị trợ thính) kết nối bằng cách giảm chất lượng âm thanh"</string>
+    <string name="audio_sharing_stream_compatibility_description" product="desktop" msgid="3727259710447025842">"Giúp một số thiết bị (như thiết bị trợ thính) kết nối bằng cách giảm chất lượng âm thanh"</string>
+    <string name="battery_footer_summary" product="default" msgid="6638230665593997107">"Thời lượng pin còn lại chỉ mang tính tương đối và có thể thay đổi tuỳ theo mức sử dụng"</string>
+    <string name="battery_footer_summary" product="desktop" msgid="6638230665593997107">"Thời lượng pin còn lại chỉ mang tính tương đối và có thể thay đổi tuỳ theo mức sử dụng"</string>
+    <string name="battery_saver_auto_routine_summary" product="default" msgid="8139283707516971579">"Nếu pin có khả năng hết trước lần sạc thông thường tiếp theo, hệ thống sẽ bật Trình tiết kiệm pin"</string>
+    <string name="battery_saver_auto_routine_summary" product="desktop" msgid="8139283707516971579">"Nếu pin có khả năng hết trước lần sạc thông thường tiếp theo, hệ thống sẽ bật Trình tiết kiệm pin"</string>
+    <string name="battery_saver_sticky_description_new" product="default" msgid="1277312690589020281">"Trình tiết kiệm pin sẽ tắt khi pin sạc được hơn <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="battery_saver_sticky_description_new" product="desktop" msgid="1277312690589020281">"Trình tiết kiệm pin sẽ tắt khi pin sạc được hơn <xliff:g id="BATTERY_PERCENTAGE">%1$s</xliff:g>"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="default" msgid="4528555354529849205">"Cách mở khoá"</string>
+    <string name="biometric_settings_category_ways_to_unlock" product="desktop" msgid="4528555354529849205">"Cách mở khoá"</string>
+    <string name="cellular_security_encrypted_network" product="default" msgid="165063733811731483">"Đã kết nối với mạng được mã hoá"</string>
+    <string name="cellular_security_encrypted_network" product="desktop" msgid="165063733811731483">"Đã kết nối với mạng được mã hoá"</string>
+    <string name="flash_notifications_intro" product="default" msgid="513485861672612311">"Bật đèn camera hoặc nháy sáng màn hình khi bạn nhận được thông báo hoặc khi chuông báo kêu"</string>
+    <string name="flash_notifications_intro" product="desktop" msgid="513485861672612311">"Bật đèn camera hoặc nháy sáng màn hình khi bạn nhận được thông báo hoặc khi chuông báo kêu"</string>
+    <string name="keywords_screen_resolution" product="default" msgid="6686332859953408308">"FHD, QHD, độ phân giải, 1080p, 1440p"</string>
+    <string name="keywords_screen_resolution" product="desktop" msgid="6686332859953408308">"FHD, QHD, độ phân giải, 1080p, 1440p"</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="default" msgid="6554432917090691315">"Quản trị viên CNTT sẽ không thể đặt lại nếu bạn quên phương thức khoá màn hình."</string>
+    <string name="lock_settings_picker_admin_restricted_personal_message" product="desktop" msgid="6554432917090691315">"Quản trị viên CNTT sẽ không thể đặt lại nếu bạn quên phương thức khoá màn hình."</string>
+    <string name="lockpattern_settings_enable_summary" product="default" msgid="7682618552542717700">"Phải vẽ hình mở khoá để mở khoá màn hình"</string>
+    <string name="lockpattern_settings_enable_summary" product="desktop" msgid="7682618552542717700">"Phải vẽ hình mở khoá để mở khoá màn hình"</string>
+    <string name="notification_channel_summary_high" product="default" msgid="2977916474761603673">"Hiện thông báo ở đầu màn hình dưới dạng biểu ngữ khi thiết bị đang mở khoá"</string>
+    <string name="notification_channel_summary_high" product="desktop" msgid="2977916474761603673">"Hiện thông báo ở đầu màn hình dưới dạng biểu ngữ khi thiết bị đang mở khoá"</string>
+    <string name="one_handed_mode_intro_text" product="default" msgid="4488524712604873639">"Kéo xuống từ nửa màn hình phía trên để dễ dàng thao tác bằng một tay"</string>
+    <string name="one_handed_mode_intro_text" product="desktop" msgid="4488524712604873639">"Kéo xuống từ nửa màn hình phía trên để dễ dàng thao tác bằng một tay"</string>
+    <string name="power_menu_power_volume_up_hint" product="default" msgid="2422187190279579298">"Trình đơn nguồn:\nNhấn đồng thời nút nguồn và nút tăng âm lượng"</string>
+    <string name="power_menu_power_volume_up_hint" product="desktop" msgid="2422187190279579298">"Trình đơn nguồn:\nNhấn đồng thời nút nguồn và nút tăng âm lượng"</string>
+    <string name="private_space_category_ways_to_unlock" product="default" msgid="5760034930242427029">"Cách mở khoá"</string>
+    <string name="private_space_category_ways_to_unlock" product="desktop" msgid="5760034930242427029">"Cách mở khoá"</string>
+    <string name="radioInfo_service_off" product="default" msgid="1814940548289430423">"Tắt đài"</string>
+    <string name="radioInfo_service_off" product="desktop" msgid="1814940548289430423">"Tắt đài"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="default" msgid="302515827680575072">"Giảm độ sáng màn hình để đọc thoải mái hơn"</string>
+    <string name="reduce_bright_colors_preference_intro_text" product="desktop" msgid="302515827680575072">"Giảm độ sáng màn hình để đọc thoải mái hơn"</string>
+    <string name="roaming_check_price_warning" product="default" msgid="7331090192173926017">"Hãy liên hệ với nhà cung cấp dịch vụ mạng của bạn để biết giá cước."</string>
+    <string name="roaming_check_price_warning" product="desktop" msgid="7331090192173926017">"Hãy liên hệ với nhà cung cấp dịch vụ mạng của bạn để biết giá cước."</string>
+    <string name="screen_zoom_keywords" product="default" msgid="2507099814235541828">"mật độ hiển thị, thu phóng màn hình, tỷ lệ, điều chỉnh theo tỷ lệ"</string>
+    <string name="screen_zoom_keywords" product="desktop" msgid="2507099814235541828">"mật độ hiển thị, thu phóng màn hình, tỷ lệ, điều chỉnh theo tỷ lệ"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="default" msgid="6373530342982336705">"Không thể chia sẻ Internet hoặc sử dụng điểm phát sóng di động khi Trình tiết kiệm dữ liệu đang bật"</string>
+    <string name="tether_settings_disabled_on_data_saver" product="desktop" msgid="6373530342982336705">"Không thể chia sẻ Internet hoặc sử dụng điểm phát sóng di động khi Trình tiết kiệm dữ liệu đang bật"</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="default" msgid="2286354705393379746">"Các tính năng bảo vệ thiết bị sẽ không hoạt động nếu không có phương thức khoá màn hình.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Thao tác xoá phương thức khoá màn hình sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_face_fingerprint" product="desktop" msgid="2286354705393379746">"Các tính năng bảo vệ thiết bị sẽ không hoạt động nếu không có phương thức khoá màn hình.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Thao tác xoá phương thức khoá màn hình sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Mẫu khuôn mặt của bạn cũng sẽ bị xoá vĩnh viễn theo cách an toàn. Bạn sẽ không thể dùng khuôn mặt hoặc vân tay của mình để xác thực trong các ứng dụng."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="default" msgid="4843534484848526817">"Các tính năng bảo vệ thiết bị sẽ không hoạt động nếu không có phương thức khoá màn hình.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Thao tác xoá phương thức khoá màn hình cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
+    <string name="unlock_disable_frp_warning_content_unknown_fingerprint" product="desktop" msgid="4843534484848526817">"Các tính năng bảo vệ thiết bị sẽ không hoạt động nếu không có phương thức khoá màn hình.<xliff:g id="EMPTY_LINE">
+
+</xliff:g>Thao tác xoá phương thức khoá màn hình cũng sẽ xoá mẫu vân tay lưu trên thiết bị của bạn. Bạn sẽ không thể dùng vân tay của mình để xác thực trong các ứng dụng."</string>
+    <string name="vision_settings_description" product="default" msgid="6128374776761021496">"Bạn có thể tuỳ chỉnh thiết bị này cho phù hợp với nhu cầu của mình và thay đổi bộ tính năng hỗ trợ tiếp cận này trong phần Cài đặt vào lúc khác."</string>
+    <string name="vision_settings_description" product="desktop" msgid="6128374776761021496">"Bạn có thể tuỳ chỉnh thiết bị này cho phù hợp với nhu cầu của mình và thay đổi bộ tính năng hỗ trợ tiếp cận này trong phần Cài đặt vào lúc khác."</string>
+    <string name="voice_input_output_settings" product="default" msgid="6296096380756236834">"Nhập bằng giọng nói &amp; đọc to"</string>
+    <string name="voice_input_output_settings" product="desktop" msgid="6296096380756236834">"Nhập bằng giọng nói &amp; đọc to"</string>
+    <string name="voice_input_output_settings_title" product="default" msgid="5631229960370781588">"Cài đặt nhập bằng giọng nói &amp; đọc to"</string>
+    <string name="voice_input_output_settings_title" product="desktop" msgid="5631229960370781588">"Cài đặt nhập bằng giọng nói &amp; đọc to"</string>
+    <string name="voice_input_settings" product="default" msgid="668362277490236821">"Cài đặt nhập bằng giọng nói"</string>
+    <string name="voice_input_settings" product="desktop" msgid="668362277490236821">"Cài đặt nhập bằng giọng nói"</string>
+    <string name="voice_input_settings_title" product="default" msgid="1856793158306338936">"Nhập bằng giọng nói"</string>
+    <string name="voice_input_settings_title" product="desktop" msgid="1856793158306338936">"Nhập bằng giọng nói"</string>
+    <string name="voice_interaction_security_warning" product="default" msgid="2843847065370789672">"Dịch vụ nhập bằng giọng nói này có thể theo dõi tín hiệu giọng nói ở chế độ luôn bật và thay bạn kiểm soát các ứng dụng hỗ trợ giọng nói. Dịch vụ này có trong <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Cho phép sử dụng dịch vụ này?"</string>
+    <string name="voice_interaction_security_warning" product="desktop" msgid="2843847065370789672">"Dịch vụ nhập bằng giọng nói này có thể theo dõi tín hiệu giọng nói ở chế độ luôn bật và thay bạn kiểm soát các ứng dụng hỗ trợ giọng nói. Dịch vụ này có trong <xliff:g id="VOICE_INPUT_SERVICE_APP_NAME">%s</xliff:g>. Cho phép sử dụng dịch vụ này?"</string>
+    <string name="voice_service_preference_section_title" product="default" msgid="7298539505624772707">"Dịch vụ nhập bằng giọng nói"</string>
+    <string name="voice_service_preference_section_title" product="desktop" msgid="7298539505624772707">"Dịch vụ nhập bằng giọng nói"</string>
 </resources>

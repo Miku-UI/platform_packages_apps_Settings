@@ -16,33 +16,32 @@
 
 package com.android.settings.accessibility.setupwizard
 
+import android.app.settings.SettingsEnums
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
 import com.android.settings.accessibility.screenmagnification.ui.MagnifyKeyboardSwitchPreference
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.datastore.KeyedObserver
-import com.google.android.setupdesign.items.Item
 import com.google.android.setupdesign.items.SwitchItem
 
 /** Controller for the magnify keyboard switch item in the Accessibility Setup Wizard. */
 class MagnifyKeyboardSwitchItemController(
     private val context: Context,
-    item: Item,
+    item: SwitchItem,
     private val magnifyKeyboardDataStore: KeyValueStore =
         MagnifyKeyboardSwitchPreference().storage(context),
-) : BaseItemController(item) {
+) : BaseItemController<SwitchItem>(item) {
 
     private val magnifyKeyboardMetadata = MagnifyKeyboardSwitchPreference()
     private var magnifyKeyboardObserver: KeyedObserver<String>? = null
 
-    override fun bindData(item: Item) {
-        if (item is SwitchItem) {
-            item.isChecked =
-                magnifyKeyboardDataStore.getBoolean(MagnifyKeyboardSwitchPreference.KEY) ?: false
-            item.summary = magnifyKeyboardMetadata.getSummary(context)
+    override val metricsCategory: Int = SettingsEnums.SUW_ACCESSIBILITY_TOGGLE_SCREEN_MAGNIFICATION
 
-            item.setOnCheckedChangeListener { _, isChecked -> updateDataStore(isChecked) }
-        }
+    override fun bindData(item: SwitchItem) {
+        item.isChecked =
+            magnifyKeyboardDataStore.getBoolean(MagnifyKeyboardSwitchPreference.KEY) ?: false
+        item.summary = magnifyKeyboardMetadata.getSummary(context)
+        item.setOnCheckedChangeListener { _, isChecked -> updateDataStore(isChecked) }
     }
 
     override fun onStart() {
@@ -65,11 +64,14 @@ class MagnifyKeyboardSwitchItemController(
     }
 
     override fun onItemSelected(activity: FragmentActivity) {
-        val switchItem = targetItem as? SwitchItem ?: return
-        updateDataStore(!switchItem.isChecked)
+        updateDataStore(!targetItem.isChecked)
     }
 
     private fun updateDataStore(value: Boolean) {
+        if (magnifyKeyboardDataStore.getBoolean(MagnifyKeyboardSwitchPreference.KEY) == value) {
+            return
+        }
+        logItemValueChanged(key = MagnifyKeyboardSwitchPreference.KEY, value = if (value) 1 else 0)
         magnifyKeyboardDataStore.setBoolean(MagnifyKeyboardSwitchPreference.KEY, value)
     }
 }

@@ -27,6 +27,7 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.isVisible
 import com.android.settings.R
 
 /** Represents a draggable block in the topology pane. */
@@ -126,6 +127,24 @@ class DisplayBlock(uiContext: Context, val injector: ConnectedDisplayInjector) :
     @VisibleForTesting
     internal val arrowButtons: Map<Direction, View>
         get() = a11yController.arrowButtons
+
+    /** Focusable movement arrows currently visible on this block. */
+    val focusableArrows: List<View>
+        get() =
+            listOfNotNull(
+                    arrowButtons[Direction.LEFT],
+                    arrowButtons[Direction.UP],
+                    arrowButtons[Direction.RIGHT],
+                    arrowButtons[Direction.DOWN],
+                )
+                .filter { it.isVisible && it.isFocusable }
+
+    // Simple forwarder to keep SurfaceRenderer private
+    var onSurfaceRendered: (() -> Unit)?
+        get() = surfaceRenderer.onSurfaceRendered
+        set(value) {
+            surfaceRenderer.onSurfaceRendered = value
+        }
 
     @VisibleForTesting
     internal val surfaceRenderer =
@@ -241,7 +260,12 @@ class DisplayBlock(uiContext: Context, val injector: ConnectedDisplayInjector) :
         surfaceScale: Float,
         surfaceSize: Size,
         arrowMovement: ArrowMovement,
+        hideBlock: Boolean = false,
     ) {
+        animate().cancel()
+        onSurfaceRendered = null
+        alpha = if (hideBlock) 0.0f else 1.0f
+
         surfaceRenderer.reset(logicalDisplayId, displayIdToShowWallpaper, surfaceScale, surfaceSize)
         a11yController.arrowMovement = arrowMovement
         a11yController.updateArrowVisibility()
@@ -261,6 +285,14 @@ class DisplayBlock(uiContext: Context, val injector: ConnectedDisplayInjector) :
                 (contentBottomRightWithoutMargins.y - contentTopLeftWithoutMargins.y).toInt(),
             )
         )
+    }
+
+    fun fadeIn(onEndAction: Runnable? = null) {
+        animate().alpha(1.0f).setDuration(FADE_DURATION_MS).withEndAction(onEndAction).start()
+    }
+
+    fun fadeOut(onEndAction: Runnable? = null) {
+        animate().alpha(0f).setDuration(FADE_DURATION_MS).withEndAction(onEndAction).start()
     }
 
     /**
@@ -293,7 +325,16 @@ class DisplayBlock(uiContext: Context, val injector: ConnectedDisplayInjector) :
         val paddedWidth = bounds.width + 2 * highlightPx + 2 * horizontalArrowMargin
         val paddedHeight = bounds.height + 2 * highlightPx + 2 * verticalArrowMargin
 
-        if (width == paddedWidth && height == paddedHeight) {
+        val wallpaperLayoutParams = wallpaperView.layoutParams as? MarginLayoutParams
+        if (
+            width == paddedWidth &&
+                height == paddedHeight &&
+                wallpaperLayoutParams != null &&
+                wallpaperLayoutParams.width == bounds.width &&
+                wallpaperLayoutParams.height == bounds.height &&
+                wallpaperLayoutParams.leftMargin == highlightPx + horizontalArrowMargin &&
+                wallpaperLayoutParams.topMargin == highlightPx + verticalArrowMargin
+        ) {
             // Will not receive a surfaceChanged callback, so in case the wallpaper is different,
             // apply it.
             surfaceRenderer.updateSurfaceView()
@@ -348,5 +389,9 @@ class DisplayBlock(uiContext: Context, val injector: ConnectedDisplayInjector) :
         wallpaperView.clipToOutline = true
 
         requestLayout()
+    }
+
+    companion object {
+        const val FADE_DURATION_MS = 200L
     }
 }

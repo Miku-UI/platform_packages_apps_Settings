@@ -23,11 +23,13 @@ import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.accessibility.Flags as viewFlags
 import android.widget.AdapterView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.setFragmentResult
+import com.android.server.accessibility.Flags
 import com.android.settings.R
 import com.android.settings.accessibility.AccessibilityDialogUtils
 import com.android.settings.accessibility.AccessibilityUtil
@@ -45,7 +47,7 @@ class MagnificationModeChooser : InstrumentedDialogFragment() {
         super.onCreate(savedInstanceState)
         requestKey = requireArguments().getString(ARG_REQUEST_KEY, "")
         modeInfos =
-            listOf(
+            listOfNotNull(
                 MagnificationModeInfo(
                     title =
                         getText(
@@ -61,15 +63,21 @@ class MagnificationModeChooser : InstrumentedDialogFragment() {
                     drawableId = R.drawable.accessibility_magnification_mode_window,
                     mode = MagnificationMode.WINDOW,
                 ),
-                MagnificationModeInfo(
-                    title = getText(R.string.accessibility_magnification_mode_dialog_option_switch),
-                    summary =
-                        getText(
-                            R.string.accessibility_magnification_area_settings_mode_switch_summary
-                        ),
-                    drawableId = R.drawable.accessibility_magnification_mode_switch,
-                    mode = MagnificationMode.ALL,
-                ),
+                if (!viewFlags.enableMagnificationNewSettingsPage()) {
+                    MagnificationModeInfo(
+                        title =
+                            getText(R.string.accessibility_magnification_mode_dialog_option_switch),
+                        summary =
+                            getText(
+                                R.string
+                                    .accessibility_magnification_area_settings_mode_switch_summary
+                            ),
+                        drawableId = R.drawable.accessibility_magnification_mode_switch,
+                        mode = MagnificationMode.ALL,
+                    )
+                } else {
+                    null
+                },
             )
     }
 
@@ -144,7 +152,11 @@ class MagnificationModeChooser : InstrumentedDialogFragment() {
                 AccessibilityUtil.State.OFF,
             ) == AccessibilityUtil.State.ON
 
-        if (isTripleTapEnabled && mode != MagnificationMode.FULLSCREEN) {
+        if (
+            isTripleTapEnabled &&
+                mode != MagnificationMode.FULLSCREEN &&
+                !Flags.enableMagnificationSkipTripleTapOnImeAndPanel()
+        ) {
             TripleTapWarningDialog.showDialog(parentFragmentManager, requestKey, mode)
         } else {
             MagnificationCapabilities.setCapabilities(requireContext(), mode)

@@ -100,6 +100,8 @@ class DisplayTopologyPreferenceController(
             }
         }
 
+    private var previousMirroringMode: Boolean? = null
+
     private var topologyInfo: TopologyInfo? = null
     private var blockDrag: BlockDrag? = null
     private var revealedWallpapers: List<RevealedWallpaper> = emptyList()
@@ -184,6 +186,7 @@ class DisplayTopologyPreferenceController(
         isAttached = false
         // No longer need to reveal wallpapers since the blocks are not visible; these will be
         // revealed again upon invocation of refreshPane.
+        previousMirroringMode = null
         revealedWallpapers.forEach {
             it.viewManager.removeView(it.revealer)
             Log.d(TAG, "View detached, removed wallpaper window for display#${it.displayId}")
@@ -237,10 +240,9 @@ class DisplayTopologyPreferenceController(
 
     /**
      * Updating DisplayTopology pane consists of multiple steps:
-     * 1. Update hint text
-     * 2. Prepare display blocks positioning
-     * 3. Adjust display blocks bounds and scale within the pane
-     * 4. Ensure wallpapers are revealed
+     * 1. Prepare display blocks positioning
+     * 2. Adjust display blocks bounds and scale within the pane
+     * 3. Ensure wallpapers are revealed
      */
     private fun applyTopology(topology: DisplayTopology) {
         // If mirroring display is turned on, updates will come from DisplayListener since there's
@@ -250,11 +252,6 @@ class DisplayTopologyPreferenceController(
         }
         val topologyBounds = topology.absoluteBounds
         // Step 1
-        topologyHint.updateState(
-            arrowsShown = (showArrowMovementDisplayId != -1),
-            displayCount = topologyBounds.size(),
-        )
-        // Step 2
         val oldBounds = topologyInfo?.positions
         val newBounds = buildList {
             (0..topologyBounds.size() - 1).forEach {
@@ -270,7 +267,7 @@ class DisplayTopologyPreferenceController(
         ) {
             return
         }
-        // Step 3
+        // Step 2
         val idToNode = topology.allNodesIdMap()
         val logicalDisplaySizeFetcher = LogicalDisplaySizeFetcher(injector, idToNode)
         val scaling =
@@ -292,16 +289,15 @@ class DisplayTopologyPreferenceController(
             calculateDisplayArrowMovement(topology.graph),
         )
         topologyInfo = TopologyInfo(topology, scaling, newBounds)
-        // Step 4
+        // Step 3
         revealWallpapers(idToNode.keys.toSet())
     }
 
     /**
      * Updating DisplayTopology pane consists of multiple steps:
-     * 1. Remove hint text
-     * 2. Prepare display blocks positioning
-     * 3. Adjust display blocks bounds and scale within the pane
-     * 4. Ensure wallpapers are revealed for mirrored display and removed for other displays
+     * 1. Prepare display blocks positioning
+     * 2. Adjust display blocks bounds and scale within the pane
+     * 3. Ensure wallpapers are revealed for mirrored display and removed for other displays
      */
     private fun applyDisplayUpdateInMirroringMode() {
         // If mirroring display is turned off, update will be handled by topology update
@@ -309,11 +305,9 @@ class DisplayTopologyPreferenceController(
             return
         }
         // Step 1
-        topologyHint.updateState(arrowsShown = false, displayCount = 0)
-        // Step 2
         val logicalDisplaySizeFetcher = LogicalDisplaySizeFetcher(injector, emptyMap())
         val newBounds = processDisplayBoundsMirroringMode(logicalDisplaySizeFetcher)
-        // Step 3
+        // Step 2
         val scaling =
             TopologyScale(
                 paneContent.width,
@@ -333,7 +327,7 @@ class DisplayTopologyPreferenceController(
             newBounds.associate { (id, _) -> id to ArrowMovement.immovable() },
         )
         topologyInfo = null
-        // Step 4
+        // Step 3
         revealWallpapers(setOf(DEFAULT_DISPLAY))
     }
 
@@ -397,6 +391,53 @@ class DisplayTopologyPreferenceController(
         isMirroring: Boolean,
         displaysArrowMovement: Map<Int, ArrowMovement>,
     ) {
+        val isMirroringModeChanged =
+            previousMirroringMode != null && previousMirroringMode != isMirroring
+
+        if (isMirroringModeChanged) {
+            displayBlocks().fadeOutAll {
+                if (!isAttached) return@fadeOutAll
+                previousMirroringMode = isMirroring
+                performSetupDisplayPaneAndBlocks(
+                    scaling,
+                    newBounds,
+                    logicalDisplaySizeFetcher,
+                    isMirroring,
+                    displaysArrowMovement,
+                    initiallyHideBlocks = true,
+                )
+            }
+            return
+        }
+
+        previousMirroringMode = isMirroring
+
+        // If setup is called without mirroring change (basically topology updates), no need to
+        // run fade-in/out animation and simply reposition blocks
+        performSetupDisplayPaneAndBlocks(
+            scaling,
+            newBounds,
+            logicalDisplaySizeFetcher,
+            isMirroring,
+            displaysArrowMovement,
+            initiallyHideBlocks = false,
+        )
+    }
+
+    private fun performSetupDisplayPaneAndBlocks(
+        scaling: TopologyScale,
+        newBounds: List<Pair<Int, RectF>>,
+        logicalDisplaySizeFetcher: LogicalDisplaySizeFetcher,
+        isMirroring: Boolean,
+        displaysArrowMovement: Map<Int, ArrowMovement>,
+        initiallyHideBlocks: Boolean,
+    ) {
+        // Update hint state
+        topologyHint.updateState(
+            arrowsShown = !isMirroring && (showArrowMovementDisplayId != -1),
+            displayCount = if (isMirroring) 0 else newBounds.size,
+        )
+
         // Resize pane holder
         paneHolder.layoutParams.let {
             val newHeight = scaling.paneHeight.toInt()
@@ -438,9 +479,24 @@ class DisplayTopologyPreferenceController(
                 displaySurfaceToBlockScale,
                 displaySize,
                 displaysArrowMovement.get(id) ?: ArrowMovement.immovable(),
+                hideBlock = initiallyHideBlocks,
             )
 
             block.onA11yMoveListener = { direction -> simulateA11yDrag(id, pos, block, direction) }
+
+            block.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) {
+                    selectDisplay(id, showDisplayArrows = false)
+                    onDisplayBlockSelectedListener?.onSelected(id)
+                }
+            }
+            val arrowFocusListener = View.OnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) {
+                    selectDisplay(id, showDisplayArrows = true)
+                    onDisplayBlockSelectedListener?.onSelected(id)
+                }
+            }
+            block.arrowButtons.values.forEach { it.onFocusChangeListener = arrowFocusListener }
 
             // This is needed to ensure block is highlighted from the start if it's selected.
             // Example scenario would be when Display#2 is selected from the tab, and there's
@@ -480,6 +536,10 @@ class DisplayTopologyPreferenceController(
             paneContent.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         paneContent.removeViews(newBounds.size, displayBlocks.size)
+        if (initiallyHideBlocks) {
+            // Wallpaper rendering is being done in the background when reset is called
+            displayBlocks().startFadeInWhenWallpapersRenderedTracking()
+        }
         timesRefreshedBlocks++
         // Cancel the drag if one is in progress.
         blockDrag = null
@@ -530,7 +590,7 @@ class DisplayTopologyPreferenceController(
                     offset,
                 )
 
-            onBlockTouchMove(moveEvent)
+            onBlockTouchMove(moveEvent, isA11yMove = true)
             moveEvent.recycle()
         }
 
@@ -612,7 +672,7 @@ class DisplayTopologyPreferenceController(
         return true
     }
 
-    private fun onBlockTouchMove(ev: MotionEvent): Boolean {
+    private fun onBlockTouchMove(ev: MotionEvent, isA11yMove: Boolean = false): Boolean {
         val drag = blockDrag ?: return false
         val topology = topologyInfo ?: return false
         val dispDragCoor =
@@ -627,7 +687,12 @@ class DisplayTopologyPreferenceController(
                 dispDragCoor.x + drag.displayWidth,
                 dispDragCoor.y + drag.displayHeight,
             )
-        val snapRect = clampPosition(drag.stationaryDisps.map { it.second }, dispDragRect)
+        // Ignore snapping on A11y move to ensure block will never get stuck when moved from a11y
+        // operations or blockArrow clicks
+        val snapThresholdPx = DisplayTopology.dpToPx(SNAP_THRESHOLD_DP, currentDisplayDensityDpi)
+        val snapThreshold = if (isA11yMove) 0f else snapThresholdPx / topology.scaling.blockRatio
+        val snapRect =
+            clampPosition(drag.stationaryDisps.map { it.second }, dispDragRect, snapThreshold)
 
         drag.display.positionInPane =
             topology.scaling.displayToPaneCoor(snapRect.left, snapRect.top)
@@ -752,10 +817,52 @@ class DisplayTopologyPreferenceController(
         return if (useDesktopModeLayout()) MAX_EDGE_LENGTH_DESKTOP_MODE_DP else MAX_EDGE_LENGTH_DP
     }
 
-    private companion object {
+    private fun List<DisplayBlock>.fadeOutAll(onEndAction: () -> Unit) {
+        if (isEmpty()) {
+            onEndAction()
+            return
+        }
+        dropLast(1).forEach { it.fadeOut() }
+        // onEndAction should only run after the last one is animated
+        last().fadeOut(Runnable { onEndAction() })
+    }
+
+    private fun List<DisplayBlock>.startFadeInWhenWallpapersRenderedTracking() {
+        if (isEmpty()) return
+        val tracker =
+            WallpaperRenderTracker(totalCount = size) {
+                forEach { block ->
+                    block.onSurfaceRendered = null
+                    block.fadeIn()
+                }
+            }
+
+        forEach { block ->
+            block.onSurfaceRendered = {
+                block.onSurfaceRendered = null
+                tracker.onSurfaceRendered()
+            }
+        }
+    }
+
+    private class WallpaperRenderTracker(
+        private val totalCount: Int,
+        private val onAllRendered: () -> Unit,
+    ) {
+        private var renderedCount = 0
+
+        fun onSurfaceRendered() {
+            renderedCount++
+            if (renderedCount >= totalCount) {
+                onAllRendered()
+            }
+        }
+    }
+
+    companion object {
 
         private fun DisplayTopology.getLogicalDensityForDisplay(displayId: Int): Int {
-            val displayNode = DisplayTopology.findDisplay(displayId, this.root)
+            val displayNode = findDisplay(displayId)
             return displayNode?.logicalDensity ?: DisplayMetrics.DENSITY_DEFAULT
         }
 
@@ -763,6 +870,7 @@ class DisplayTopologyPreferenceController(
         private const val MAX_EDGE_LENGTH_DP = 256f
         private const val MIN_EDGE_LENGTH_DESKTOP_MODE_DP = 32f
         private const val MAX_EDGE_LENGTH_DESKTOP_MODE_DP = 192f
+        const val SNAP_THRESHOLD_DP = 16f
         private const val MIRRORING_DIAGONAL_STACK_OFFSET_DP = 120f
         private const val TAG = "DisplayTopologyPref"
     }

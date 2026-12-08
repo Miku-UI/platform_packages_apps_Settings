@@ -71,7 +71,7 @@ public final class PreferredShortcuts {
         final PreferredShortcut shortcut = PreferredShortcut.fromString(str);
         int type = shortcut.getType();
         if ((type & UserShortcutType.KEY_GESTURE) == UserShortcutType.KEY_GESTURE
-                && !AccessibilityUtil.isKeyboardShortcutSettingAvailable()) {
+                && !com.android.server.accessibility.Flags.enableKeyGestureShortcutSettings()) {
             type = AccessibilityUtil.removeTypeFromShortcutTypes(type,
                     UserShortcutType.KEY_GESTURE);
         }
@@ -80,16 +80,14 @@ public final class PreferredShortcuts {
             type = defaultTypes;
         }
 
-        if (Flags.preferredShortcutFiltersNavigationMode()) {
-            // GESTURE is only usable in gesture navigation mode.
-            if ((type & UserShortcutType.GESTURE) == UserShortcutType.GESTURE
-                    && !AccessibilityUtil.isGestureNavigateEnabled(context)) {
-                // Replace GESTURE with SOFTWARE
-                type = type & ~GESTURE;
-                type = type | SOFTWARE;
-            }
-            // SOFTWARE is usable in all navigation modes.
+        // GESTURE is only usable in gesture navigation mode.
+        if ((type & UserShortcutType.GESTURE) == UserShortcutType.GESTURE
+                && !AccessibilityUtil.isGestureNavigateEnabled(context)) {
+            // Replace GESTURE with SOFTWARE
+            type = type & ~GESTURE;
+            type = type | SOFTWARE;
         }
+        // SOFTWARE is usable in all navigation modes.
 
         return type;
     }

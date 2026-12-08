@@ -20,10 +20,10 @@ import com.android.settings.flags.Flags
 import com.android.settings.safetycenter.SafetyCenterManagerWrapper
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
 import com.android.settingslib.metadata.preferencesapi.preconditions.Custom
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 
 // LINT.IfChange
 @ProvidePreferenceScreen(SafetyCenterApiScreen.KEY)
@@ -39,13 +39,13 @@ class SafetyCenterApiScreen :
 
         tags(APP_FUNCTION_UNCATEGORIZED)
 
-        preconditions(R.string.safety_center_screen_preconditions) {
+        precondition(R.string.safety_center_screen_preconditions) {
             when {
                 SafetyCenterManagerWrapper.get().isEnabled(context) -> Allowed
                 else ->
                     Custom(
                         R.string.safety_center_screen_disabled,
-                        stability = PreconditionStability.STABLE_UNTIL_APK_UPDATE,
+                        stability = Stability.STABLE_UNTIL_APK_UPDATE,
                     )
             }
         }

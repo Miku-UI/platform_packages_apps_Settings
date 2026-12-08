@@ -33,14 +33,17 @@ import static org.mockito.Mockito.when;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.os.Process;
+import android.os.SystemConfigManager;
 
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 
 import com.android.internal.logging.nano.MetricsProto;
+import com.android.settings.R;
 import com.android.settings.applications.AppStateBaseBridge;
 import com.android.settings.datausage.AppStateDataUsageBridge.DataUsageState;
 import com.android.settings.testutils.FakeFeatureFactory;
+import com.android.settings.testutils.shadow.ShadowDataUsageUtils;
 import com.android.settings.testutils.shadow.ShadowRestrictedLockUtils;
 import com.android.settings.testutils.shadow.ShadowRestrictedLockUtilsInternal;
 import com.android.settingslib.applications.ApplicationsState;
@@ -58,11 +61,13 @@ import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(shadows = {
         ShadowRestrictedLockUtils.class,
         ShadowRestrictedLockUtilsInternal.class,
+        ShadowDataUsageUtils.class,
         UnrestrictedDataAccessPreferenceControllerTest.ShadowAppStateBaseBridge.class
 })
 public class UnrestrictedDataAccessPreferenceControllerTest {
@@ -70,6 +75,8 @@ public class UnrestrictedDataAccessPreferenceControllerTest {
     private ApplicationsState mState;
     @Mock
     private ApplicationsState.Session mSession;
+    @Mock
+    private SystemConfigManager mSystemConfigManager;
 
     private Context mContext;
     private FakeFeatureFactory mFeatureFactory;
@@ -81,7 +88,11 @@ public class UnrestrictedDataAccessPreferenceControllerTest {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        mContext = RuntimeEnvironment.application;
+        mContext = spy(RuntimeEnvironment.application);
+        when(mContext.getSystemService(SystemConfigManager.class))
+                .thenReturn(mSystemConfigManager);
+        when(mSystemConfigManager.getImmutableBackgroundAndDataSaverPackages())
+                .thenReturn(Collections.emptyList());
         mFeatureFactory = FakeFeatureFactory.setupForTest();
         ReflectionHelpers.setStaticField(ApplicationsState.class, "sInstance", mState);
         when(mState.newSession(any())).thenReturn(mSession);
@@ -100,6 +111,22 @@ public class UnrestrictedDataAccessPreferenceControllerTest {
         final int uid = Process.FIRST_APPLICATION_UID - 10;
         final AppEntry entry = createAppEntry(uid);
         assertThat(UnrestrictedDataAccessPreferenceController.shouldAddPreference(entry)).isFalse();
+    }
+
+    @Test
+    public void displayPreference_whenMobileDataCapable_setTitleUnrestrictedDataSaver() {
+        ShadowDataUsageUtils.IS_MOBILE_DATA_SUPPORTED = true;
+        final PreferenceScreen screen = mock(PreferenceScreen.class);
+        mController.displayPreference(screen);
+        verify(screen).setTitle(R.string.unrestricted_data_saver);
+    }
+
+    @Test
+    public void displayPreference_whenNotMobileDataCapable_setTitleUnrestrictedDataSaverWifiOnly() {
+        ShadowDataUsageUtils.IS_MOBILE_DATA_SUPPORTED = false;
+        final PreferenceScreen screen = mock(PreferenceScreen.class);
+        mController.displayPreference(screen);
+        verify(screen).setTitle(R.string.unrestricted_data_saver_wifi_only);
     }
 
     @Test
@@ -237,6 +264,44 @@ public class UnrestrictedDataAccessPreferenceControllerTest {
 
         mController.onRebuildComplete(createAppEntries(testPkg));
         verify(mPreferenceScreen).addPreference(any(UnrestrictedDataAccessPreference.class));
+    }
+
+    @Test
+    public void onRebuildComplete_immutablePackage_shouldBeCheckedAndDisabled() {
+        mFragment = spy(new UnrestrictedDataAccess());
+        doNothing().when(mFragment).setLoading(anyBoolean(), anyBoolean());
+        mController.setParentFragment(mFragment);
+        mPreferenceManager = new PreferenceManager(mContext);
+        mPreferenceScreen = spy(mPreferenceManager.createPreferenceScreen(mContext));
+        doReturn(mPreferenceManager).when(mFragment).getPreferenceManager();
+        doReturn(mPreferenceScreen).when(mFragment).getPreferenceScreen();
+        doReturn(0).when(mPreferenceScreen).getPreferenceCount();
+        final DataSaverBackend dataSaverBackend = mock(DataSaverBackend.class);
+        ReflectionHelpers.setField(mController, "mDataSaverBackend", dataSaverBackend);
+        ReflectionHelpers.setField(mController, "mScreen", mPreferenceScreen);
+
+        final String immutablePkg = "com.example.immutable";
+        final String normalPkg = "com.example.normal";
+        when(mSystemConfigManager.getImmutableBackgroundAndDataSaverPackages())
+                .thenReturn(Collections.singletonList(immutablePkg));
+
+        doAnswer((invocation) -> {
+            final UnrestrictedDataAccessPreference preference = invocation.getArgument(0);
+            final AppEntry entry = preference.getEntry();
+            if (immutablePkg.equals(entry.info.packageName)) {
+                assertThat(preference.isChecked()).isTrue();
+                assertThat(preference.isEnabled()).isFalse();
+            } else if (normalPkg.equals(entry.info.packageName)) {
+                assertThat(preference.isChecked()).isFalse();
+                assertThat(preference.isEnabled()).isTrue();
+            }
+            return null;
+        }).when(mPreferenceScreen)
+                .addPreference(any(UnrestrictedDataAccessPreference.class));
+
+        mController.onRebuildComplete(createAppEntries(immutablePkg, normalPkg));
+        verify(mPreferenceScreen, org.mockito.Mockito.times(2))
+                .addPreference(any(UnrestrictedDataAccessPreference.class));
     }
 
     private ArrayList<AppEntry> createAppEntries(String... packageNames) {

@@ -16,7 +16,6 @@
 
 package com.android.settings.accessibility.captionpreferences.ui
 
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
 import android.content.Context
 import androidx.preference.Preference
 import com.android.settings.R
@@ -28,6 +27,7 @@ import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.DiscreteIntValue
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.ReadWritePermit
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 
 /** Base class for caption color-related preferences. */
@@ -55,7 +55,7 @@ abstract class BaseCaptionOpacityPreference(private val dependentColorPrefKey: S
 
     override fun getEnabledDescription(): String = "A valid caption color must be selected."
 
-    override fun getEnabledStability() = PreconditionStability.UNSTABLE
+    override fun getEnabledStability() = Stability.UNSTABLE
 
     override fun isEnabled(context: Context): Boolean = dataStore.hasValidColor()
 
@@ -64,15 +64,13 @@ abstract class BaseCaptionOpacityPreference(private val dependentColorPrefKey: S
 }
 
 // Text Color & Opacity
-// LINT.IfChange(caption_text_color_pref)
 class CaptionTextColorPreference(context: Context) : BaseCaptionColorPreference() {
     override val key: String
         get() = KEY
 
-    override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_text_color_purpose
@@ -99,18 +97,15 @@ class CaptionTextColorPreference(context: Context) : BaseCaptionColorPreference(
         const val KEY = "captioning_foreground_color"
     }
 }
-// LINT.ThenChange()
 
-// LINT.IfChange(caption_text_opacity_pref)
 class CaptionTextOpacityPreference(context: Context) :
     BaseCaptionOpacityPreference(CaptionTextColorPreference.KEY) {
     override val key: String
         get() = KEY
 
-       override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_text_opacity_purpose
@@ -131,18 +126,15 @@ class CaptionTextOpacityPreference(context: Context) :
         const val KEY = "captioning_foreground_opacity"
     }
 }
-// LINT.ThenChange()
 
 // Background Color & Opacity
-// LINT.IfChange(caption_background_color_pref)
 class CaptionBackgroundColorPreference(context: Context) : BaseCaptionColorPreference() {
     override val key: String
         get() = KEY
 
-    override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_background_color_purpose
@@ -169,18 +161,15 @@ class CaptionBackgroundColorPreference(context: Context) : BaseCaptionColorPrefe
         const val KEY = "captioning_background_color"
     }
 }
-// LINT.ThenChange()
 
-// LINT.IfChange(caption_background_opacity_pref)
 class CaptionBackgroundOpacityPreference(context: Context) :
     BaseCaptionOpacityPreference(CaptionBackgroundColorPreference.KEY) {
     override val key: String
         get() = KEY
 
-    override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_background_opacity_purpose
@@ -201,18 +190,15 @@ class CaptionBackgroundOpacityPreference(context: Context) :
         const val KEY = "captioning_background_opacity"
     }
 }
-// LINT.ThenChange()
 
 // Window Color & Opacity
-// LINT.IfChange(caption_window_color_pref)
 class CaptionWindowColorPreference(context: Context) : BaseCaptionColorPreference() {
     override val key: String
         get() = KEY
 
-    override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_window_color_purpose
@@ -239,18 +225,15 @@ class CaptionWindowColorPreference(context: Context) : BaseCaptionColorPreferenc
         const val KEY = "captioning_window_color"
     }
 }
-// LINT.ThenChange()
 
-// LINT.IfChange(caption_window_opacity_pref)
 class CaptionWindowOpacityPreference(context: Context) :
     BaseCaptionOpacityPreference(CaptionWindowColorPreference.KEY) {
     override val key: String
         get() = KEY
 
-    override val availabilityDescription =
-        "The device must have a custom caption style selected."
+    override val availabilityDescription = "The device must have a custom caption style selected."
 
-    override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability() = Stability.UNSTABLE
 
     override val purpose: Int
         get() = R.string.caption_preferences_appearance_custom_window_opacity_purpose
@@ -271,4 +254,3 @@ class CaptionWindowOpacityPreference(context: Context) :
         const val KEY = "captioning_window_opacity"
     }
 }
-// LINT.ThenChange()

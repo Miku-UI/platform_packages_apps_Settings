@@ -16,22 +16,26 @@
 
 package com.android.settings.spa.app.specialaccess
 
-import android.app.AppOpsManager
 import android.companion.virtual.VirtualDeviceManager
+import android.companion.virtual.computercontrol.ComputerControlConsentManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.UserHandle
+import android.os.UserManager
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -46,46 +50,49 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import com.android.settings.R
+import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import com.android.settingslib.spa.framework.compose.rememberDrawablePainter
 import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.framework.theme.SettingsRadius
 import com.android.settingslib.spa.framework.theme.SettingsSpace
 import com.android.settingslib.spa.widget.preference.Preference
 import com.android.settingslib.spa.widget.preference.PreferenceModel
-import com.android.settingslib.spaprivileged.framework.common.appOpsManager
-import com.android.settingslib.spaprivileged.model.app.AppOps
+import com.android.settingslib.spaprivileged.framework.common.asUser
 import com.android.settingslib.spaprivileged.model.app.AppRecord
+import com.android.settingslib.spaprivileged.model.app.AppRepository
 import com.android.settingslib.spaprivileged.model.app.PackageManagers
 import com.android.settingslib.spaprivileged.model.app.PackageManagers.hasRequestPermission
-import com.android.settingslib.spaprivileged.model.app.getOpMode
-import com.android.settingslib.spaprivileged.model.app.opModeFlow
 import com.android.settingslib.spaprivileged.model.app.rememberAppRepository
 import com.android.settingslib.spaprivileged.model.app.userId
-import kotlinx.coroutines.flow.Flow
 
 internal const val PACKAGE_NAME = "rt_packageName"
 internal const val USER_ID = "rt_userId"
+internal const val TARGET_PACKAGE_NAME = "rt_targetPackageName"
+const val FEATURE_COMPUTER_CONTROL = "com.android.extensions.computercontrol"
 
 /** Represents an app record for computer control automation, holding its [ApplicationInfo]. */
 data class ComputerControlAgentRecord(
     override val app: ApplicationInfo,
     val isDefaultAssistant: Boolean = false,
+    val userConsent: Int = ComputerControlConsentManager.DEFAULT,
 ) : AppRecord
 
 /**
  * The controller for managing the consent for automation.
- *
- * This controller is responsible for getting and setting the app op mode for the
- * [AppOpsManager.OP_COMPUTER_CONTROL] permission.
  *
  * This controller interacts with [VirtualDeviceManager] to get, remove, or clear the list of apps
  * that the agent is allowed to control.
@@ -97,34 +104,30 @@ internal class ComputerControlConsentController(
 
     private val vdm = context.getSystemService(VirtualDeviceManager::class.java)
     private val consentManager = vdm?.computerControlConsentManager
-    private val appOpsManager = context.appOpsManager
-    private val appOps =
-        AppOps(
-            op = AppOpsManager.OP_COMPUTER_CONTROL,
-            modeForNotAllowed = AppOpsManager.MODE_IGNORED,
-        )
-    val appOpsModeFlow: Flow<Int> = appOpsManager.opModeFlow(appOps.op, app)
-    val appOpsMode: Int
-        get() = appOpsManager.getOpMode(appOps.op, app)
 
-    fun setAppOpMode(mode: Int) {
-        appOpsManager.setMode(appOps.op, app.uid, app.packageName, mode)
+    fun getUserConsents(): Map<String, Int> {
+        return consentManager?.getUserConsents(app.uid, app.packageName) ?: emptyMap()
     }
 
-    fun getAutomatablePackages(): Set<String> {
-        return consentManager?.getAutomatableAppListForAgent(app.uid, app.packageName)?.toSet()
-            ?: emptySet()
+    fun clearAllUserConsents() {
+        consentManager?.clearAllUserConsents(app.uid, app.packageName)
     }
 
-    fun clearAutomatablePackages() {
-        consentManager?.clearAutomatableAppListForAgent(app.uid, app.packageName)
+    fun removeUserConsent(targetPackageName: String) {
+        setUserConsent(targetPackageName, ComputerControlConsentManager.DEFAULT)
     }
 
-    fun removeAutomatablePackage(targetPackageName: String) {
-        consentManager?.removeAppFromAutomatableAppListForAgent(
-            app.uid,
-            app.packageName,
-            targetPackageName,
+    fun setUserConsent(targetPackageName: String, consentState: Int) {
+        consentManager?.setUserConsent(app.uid, app.packageName, targetPackageName, consentState)
+    }
+
+    /**
+     * Converts user consents into a sorted list of [ApplicationInfo] objects that user has
+     * consented to be automated.
+     */
+    fun getAllowedApps(consents: Map<String, Int>): List<ApplicationInfo> {
+        return getDisplayApps(
+            consents.filterValues { it == ComputerControlConsentManager.ALLOWED }.keys
         )
     }
 
@@ -143,27 +146,38 @@ internal class ComputerControlConsentController(
 }
 
 fun <T> T.runIfComputerControlEnabled(block: T.() -> T): T {
-    if (android.companion.virtualdevice.flags.Flags.computerControlAccess()) {
+    if (!SpaEnvironmentFactory.isReady()) return this
+    val context = SpaEnvironmentFactory.instance.appContext
+    val hasFeature = context.packageManager.hasSystemFeature(FEATURE_COMPUTER_CONTROL)
+    if (
+        android.companion.virtualdevice.flags.Flags.computerControlAccess() &&
+            !(android.companion.virtualdevice.flags.Flags.computerControlConsentMigration() &&
+                android.permission.flags.Flags.appInteractionAccessControlEnabled()) &&
+            hasFeature
+    ) {
         return block()
     }
     return this
 }
 
-internal fun getAgentsForTarget(
+internal fun getAgentsWithConsentForTarget(
     context: Context,
     targetApp: ApplicationInfo,
-): List<ApplicationInfo> {
-    val userContext = context.createContextAsUser(UserHandle.of(targetApp.userId), 0)
+): Map<ApplicationInfo, Int> {
+    val userContext = context.asUser(UserHandle.of(targetApp.userId))
     val permission = android.Manifest.permission.ACCESS_COMPUTER_CONTROL
     val agents =
         userContext.packageManager.getInstalledApplications(0).filter {
             it.hasRequestPermission(permission)
         }
-    return agents.filter { agent ->
-        ComputerControlConsentController(userContext, agent)
-            .getAutomatablePackages()
-            .contains(targetApp.packageName)
-    }
+    return agents
+        .mapNotNull { agent ->
+            val userConsent =
+                ComputerControlConsentController(userContext, agent)
+                    .getUserConsents()[targetApp.packageName]
+            if (userConsent != null) agent to userConsent else null
+        }
+        .toMap()
 }
 
 @Composable
@@ -174,13 +188,15 @@ internal fun AssistantLinkedRequirementFooter() {
         stringResource(R.string.computer_control_automation_default_digital_assistant_settings)
     val annotatedString = buildAnnotatedString {
         append(requirementText)
-        append(" ")
+        append("\n")
         pushLink(
             LinkAnnotation.Clickable(
                 tag = "URL",
                 linkInteractionListener = {
                     val intent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)
-                    context.startActivity(intent)
+                    val userManager = context.getSystemService(UserManager::class.java)
+                    val parentUser = userManager?.getProfileParent(context.user) ?: context.user
+                    context.startActivityAsUser(intent, parentUser)
                 },
             )
         )
@@ -231,7 +247,7 @@ internal fun AssistantRequirementCard(appLabel: String, modifier: Modifier = Mod
                     R.string.computer_control_automation_banner_to_change_assistant_title,
                     appLabel,
                 ),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLargeEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(SettingsDimension.paddingTiny),
         )
@@ -254,7 +270,9 @@ internal fun AssistantRequirementCard(appLabel: String, modifier: Modifier = Mod
         Button(
             onClick = {
                 val intent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)
-                context.startActivity(intent)
+                val userManager = context.getSystemService(UserManager::class.java)
+                val parentUser = userManager?.getProfileParent(context.user) ?: context.user
+                context.startActivityAsUser(intent, parentUser)
             },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(SettingsRadius.large3),
@@ -263,7 +281,7 @@ internal fun AssistantRequirementCard(appLabel: String, modifier: Modifier = Mod
             Text(
                 text =
                     stringResource(
-                        R.string.computer_control_automation_banner_to_change_assistant_button_text
+                        R.string.computer_control_automation_default_digital_assistant_settings
                     )
             )
         }
@@ -293,7 +311,10 @@ internal fun AllowedAutomatableAppListItem(
     val label = appRepository.produceLabel(app).value
     Box(
         modifier =
-            Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceBright)
+            Modifier.fillMaxWidth()
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceBright)
+                .semantics(mergeDescendants = true) {}
     ) {
         Preference(
             object : PreferenceModel {
@@ -341,5 +362,73 @@ fun getAppItemShape(index: Int, total: Int): Shape {
                 bottomEnd = large,
             )
         else -> RoundedCornerShape(small)
+    }
+}
+
+@Composable
+fun DoubleAppIcon(
+    agentApp: ApplicationInfo,
+    targetApp: ApplicationInfo,
+    appRepository: AppRepository,
+    modifier: Modifier = Modifier,
+) {
+    val borderColor = colorResource(id = R.color.computer_control_double_icon_background_color)
+    val iconShadowElevation = SettingsSpace.extraSmall2
+
+    // Use a Row with negative spacing to overlap the icons
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(-SettingsSpace.extraSmall5),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Agent Icon (Left)
+        SingleIcon(
+            app = agentApp,
+            appRepository = appRepository,
+            iconSize = SettingsDimension.itemIconContainerSize,
+            borderWidth = SettingsSpace.extraSmall5,
+            borderColor = borderColor,
+            shadowElevation = iconShadowElevation,
+        )
+
+        // Target Icon (Right)
+        SingleIcon(
+            app = targetApp,
+            appRepository = appRepository,
+            iconSize = SettingsDimension.itemIconContainerSizeSmall,
+            borderWidth = SettingsSpace.extraSmall4,
+            borderColor = borderColor,
+            shadowElevation = iconShadowElevation,
+        )
+    }
+}
+
+@Composable
+private fun SingleIcon(
+    app: ApplicationInfo,
+    appRepository: AppRepository,
+    iconSize: Dp,
+    borderWidth: Dp,
+    borderColor: Color,
+    shadowElevation: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val containerSize = iconSize + (borderWidth * 2)
+    val iconPainter = rememberDrawablePainter(appRepository.produceIcon(app).value)
+    val contentDesc = appRepository.produceIconContentDescription(app).value
+
+    Box(
+        modifier =
+            modifier.size(containerSize).background(color = borderColor, shape = CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = iconPainter,
+            contentDescription = contentDesc,
+            modifier =
+                Modifier.size(iconSize)
+                    .shadow(elevation = shadowElevation, shape = CircleShape)
+                    .clip(CircleShape),
+        )
     }
 }

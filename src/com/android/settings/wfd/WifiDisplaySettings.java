@@ -41,11 +41,14 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Slog;
 import android.util.TypedValue;
+import android.companion.virtualdevice.flags.Flags;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -74,7 +77,7 @@ import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.SettingsThemeHelper;
 import com.android.settingslib.widget.TwoTargetPreference;
 import com.android.settingslib.widget.ZeroStatePreference;
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability;
+import com.android.settingslib.metadata.preferencesapi.Stability;
 
 /**
  * The Settings screen for WifiDisplay configuration and connection management.
@@ -160,6 +163,17 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
     }
 
     @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (Flags.supportSingleAppMirroring() && view instanceof ViewGroup) {
+            ViewGroup root = (ViewGroup) view;
+            View consentFooter = LayoutInflater.from(getContext()).inflate(
+                    R.layout.wifi_display_pinned_consent, root, false);
+            root.addView(consentFooter);
+        }
+    }
+
+    @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
@@ -242,8 +256,8 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
                 && context.getSystemService(Context.WIFI_P2P_SERVICE) != null;
     }
 
-    public static PreconditionStability getAvailabilityStability() {
-        return PreconditionStability.STABLE_UNTIL_APK_UPDATE;
+    public static Stability getAvailabilityStability() {
+        return Stability.STABLE_UNTIL_APK_UPDATE;
     }
 
     private void scheduleUpdate(int changes) {
@@ -299,13 +313,7 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
         preferenceScreen.removeAll();
 
         // Add all known remote display routes.
-        final int routeCount = mRouter.getRouteCount();
-        for (int i = 0; i < routeCount; i++) {
-            MediaRouter.RouteInfo route = mRouter.getRouteAt(i);
-            if (route.matchesTypes(MediaRouter.ROUTE_TYPE_REMOTE_DISPLAY)) {
-                preferenceScreen.addPreference(createRoutePreference(route));
-            }
-        }
+        addMediaRoutePreferences(getPrefContext(), mRouter, preferenceScreen);
 
         // Additional features for wifi display routes.
         if (mWifiDisplayStatus != null
@@ -328,6 +336,35 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
         if (SettingsThemeHelper.isExpressiveTheme(requireContext())) {
             updateZeroState(requireContext(), preferenceScreen);
         }
+    }
+
+    @VisibleForTesting
+    void addMediaRoutePreferences(Context context, MediaRouter router,
+            PreferenceScreen preferenceScreen) {
+        String shareCastPackage = context.getResources().getString(
+                com.android.internal.R.string.config_shareCastPackage);
+        String shareCastRouteId = context.getResources().getString(
+                com.android.internal.R.string.config_shareCastRouteId);
+
+        final int routeCount = router.getRouteCount();
+        for (int i = 0; i < routeCount; i++) {
+            MediaRouter.RouteInfo route = router.getRouteAt(i);
+            if (route.matchesTypes(MediaRouter.ROUTE_TYPE_REMOTE_DISPLAY)
+                    && !isShareCastRoute(route, shareCastPackage, shareCastRouteId)) {
+                preferenceScreen.addPreference(createRoutePreference(route));
+            }
+        }
+    }
+
+    private boolean isShareCastRoute(MediaRouter.RouteInfo route, String shareCastPackage,
+            String shareCastRouteId) {
+        String routeInfoId = route.getRouteId();
+        if (TextUtils.isEmpty(routeInfoId) || TextUtils.isEmpty(shareCastPackage)
+                || TextUtils.isEmpty(shareCastRouteId)) {
+            return false;
+        }
+        return routeInfoId.startsWith(shareCastPackage)
+                && routeInfoId.indexOf(shareCastRouteId, shareCastPackage.length()) >= 0;
     }
 
     private RoutePreference createRoutePreference(MediaRouter.RouteInfo route) {

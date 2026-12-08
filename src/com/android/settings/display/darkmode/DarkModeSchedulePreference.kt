@@ -18,11 +18,9 @@ package com.android.settings.display.darkmode
 
 import android.content.Context
 import android.location.LocationManager
-import android.os.PowerManager
 import androidx.preference.DropDownPreference
 import androidx.preference.Preference
 import com.android.settings.R
-import com.android.settings.accessibility.Flags
 import com.android.settings.accessibility.extensions.isPowerSaveMode
 import com.android.settings.display.TwilightLocationDialog
 import com.android.settingslib.datastore.KeyValueStore
@@ -33,9 +31,9 @@ import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 
-// LINT.IfChange
 class DarkModeSchedulePreference(
     context: Context,
     val isUiOnly: Boolean,
@@ -96,6 +94,13 @@ class DarkModeSchedulePreference(
     override fun getWritePermissions(context: Context) =
         DarkModeScheduleStorage.getWritePermissions()
 
+    override fun getEnabledDescription(): String =
+        DarkModeMainSwitchPreference.CONDITION_DESCRIPTION
+
+    override fun getEnabledStability() = Stability.UNSTABLE
+
+    override fun isEnabled(context: Context): Boolean = !context.isPowerSaveMode()
+
     override fun getWritePermit(context: Context, callingPid: Int, callingUid: Int) =
         ReadWritePermit.ALLOW
 
@@ -111,10 +116,6 @@ class DarkModeSchedulePreference(
         preference.setValue(scheduleStorage.getString(KEY))
         preference.onPreferenceChangeListener = this
     }
-
-    override fun isEnabled(context: Context): Boolean =
-        if (Flags.allowToEnterDarkThemeSettingsWhenBatterySaver()) !context.isPowerSaveMode()
-        else context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == false
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
         if (newValue == (preference as DropDownPreference).value) {
@@ -142,4 +143,3 @@ class DarkModeSchedulePreference(
         const val KEY = "dark_ui_auto_mode"
     }
 }
-// LINT.ThenChange(DarkModeScheduleSelectorController.java)

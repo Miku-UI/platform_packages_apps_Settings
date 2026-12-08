@@ -21,6 +21,7 @@ import com.android.settings.R
 import com.android.settings.flags.Flags
 import com.android.settings.network.tether.TetheringRepository.TetherType
 import com.android.settings.overlay.FeatureFactory
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -43,7 +44,12 @@ class TetherApiScreen :
     init {
         flag { Flags.catalystMigration26q2() }
 
-        preference(USB_TETHER_KEY, USB_TETHER_PURPOSE, AnyBoolean) {
+        preference(
+            key = USB_TETHER_KEY,
+            purpose = USB_TETHER_PURPOSE,
+            type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
+        ) {
             sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
 
             get { execute { tetheringRepository.isEnabled(TetherType.USB) } }
@@ -53,7 +59,12 @@ class TetherApiScreen :
             }
         }
 
-        preference(ETH_TETHER_KEY, ETH_TETHER_PURPOSE, AnyBoolean) {
+        preference(
+            key = ETH_TETHER_KEY,
+            purpose = ETH_TETHER_PURPOSE,
+            type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
+        ) {
             sensitivityLevel(SensitivityLevel.DEEP_LINK_ONLY)
 
             get { execute { tetheringRepository.isEnabled(TetherType.ETHERNET) } }
@@ -66,9 +77,9 @@ class TetherApiScreen :
 
     companion object {
         const val KEY = "api_tether_settings"
-        const val USB_TETHER_KEY = "usb_tether_settings"
+        const val USB_TETHER_KEY = "prf_usb_tethering_enabled"
         private val USB_TETHER_PURPOSE = R.string.usb_tether_switch_purpose
-        const val ETH_TETHER_KEY = "enable_ethernet_tethering"
+        const val ETH_TETHER_KEY = "prf_ethernet_tethering_enabled"
         private val ETH_TETHER_PURPOSE = R.string.ether_tether_switch_purpose
     }
 }

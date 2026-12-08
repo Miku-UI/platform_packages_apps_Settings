@@ -18,7 +18,9 @@ package com.android.settings.network
 import android.provider.Settings
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.types.AnyBoolean
@@ -38,7 +40,9 @@ class AdaptiveConnectivityApiScreen :
             key = PREF_KEY_WIFI,
             purpose = R.string.adaptive_connectivity_wifi_enabled_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.REQUIRES_CONFIRMATION)
             get {
                 execute { Settings.Secure.getInt(context.contentResolver, PREF_KEY_WIFI, 1) == 1 }
             }
@@ -57,7 +61,9 @@ class AdaptiveConnectivityApiScreen :
             key = PREF_KEY_MOBILE,
             purpose = R.string.adaptive_connectivity_mobile_network_enabled_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 execute { Settings.Secure.getInt(context.contentResolver, PREF_KEY_MOBILE, 1) == 1 }
             }
@@ -75,7 +81,7 @@ class AdaptiveConnectivityApiScreen :
 
     companion object {
         const val KEY = "api_adaptive_connectivity"
-        const val PREF_KEY_WIFI = "adaptive_connectivity_wifi_enabled"
-        const val PREF_KEY_MOBILE = "adaptive_connectivity_mobile_network_enabled"
+        const val PREF_KEY_WIFI = "prf_adaptive_connectivity_wifi_enabled"
+        const val PREF_KEY_MOBILE = "prf_adaptive_connectivity_mobile_network_enabled"
     }
 }

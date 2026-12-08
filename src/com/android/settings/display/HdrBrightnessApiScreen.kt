@@ -21,7 +21,9 @@ import android.provider.Settings
 import com.android.settings.R
 import com.android.settings.core.BasePreferenceController.AVAILABLE
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
+import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
 import com.android.settingslib.metadata.preferencesapi.category.Category
 import com.android.settingslib.metadata.preferencesapi.preconditions.Allowed
@@ -41,12 +43,9 @@ class HdrBrightnessApiScreen :
         purpose = R.string.hdr_brightness_screen_purpose,
     ) {
     init {
-        flag {
-            Flags.catalystMigration26q2() &&
-                com.android.server.display.feature.flags.Flags.displaySettingsApiScreenSupport()
-        }
+        flag { Flags.catalystMigration26q2() }
 
-        preconditions(R.string.hdr_brightness_screen_preconditions) {
+        precondition(R.string.hdr_brightness_screen_preconditions) {
             if (HdrBrightnessUtils.getAvailabilityStatus(context) == AVAILABLE) {
                 Allowed
             } else {
@@ -58,7 +57,9 @@ class HdrBrightnessApiScreen :
             key = HDR_BRIGHTNESS_ENABLED_KEY,
             purpose = R.string.hdr_brightness_enabled_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get { execute { context.isHdrBrightnessEnabled() } }
 
             set {
@@ -69,6 +70,13 @@ class HdrBrightnessApiScreen :
                         Settings.Secure.HDR_BRIGHTNESS_ENABLED,
                         if (value) ON else OFF,
                     )
+                    if (value && HdrBrightnessUtils.isHdrBrightnessSliderHidden()) {
+                        Settings.Secure.putFloat(
+                            context.contentResolver,
+                            Settings.Secure.HDR_BRIGHTNESS_BOOST_LEVEL,
+                            1.0f,
+                        )
+                    }
                 }
             }
         }
@@ -77,9 +85,13 @@ class HdrBrightnessApiScreen :
             key = HDR_BRIGHTNESS_BOOST_LEVEL_KEY,
             purpose = R.string.hdr_brightness_boost_level_purpose,
             type = PercentageInt,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
-            preconditions(R.string.hdr_brightness_boost_level_preconditions) {
-                if (context.isHdrBrightnessEnabled()) {
+            sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
+            precondition(R.string.hdr_brightness_boost_level_preconditions) {
+                if (HdrBrightnessUtils.isHdrBrightnessSliderHidden()) {
+                    HardwareUnsupported(R.string.hdr_brightness_screen_unsupported)
+                } else if (context.isHdrBrightnessEnabled()) {
                     Allowed
                 } else {
                     InvalidPreference(
@@ -113,8 +125,8 @@ class HdrBrightnessApiScreen :
 
     companion object {
         const val KEY = "hdr_brightness_detail"
-        internal const val HDR_BRIGHTNESS_ENABLED_KEY = "hdr_brightness_enabled"
-        internal const val HDR_BRIGHTNESS_BOOST_LEVEL_KEY = "hdr_brightness_boost_level"
+        internal const val HDR_BRIGHTNESS_ENABLED_KEY = "prf_hdr_brightness_enabled"
+        internal const val HDR_BRIGHTNESS_BOOST_LEVEL_KEY = "prf_hdr_brightness_boost"
         internal const val ON = 1
         internal const val OFF = 0
     }

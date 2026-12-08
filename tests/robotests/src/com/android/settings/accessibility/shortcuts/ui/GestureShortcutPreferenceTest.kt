@@ -18,11 +18,7 @@ package com.android.settings.accessibility.shortcuts.ui
 
 import android.content.Context
 import android.content.Intent
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
-import android.platform.test.flag.junit.SetFlagsRule
 import android.view.accessibility.AccessibilityManager
-import android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener
 import androidx.fragment.app.testing.EmptyFragmentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -30,8 +26,8 @@ import com.android.internal.accessibility.AccessibilityShortcutController.COLOR_
 import com.android.settings.R
 import com.android.settings.accessibility.shortcuts.ShortcutOptionPreference as ShortcutOptionWidget
 import com.android.settings.testutils.AccessibilityTestUtils
-import com.android.settings.testutils.AccessibilityTestUtils.setupMockAccessibilityManager
 import com.android.settings.testutils.SettingsStoreRule
+import com.android.settings.testutils.shadow.ShadowAccessibilityManager
 import com.android.settingslib.datastore.SettingsSecureStore
 import com.android.settingslib.metadata.PreferenceLifecycleContext
 import com.android.settingslib.preference.createAndBindWidget
@@ -43,24 +39,29 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.any
-import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.spy
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowAccessibilityManager::class])
 class GestureShortcutPreferenceTest {
-    @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val settingsStoreRule = SettingsStoreRule()
     private lateinit var appContext: Context
     private var activityScenario: ActivityScenario<EmptyFragmentActivity>? = null
     private lateinit var preference: GestureShortcutPreference
     private val targets = setOf(COLOR_INVERSION_COMPONENT_NAME.flattenToString())
+    private lateinit var shadowA11yManager: ShadowAccessibilityManager
+    private lateinit var a11yManager: AccessibilityManager
 
     @Before
     fun setUp() {
@@ -70,6 +71,9 @@ class GestureShortcutPreferenceTest {
             /* gestureNavEnabled= */ true,
             /* floatingButtonEnabled= */ false,
         )
+        a11yManager = spy(appContext.getSystemService(AccessibilityManager::class.java))
+        shadowA11yManager =
+            Shadow.extract(appContext.getSystemService(AccessibilityManager::class.java))
 
         preference = GestureShortcutPreference(appContext, targets)
     }
@@ -92,7 +96,7 @@ class GestureShortcutPreferenceTest {
 
     @Test
     fun bind_withTouchExploreEnabled_setsCorrectImage() {
-        enableTouchExploration(true)
+        shadowA11yManager.setTouchExplorationEnabled(true)
         val widget = preference.createAndBindWidget<ShortcutOptionWidget>(appContext)
 
         val imageResId: Int = ReflectionHelpers.getField(widget, "mIntroImageResId")
@@ -103,7 +107,7 @@ class GestureShortcutPreferenceTest {
 
     @Test
     fun bind_withTouchExploreDisabled_setsCorrectImage() {
-        enableTouchExploration(false)
+        shadowA11yManager.setTouchExplorationEnabled(false)
         val widget = preference.createAndBindWidget<ShortcutOptionWidget>(appContext)
 
         val imageResId: Int = ReflectionHelpers.getField(widget, "mIntroImageResId")
@@ -113,7 +117,7 @@ class GestureShortcutPreferenceTest {
 
     @Test
     fun getSummary_withTouchExploreEnabled_usesThreeFingersSummary() {
-        enableTouchExploration(true)
+        shadowA11yManager.setTouchExplorationEnabled(true)
         val expectedSummary =
             StringUtil.getIcuPluralsString(
                 appContext,
@@ -128,7 +132,7 @@ class GestureShortcutPreferenceTest {
 
     @Test
     fun getSummary_withTouchExploreDisabled_usesTwoFingersSummary() {
-        enableTouchExploration(false)
+        shadowA11yManager.setTouchExplorationEnabled(false)
         val expectedSummary =
             StringUtil.getIcuPluralsString(
                 appContext,
@@ -179,54 +183,34 @@ class GestureShortcutPreferenceTest {
 
     @Test
     fun isAvailable_whenTouchScreenSupported_returnsTrue() {
-        assertThat(preference.isAvailable(appContext)).isTrue()
-    }
-
-    @Test
-    @DisableFlags(
-        com.android.settings.accessibility.Flags.FLAG_DESKTOP_MAGNIFICATION_SETTINGS_POLISH
-    )
-    fun isAvailable_whenTouchScreenNotSupportedFlagDisabled_returnsTrue() {
-        AccessibilityTestUtils.setTouchScreenSupported(appContext, false)
-        assertThat(preference.isAvailable(appContext)).isTrue()
-    }
-
-    @Test
-    @EnableFlags(
-        com.android.settings.accessibility.Flags.FLAG_DESKTOP_MAGNIFICATION_SETTINGS_POLISH
-    )
-    fun isAvailable_whenTouchScreenNotSupportedFlagEnabled_returnsFalse() {
-        AccessibilityTestUtils.setTouchScreenSupported(appContext, false)
-        assertThat(preference.isAvailable(appContext)).isFalse()
-    }
-
-    @Test
-    @EnableFlags(
-        com.android.settings.accessibility.Flags.FLAG_DESKTOP_MAGNIFICATION_SETTINGS_POLISH
-    )
-    fun isAvailable_whenTouchScreenSupportedFlagEnabled_returnsTrue() {
         AccessibilityTestUtils.setTouchScreenSupported(appContext, true)
         assertThat(preference.isAvailable(appContext)).isTrue()
     }
 
     @Test
+    fun isAvailable_whenTouchScreenNotSupported_returnsFalse() {
+        AccessibilityTestUtils.setTouchScreenSupported(appContext, false)
+        assertThat(preference.isAvailable(appContext)).isFalse()
+    }
+
+    @Test
     fun lifecycle_onCreate_registersListeners() {
-        val am: AccessibilityManager = setupMockAccessibilityManager(appContext)
         val lifecycleContext = getPreferenceLifecycleContext()
-        whenever(lifecycleContext.getSystemService(AccessibilityManager::class.java)).thenReturn(am)
+        whenever(lifecycleContext.getSystemService(AccessibilityManager::class.java))
+            .thenReturn(a11yManager)
 
         preference.onCreate(lifecycleContext)
 
+        // Check for observer
         assertThat(SettingsSecureStore.get(appContext).hasAnyObserver()).isTrue()
-        verify(am).addTouchExplorationStateChangeListener(any())
+        testTouchExplorationListener(lifecycleContext, true)
     }
 
     @Test
     fun lifecycle_onDestroy_unregistersListeners() {
-        val am: AccessibilityManager = setupMockAccessibilityManager(appContext)
         val lifecycleContext = getPreferenceLifecycleContext()
-        whenever(lifecycleContext.getSystemService(AccessibilityManager::class.java)).thenReturn(am)
-        val argumentCaptor = argumentCaptor<TouchExplorationStateChangeListener>()
+        whenever(lifecycleContext.getSystemService(AccessibilityManager::class.java))
+            .thenReturn(a11yManager)
 
         preference.run {
             onCreate(lifecycleContext)
@@ -234,22 +218,7 @@ class GestureShortcutPreferenceTest {
         }
 
         assertThat(SettingsSecureStore.get(appContext).hasAnyObserver()).isFalse()
-        verify(am).addTouchExplorationStateChangeListener(argumentCaptor.capture())
-        verify(am).removeTouchExplorationStateChangeListener(argumentCaptor.lastValue)
-    }
-
-    @Test
-    fun touchExplorationListener_onChange_notifiesPreferenceChange() {
-        val am: AccessibilityManager = setupMockAccessibilityManager(appContext)
-        val lifecycleContext = getPreferenceLifecycleContext()
-        whenever(lifecycleContext.getSystemService(AccessibilityManager::class.java)).thenReturn(am)
-        val argumentCaptor = argumentCaptor<TouchExplorationStateChangeListener>()
-        preference.onCreate(lifecycleContext)
-        verify(am).addTouchExplorationStateChangeListener(argumentCaptor.capture())
-
-        argumentCaptor.firstValue.onTouchExplorationStateChanged(/* enabled= */ true)
-
-        verify(lifecycleContext).notifyPreferenceChange(preference.key)
+        testTouchExplorationListener(lifecycleContext, false)
     }
 
     @Test
@@ -272,13 +241,18 @@ class GestureShortcutPreferenceTest {
         verify(lifecycleContext).notifyPreferenceChange(preference.key)
     }
 
-    private fun enableTouchExploration(enable: Boolean) {
-        val am: AccessibilityManager = setupMockAccessibilityManager(appContext)
-        whenever(am.isTouchExplorationEnabled).thenReturn(enable)
-    }
-
     private fun getPreferenceLifecycleContext(): PreferenceLifecycleContext {
         return mock { on { applicationContext }.thenReturn(appContext) }
+    }
+
+    private fun testTouchExplorationListener(
+        lifecycleContext: PreferenceLifecycleContext,
+        expected: Boolean,
+    ) {
+        clearInvocations(lifecycleContext)
+        shadowA11yManager.setTouchExplorationEnabled(true)
+        val mode = if (expected) times(1) else never()
+        verify(lifecycleContext, mode).notifyPreferenceChange(preference.key)
     }
 
     private fun createContext(inSetupWizard: Boolean = false): Context {

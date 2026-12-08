@@ -17,6 +17,7 @@
 package com.android.settings.network.telephony;
 
 import android.annotation.Nullable;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
@@ -27,6 +28,7 @@ import java.util.List;
  * A repository for accessing subscription information for telephony feature
  * with application context.
  */
+@SuppressLint("MissingPermission")
 public class SubscriptionSettingsRepository {
     private final Context mContext;
     @Nullable
@@ -47,8 +49,43 @@ public class SubscriptionSettingsRepository {
         return SubscriptionManager.getDefaultDataSubscriptionId();
     }
 
+    /** Sets the default mobile data subscription id. */
+    public void setDefaultDataSubscriptionId(int subId) {
+        getSubscriptionManager().setDefaultDataSubId(subId);
+    }
+
     /** Gets the list of visible active subscriptions. */
     public List<SubscriptionInfo> getVisibleActiveSubscriptionInfoList() {
         return getSubscriptionManager().getActiveSubscriptionInfoList(true);
+    }
+
+    /** Gets the default voice subscription id. */
+    public int getDefaultVoiceSubscriptionId() {
+        return SubscriptionManager.getDefaultVoiceSubscriptionId();
+    }
+
+    /** Gets the default voice subscription info. */
+    public SubscriptionInfo getActiveDefaultVoiceSubscriptionInfo() {
+        return getSubscriptionManager().getDefaultVoiceSubscriptionInfo();
+    }
+
+    /** Sets the default voice subscription id. */
+    public void setDefaultVoiceSubscriptionId(int subId) {
+        getSubscriptionManager().setDefaultVoiceSubscriptionId(subId);
+    }
+
+    /** Gets the list of active subscription ids. */
+    public int[] getActiveSubscriptionIdList() {
+        return getSubscriptionManager().getActiveSubscriptionIdList();
+    }
+
+    /** Gets the default SMS subscription id. */
+    public int getDefaultSmsSubscriptionId() {
+        return SubscriptionManager.getDefaultSmsSubscriptionId();
+    }
+
+    /** Sets the default SMS subscription id. */
+    public void setDefaultSmsSubscriptionId(int subId) {
+        getSubscriptionManager().setDefaultSmsSubId(subId);
     }
 }

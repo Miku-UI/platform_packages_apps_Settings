@@ -1,0 +1,22 @@
+package: "com.android.settings.flags"
+container: "system_ext"
+
+flag {
+  name: "hide_touchpad_settings_for_touch_nav"
+  namespace: "android_settings"
+  description: "Updates the isTouchpad() method to filter out any touchpads that also use touch navigation"
+  bug: "471496877"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_input_device_indexables_provider"
+  namespace: "settings_experience"
+  description: "Enables SearchIndexablesProvider architecture for input devices in Settings and disables legacy InputDeviceResultTask in SettingsIntelligence."
+  bug: "498505741"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}

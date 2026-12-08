@@ -22,6 +22,7 @@ import android.os.UserHandle
 import android.provider.Settings.Secure
 import com.android.settings.R
 import com.android.settings.flags.Flags
+import com.android.settingslib.metadata.IntroducedVersion.API_CINNAMON_BUN
 import com.android.settingslib.metadata.ProvidePreferenceScreen
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.preferencesapi.PreferencesApiScreen
@@ -41,7 +42,7 @@ class PickupGestureApiScreen :
     ) {
     init {
         flag { Flags.catalystMigration26q2() }
-        preconditions(R.string.pickup_gesture_screen_preconditions) {
+        precondition(R.string.pickup_gesture_screen_preconditions) {
             if (AmbientDisplayConfiguration(context).dozePickupSensorAvailable()) {
                 Allowed
             } else {
@@ -52,6 +53,7 @@ class PickupGestureApiScreen :
             key = MAIN_SWITCH_KEY,
             purpose = R.string.gesture_pick_up_purpose,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
@@ -74,7 +76,7 @@ class PickupGestureApiScreen :
 
     companion object {
         const val KEY = "pickup_gesture_screen"
-        const val MAIN_SWITCH_KEY = "gesture_pick_up"
+        const val MAIN_SWITCH_KEY = "prf_gesture_pick_up_enabled"
         const val ON = 1
         const val OFF = 0
     }
